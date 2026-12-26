@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}SSC qualification evidence — GovMatch{% endblock %}
+{% block content %}
+<header class="page-header recruitment-header">
+    <div>
+        <h1 class="page-title">SSC qualification evidence</h1>
+        <p class="page-description">Phase XIV · 2026 · Historical review</p>
+    </div>
+    <a class="btn btn-secondary" href="{% url 'recruitment:review' %}">Review queue</a>
+</header>
+{% if unavailable %}
+    <p class="alert alert-danger">The local evidence is missing or inconsistent. Verify the SSC directory and linked subjects before using this page.</p>
+{% else %}
+<p class="alert alert-info">The directory can still list cancelled posts. Compare the linked documents before interpreting any qualification. This page cannot publish vacancies.</p>
+<form method="get" class="panel recruitment-filters">
+    <div class="form-grid">
+        <div class="form-group"><label for="q">Code, title or department</label>
+            <input id="q" name="q" type="search" class="form-control" maxlength="120" value="{{ search }}"></div>
+        <div class="form-group"><label for="scope">Review group</label>
+            <select id="scope" name="scope" class="form-control">
+                {% for key,label in scopes.items %}<option value="{{ key }}"{% if key == scope %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select></div>
+    </div>
+    <button class="btn btn-primary">Search</button>
+    <a class="btn btn-secondary" href="{% url 'recruitment:ssc_qualifications' %}">Reset</a>
+</form>
+<p>{{ page_obj.paginator.count }} matching code{{ page_obj.paginator.count|pluralize }} · Directory checked {{ observed|slice:":10" }}</p>
+{% for row in page_obj %}
+<article class="panel">
+    <h2 class="panel-title">{{ row.code }} · {{ row.title }}</h2>
+    <p><strong>{{ row.status|capfirst }}</strong> · {{ row.department }}</p>
+    {% if row.revision %}<p class="alert alert-info">{{ row.revision.note }}</p>{% endif %}
+    {% if row.conflicts %}<p class="alert alert-danger">The directory still lists this cancelled post. Follow the cancellation notice.</p>{% endif %}
+    {% with item=row.recovered %}
+    {% if item.subject %}
+        {% if item.state == "changed_qualification" %}<p class="alert alert-danger">The qualification text has changed since review.</p>
+        {% elif item.state == "matches_reviewed_text" %}<p>Matches the previously reviewed text. Conditions still need verification.</p>
+        {% elif item.clauses %}
+            {% if item.clauses.ambiguous %}<p class="alert alert-danger">The wording or scope needs interpretation. Check the original text.</p>{% endif %}
+            <p>Historical conditions for review. Check each alternative separately with any common conditions. Service periods can overlap.</p>
+            {% if item.clauses.common %}
+                <h3>Common conditions</h3>
+                {% include "recruitment/ssc_clauses.html" with clauses=item.clauses.common only %}
+            {% endif %}
+            {% for route in item.clauses.alternatives %}
+                <h3>Alternative {{ route.number }}</h3>
+                {% include "recruitment/ssc_clauses.html" with clauses=route.clauses only %}
+            {% endfor %}
+            <details><summary>Original qualification text</summary>
+                <blockquote>{{ item.subject.description|linebreaksbr }}</blockquote>
+            </details>
+        {% else %}<p><strong>Unreviewed qualification text</strong></p>{% endif %}
+        {% if not item.clauses %}<blockquote>{{ item.subject.description|linebreaksbr }}</blockquote>{% endif %}
+        {% if item.state == "matches_reviewed_text" %}
+        <h3>Conditional qualification routes</h3>
+        <ol>{% for route in row.qualification.routes %}<li>{{ route.review_summary }}</li>{% endfor %}</ol>
+        {% endif %}
+        {% if item.listing.conflicts %}
+            <p>Compare {{ item.listing.conflicts|join:", " }} with the directory entry below.</p>
+            <p>{{ item.listing.title }} · {{ item.listing.department|default:"Department missing in directory" }}</p>
+        {% endif %}
+        {% if item.listing.skill_test %}<p>Skill test indicated. Check the official requirements.</p>{% endif %}
+        {% if item.listing.remarks %}<p>{{ item.listing.remarks }}</p>{% endif %}
+        <details><summary>Text receipt · {{ item.subject.observed|slice:":10" }}</summary>
+            <p>SHA-256 <code>{{ item.subject.sha256 }}</code></p>
+            <a href="{{ item.subject.url }}" rel="noreferrer">Official subject record</a></details>
+    {% elif item.state == "identity_conflict" %}
+        <p class="alert alert-danger">The qualification and vacancy identifiers disagree. No text was attached.</p>
+    {% elif item.state == "absent_from_directory" %}
+        <p>No matching directory entry. Check the withdrawal notice.</p>
+    {% else %}<p>Qualification text has not been retrieved.</p>{% endif %}
+    {% endwith %}
+    <p>Base birth window {{ row.base_dob_inclusive.earliest }} through {{ row.base_dob_inclusive.latest }} · Original qualification cutoff {{ row.original_qualification_cutoff }}</p>
+    <div class="recruitment-actions">
+        {% for key, doc in row.evidence.items %}
+        <a href="{{ doc.path }}{% if doc.page %}#page={{ doc.page }}{% endif %}" rel="noreferrer">{% if key == "cycle_notice" %}Cycle notice{% else %}{{ key|capfirst }}{% endif %}{% if doc.page %} · p. {{ doc.page }}{% endif %}</a>
+        {% endfor %}
+    </div>
+</article>
+{% empty %}<p class="panel">No post codes match those filters.</p>{% endfor %}
+{% include "recruitment/pagination.html" %}
+{% endif %}
+{% endblock %}

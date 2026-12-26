@@ -1,0 +1,297 @@
+"""Phase 4 Operations, Data Integrity & Quality Regression Tests.
+
+Covers Audit Findings:
+- E1: Database unique constraint on (profile_id, post_id) and foreign key enforcement
+- E2: Alembic configuration in repo root with target_metadata = SQLModel.metadata
+- E4: Pydantic form models validation (ge/le, date ranges, non-empty names)
+- E6: Asia/Kolkata (IST) timezone evaluation and blank profile representation
+"""
+
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+import pytest
+from pydantic import ValidationError
+from sqlalchemy.exc import IntegrityError
+from sqlmodel import Session, SQLModel, create_engine
+from sqlalchemy.pool import StaticPool
+
+from app.models.notification import Notification
+from app.models.post import Post
+from app.models.profile import Profile
+from app.models.eligibility_result import EligibilityResult
+from app.schemas.forms import (
+    CandidateProfileForm,
+    PasswordChangeForm,
+    RegistrationForm,
+)
+from app.timezone import (
+    now_ist,
+    today_ist,
+    to_ist,
+    is_deadline_passed,
+    format_ist,
+)
+
+
+@pytest.fixture(name="session")
+def session_fixture():
+    engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    SQLModel.metadata.create_all(engine)
+    with Session(engine) as session:
+        yield session
+
+
+def test_unique_constraint_profile_post(session: Session):
+    """E1: Database enforces unique constraint on (profile_id, post_id); duplicate insertions fail."""
+    # Create profile and post
+    profile = Profile(dob=date(2000, 1, 1), full_name="Test Candidate")
+    session.add(profile)
+    session.flush()
+
+    post = Post(notification_id=1, post_name="Junior Engineer")
+    session.add(post)
+    session.flush()
+
+    # 1. First record succeeds
+    res1 = EligibilityResult(
+        profile_id=profile.id,
+        post_id=post.id,
+        verdict="eligible",
+    )
+    session.add(res1)
+    session.commit()
+
+    # 2. Second record with same (profile_id, post_id) violates unique constraint
+    res2 = EligibilityResult(
+        profile_id=profile.id,
+        post_id=post.id,
+        verdict="check",
+    )
+    session.add(res2)
+    with pytest.raises(IntegrityError):
+        session.commit()
+    session.rollback()
+
+
+def test_alembic_migrations_up_to_date():
+    """E2: Alembic configuration is located in repository root and targets SQLModel metadata."""
+    root_ini = Path("alembic.ini")
+    assert root_ini.exists(), "alembic.ini must exist in project root"
+    content = root_ini.read_text(encoding="utf-8")
+    assert "script_location = app/alembic" in content
+
+    # Verify app/alembic/env.py configures target_metadata = SQLModel.metadata
+    env_py = Path("app/alembic/env.py")
+    assert env_py.exists()
+    env_content = env_py.read_text(encoding="utf-8")
+    assert "target_metadata = SQLModel.metadata" in env_content
+
+
+def test_form_models_validation():
+    """E4: Pydantic form models enforce ge/le, date ranges, and non-empty inputs."""
+    today = date.today()
+
+    # 1. Valid profile data passes
+    valid_data = {
+        "full_name": "Priya Sharma",
+        "dob": date(today.year - 24, 5, 15),
+        "gender": "Female",
+        "category": "OBC",
+        "percentage": 75.5,
+        "cgpa": 7.9,
+    }
+    form = CandidateProfileForm(**valid_data)
+    assert form.full_name == "Priya Sharma"
+    assert form.percentage == 75.5
+
+    # 2. Percentage out of bounds (> 100) -> ValidationError
+    with pytest.raises(ValidationError) as exc_pct:
+        CandidateProfileForm(
+            full_name="Priya Sharma",
+            dob=date(today.year - 24, 5, 15),
+            percentage=105.0,
+        )
+    assert "percentage" in str(exc_pct.value)
+
+    # 3. CGPA out of bounds (> 10) -> ValidationError
+    with pytest.raises(ValidationError) as exc_cgpa:
+        CandidateProfileForm(
+            full_name="Priya Sharma",
+            dob=date(today.year - 24, 5, 15),
+            cgpa=11.5,
+        )
+    assert "cgpa" in str(exc_cgpa.value)
+
+    # 4. DOB too young (< 15 years old) -> ValidationError
+    with pytest.raises(ValidationError) as exc_dob:
+        CandidateProfileForm(
+            full_name="Priya Sharma",
+            dob=date(today.year - 10, 1, 1),
+        )
+    assert "Date of birth" in str(exc_dob.value)
+
+    # 5. Empty or whitespace name -> ValidationError
+    with pytest.raises(ValidationError):
+        CandidateProfileForm(
+            full_name="   ",
+            dob=date(today.year - 24, 5, 15),
+        )
+
+    # 6. Password mismatch -> ValidationError
+    with pytest.raises(ValidationError):
+        PasswordChangeForm(
+            current_password="OldPassword123!",
+            new_password="NewSecurePassword2026!",
+            confirm_password="DifferentPassword!",
+        )
+
+    # 7. Invalid registration email format -> ValidationError
+    with pytest.raises(ValidationError):
+        RegistrationForm(
+            full_name="Test User",
+            email="notanemail",
+            password="SecurePassword123!",
+            confirm_password="SecurePassword123!",
+        )
+
+
+def test_timezone_ist_evaluation():
+    """E6: Deadlines and timestamps evaluate accurately under Asia/Kolkata (IST)."""
+    # 1. IST current time has UTC+5:30 offset
+    current_ist = now_ist()
+    assert current_ist.tzinfo is not None
+    offset = current_ist.utcoffset()
+    assert offset == timedelta(hours=5, minutes=30)
+
+    # 2. Date conversion in IST
+    utc_night = datetime(2026, 8, 1, 20, 0, 0, tzinfo=timezone.utc)
+    # 20:00 UTC on Aug 1 is 01:30 AM IST on Aug 2
+    converted_ist = to_ist(utc_night)
+    assert converted_ist.day == 2
+    assert converted_ist.month == 8
+    assert converted_ist.hour == 1
+    assert converted_ist.minute == 30
+
+    # 3. Formatted IST string includes timezone
+    formatted = format_ist(utc_night)
+    assert "IST" in formatted
+    assert "02 Aug 2026" in formatted
+
+    # 4. Deadline evaluation under IST today
+    yesterday_ist = today_ist() - timedelta(days=1)
+    tomorrow_ist = today_ist() + timedelta(days=1)
+    assert is_deadline_passed(yesterday_ist) is True
+    assert is_deadline_passed(tomorrow_ist) is False
+
+
+def test_admin_review_queue_and_actions():
+    """Admin review queue allows inspecting needs_review posts and approving them."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from app.database import get_session
+    from app.models.user import User
+    from app.models.source import Source
+    from app.security import hash_password
+
+    test_engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    SQLModel.metadata.create_all(test_engine)
+
+    def get_test_session():
+        with Session(test_engine) as s:
+            yield s
+
+    app.dependency_overrides[get_session] = get_test_session
+
+    with Session(test_engine) as session:
+        # 1. Create an admin user
+        admin = User(
+            email="superadmin@govmatch.gov.in",
+            full_name="Super Admin",
+            hashed_password=hash_password("SuperSecure123!"),
+            role="admin",
+            is_verified=True,
+        )
+        session.add(admin)
+
+        # Create source and notification
+        src = Source(name="IBPS", base_url="https://ibps.in", notifications_url="https://ibps.in/notifications")
+        session.add(src)
+        session.flush()
+
+        notif = Notification(
+            source_id=src.id,
+            title="IBPS PO 2026",
+            url="https://ibps.in/crp-po-2026",
+        )
+        session.add(notif)
+        session.flush()
+
+        post = Post(
+            notification_id=notif.id,
+            post_name="Probationary Officer",
+            needs_review=True,
+            confidence="low",
+            age_min=20,
+            age_max=30,
+            required_degree="Bachelor",
+        )
+        session.add(post)
+        session.commit()
+        session.refresh(post)
+        post_id = post.id
+
+    client = TestClient(app)
+
+    # 1. Non-logged-in / non-admin is blocked
+    res_unauth = client.get("/admin/review")
+    assert res_unauth.status_code == 403
+
+    # 2. Log in as admin
+    login_resp = client.post(
+        "/auth/login",
+        data={"email": "superadmin@govmatch.gov.in", "password": "SuperSecure123!"},
+        follow_redirects=True,
+    )
+    assert login_resp.status_code == 200
+
+    # 3. Access review queue
+    res_review = client.get("/admin/review")
+    assert res_review.status_code == 200
+    assert "Extraction Review Queue" in res_review.text
+    assert "Probationary Officer" in res_review.text
+
+    # 4. Access users view
+    res_users = client.get("/admin/users")
+    assert res_users.status_code == 200
+    assert "User Management" in res_users.text
+    assert "superadmin@govmatch.gov.in" in res_users.text
+
+    # 5. Access notifications view
+    res_notif = client.get("/admin/notifications")
+    assert res_notif.status_code == 200
+    assert "Recruitment Notifications" in res_notif.text
+    assert "IBPS PO 2026" in res_notif.text
+
+    # 6. Approve post
+    res_approve = client.post(f"/admin/review/{post_id}/approve", follow_redirects=True)
+    assert res_approve.status_code == 200
+    assert "approved successfully" in res_approve.text
+
+    # Verify post is now high confidence and needs_review is False
+    with Session(test_engine) as session:
+        updated_post = session.get(Post, post_id)
+        assert updated_post.needs_review is False
+        assert updated_post.confidence == "high"
+
+    app.dependency_overrides.clear()
+
+
+

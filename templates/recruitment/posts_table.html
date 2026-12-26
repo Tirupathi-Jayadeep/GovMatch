@@ -1,0 +1,15 @@
+<div class="table-container" role="region" aria-label="Vacancy details" tabindex="0">
+<table class="data-table">
+    <thead><tr><th>Post name</th><th>Vacancies</th><th>Age range</th><th>Qualifications</th></tr></thead>
+    <tbody>
+    {% for post in posts %}
+    <tr>
+        <td><a href="{% url 'recruitment:post' post.pk %}"><strong>{{ post.post_name }}</strong></a>{% if post.salary %}<div class="post-subtext">{{ post.salary }}</div>{% endif %}</td>
+        <td>{{ post.vacancies|default_if_none:"Not specified" }}</td>
+        <td>{{ post.age_min|default_if_none:"Not specified" }} – {{ post.age_max|default_if_none:"Not specified" }}</td>
+        <td>{{ post.qualification_text|default:post.required_degree|default:"Not specified" }}{% if post.required_branch %}<div class="post-subtext">Branch: {{ post.required_branch }}</div>{% endif %}</td>
+    </tr>
+    {% empty %}<tr><td colspan="4">No vacancy details have been recorded yet. Consult the official announcement.</td></tr>{% endfor %}
+    </tbody>
+</table>
+</div>

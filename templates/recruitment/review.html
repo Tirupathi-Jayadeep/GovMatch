@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Extraction Review Queue — GovMatch{% endblock %}
+{% block content %}
+<div class="page-header recruitment-header"><div><h1 class="page-title">Extraction Review Queue</h1><p class="page-description">Verify posts flagged for review or recorded with low confidence.</p></div><a class="btn btn-secondary" href="{% url 'admin:recruitment_notification_changelist' %}">Manage notifications</a></div>
+{% for message in messages %}<div class="alert alert-info" role="status">{{ message }}</div>{% endfor %}
+<nav class="panel" aria-label="Review scope">
+    <a class="btn btn-secondary" href="?historical=0">Current review</a>
+    <a class="btn btn-secondary" href="?historical=1">Historical imports</a>
+    <a class="btn btn-secondary" href="{% url 'recruitment:ssc_qualifications' %}">SSC qualification evidence</a>
+    <p>{{ pending_notifications.paginator.count }} pending notices in this view.</p>
+    {% if historical %}<p>Imported records may contain sample data or expired terms. Recover a current official notice before publication.</p>{% endif %}
+</nav>
+{% for notification in pending_notifications %}
+<div class="panel">
+{% if notification.supplement %}
+<details><summary>{{ notification.title }} · Evidence for review</summary>
+<p>{{ notification.supplement }}</p>
+</details>
+{% endif %}
+{% if notification.original_terms %}
+{% for terms in notification.original_terms %}
+<details><summary>{{ terms.post_name }} · Original terms pending reconciliation</summary>
+<p>{% if terms.vacancies %}{{ terms.vacancies }} vacancies. {% endif %}{{ terms.description }}</p>
+<p>Base age {{ terms.age_min }}–{{ terms.age_max }}. {{ terms.pathways.common }}</p>
+<ul>{% for route in terms.pathways.routes %}<li>{{ route.label }}</li>{% endfor %}</ul>
+<blockquote>PDF page {{ terms.source_page }} · {{ terms.source_clause }}</blockquote>
+</details>
+{% endfor %}
+{% endif %}
+<strong>{{ notification.deadline_label }} · {{ notification.posts.all|length }} post{{ notification.posts.all|length|pluralize }}</strong>
+{% for reason in notification.readiness.blockers %}<p>Blocked — {{ reason }}</p>{% endfor %}
+{% for warning in notification.readiness.warnings %}<p>Verify — {{ warning }}</p>{% endfor %}
+{% if not notification.readiness.blockers %}<p>Ready for a publication decision. Stored PDF integrity is checked on approval.</p>{% endif %}
+</div>
+{% if notification.supersedes_id %}
+<p class="alert alert-info">Proposed revision of <a href="{% url 'recruitment:detail' notification.supersedes_id %}">notice {{ notification.supersedes_id }}</a>. Compare every post and deadline before approving notice {{ notification.pk }}.</p>
+{% endif %}
+<article class="notification-item"><h2 class="notification-title">{{ notification.title }}</h2><p>Notification pending publication. Verify all posts before approving. <a href="{% url 'admin:recruitment_notification_change' notification.pk %}">Review notification and evidence</a></p>
+{% if can_publish %}<form method="post" action="{% url 'recruitment:review_notification' notification.pk %}">{% csrf_token %}<input type="hidden" name="review_fingerprint" value="{{ notification.review_fingerprint }}"><button class="btn btn-primary" name="decision" value="approve">Approve and publish notification</button> <button class="btn btn-secondary" name="decision" value="reject">Reject notification</button></form>{% endif %}</article>
+{% endfor %}
+{% if pending_notifications.has_other_pages %}
+<nav aria-label="Pending notices">
+    {% if pending_notifications.has_previous %}<a href="?notice_page={{ pending_notifications.previous_page_number }}&amp;page={{ page_obj.number }}&amp;historical={{ historical|yesno:'1,0' }}">Previous notices</a>{% endif %}
+    <span>Notice page {{ pending_notifications.number }} of {{ pending_notifications.paginator.num_pages }}</span>
+    {% if pending_notifications.has_next %}<a href="?notice_page={{ pending_notifications.next_page_number }}&amp;page={{ page_obj.number }}&amp;historical={{ historical|yesno:'1,0' }}">Next notices</a>{% endif %}
+</nav>
+{% endif %}
+<p>{{ page_obj.paginator.count }} pending post{{ page_obj.paginator.count|pluralize }}</p>
+{% for post in page_obj %}
+<article class="notification-item">
+    <h2 class="notification-title"><a href="{% url 'recruitment:post' post.pk %}">{{ post.post_name }}</a></h2>
+    <p>Notification: <a href="{% url 'recruitment:detail' post.notification_id %}">{{ post.notification.title }}</a></p>
+    <p>Confidence: {{ post.get_confidence_display|default:"Unknown" }} · Needs review: {{ post.needs_review|yesno:"Yes,No" }}</p>
+    <p>Application deadline: {{ post.notification.deadline_label }}</p>
+    {% if post.description %}<p>{{ post.description|linebreaksbr }}</p>{% endif %}
+    {% include "recruitment/pathways.html" %}
+    {% if post.pathways %}<a class="btn btn-secondary" href="{% url 'recruitment:preview_pathways' post.pk %}">Test with a sample profile</a>{% endif %}
+    <dl class="recruitment-details">
+        <dt>Age range</dt><dd>{{ post.age_min|default_if_none:"Not specified" }} – {{ post.age_max|default_if_none:"Not specified" }}</dd>
+        <dt>Qualification</dt><dd>{{ post.qualification_text|default:"Not specified" }}</dd>
+        <dt>Degree / branch</dt><dd>{{ post.required_degree|default:"Not specified" }} / {{ post.required_branch|default:"Not specified" }}</dd>
+        <dt>Minimum percentage</dt><dd>{{ post.min_percentage|default_if_none:"Not specified" }}</dd>
+        <dt>Experience</dt><dd>{{ post.experience|default:"Not specified" }}</dd>
+        <dt>Gender / state restrictions</dt><dd>{{ post.gender_restriction|default:"Not specified" }} / {{ post.state_restriction|default:"Not specified" }}</dd>
+        <dt>Source clause</dt><dd>{{ post.source_clause|default:"Not specified"|linebreaksbr }}</dd>
+        <dt>Source page</dt><dd>{{ post.source_page|default_if_none:"Not specified" }}</dd>
+    </dl>
+    {% if post.notification.official_link %}<p><a href="{{ post.notification.official_link }}" target="_blank" rel="noopener noreferrer">Compare official notification &#8599;</a></p>{% endif %}
+    {% if can_approve %}
+    <div class="recruitment-actions"><a class="btn btn-secondary" href="{% url 'admin:recruitment_post_change' post.pk %}">Edit criteria</a>
+    <form method="post" action="{% url 'recruitment:approve' post.pk %}">{% csrf_token %}
+    <input type="hidden" name="review_fingerprint" value="{{ post.review_fingerprint }}">
+    <button type="submit" class="btn btn-primary">Approve criteria and mark high confidence</button></form></div>
+    {% endif %}
+</article>
+{% empty %}<div class="alert alert-info">No posts currently require review.</div>{% endfor %}
+{% include "recruitment/pagination.html" %}
+{% endblock %}

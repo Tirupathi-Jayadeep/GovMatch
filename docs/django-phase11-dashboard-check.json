@@ -1,0 +1,10 @@
+{
+  "before_fix_migrated_user_dashboard_rows": 107,
+  "after_fix_rows": {
+    "1": 0,
+    "2": 0
+  },
+  "actual_users_read_only_no_login": true,
+  "all_dashboard_saved_applied_search_templates_hide_pending": true,
+  "database_unchanged": true
+}

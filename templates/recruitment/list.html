@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Recruitment Notifications — GovMatch{% endblock %}
+{% block content %}
+<div class="page-header recruitment-header">
+    <div><h1 class="page-title">Recruitment Notifications</h1><p class="page-description">Browse official announcements and vacancy details.</p></div>
+    {% if request.user.is_staff and request.user.is_verified and request.user.role == 'admin' and perms.recruitment.add_notification %}
+    <a class="btn btn-primary" href="{% url 'recruitment:add' %}">+ Add Notification</a>
+    {% endif %}
+</div>
+<form method="get" class="panel recruitment-filters" role="search">
+    <div class="form-grid notice-search">
+        {% include "recruitment/filter_field.html" with field=form.q %}
+        {% include "recruitment/filter_field.html" with field=form.source %}
+    </div>
+    <details class="extra-filters"{% if form.errors or form.status.value or form.availability.value or form.deadline_from.value or form.deadline_to.value or form.sort.value %} open{% endif %}>
+        <summary>Filter by status, availability, dates and sort order</summary>
+        <div class="form-grid">
+            {% for field in form %}
+                {% if field.name != 'q' and field.name != 'source' %}
+                    {% include "recruitment/filter_field.html" %}
+                {% endif %}
+            {% endfor %}
+        </div>
+    </details>
+    {{ form.non_field_errors }}
+    <button class="btn btn-primary" type="submit">Search notifications</button>
+    <a class="btn btn-secondary" href="{% url 'recruitment:list' %}">Reset</a>
+</form>
+{% if form.errors %}<div class="alert alert-danger" role="alert">Correct the filters above to see matching notifications.</div>{% endif %}
+<p class="text-muted">{{ page_obj.paginator.count }} notification{{ page_obj.paginator.count|pluralize }}</p>
+<div class="notifications-list">
+{% for notification in page_obj %}
+<article class="notification-item">
+    <div class="notification-top">
+        <div><span class="badge badge-source">{{ notification.source.name|default:"Source unavailable" }}</span>
+        <h2 class="notification-title"><a href="{% url 'recruitment:detail' notification.pk %}">{{ notification.title }}</a></h2></div>
+        <div><span class="badge badge-source">{{ notification.get_status_display }}</span> <span class="badge badge-source">{{ notification.availability }}</span></div>
+    </div>
+    <div class="notification-meta-strip">
+        <span>Published: <strong>{{ notification.published_on|date:"d M Y"|default:"Not specified" }}</strong></span>
+        <span>Application deadline: <strong>{{ notification.deadline_label }}</strong></span>
+    </div>
+    {% include "recruitment/posts_table.html" with posts=notification.posts.all %}
+</article>
+{% empty %}
+<div class="alert alert-info">No recruitment notifications found. Try different search terms or reset the filters.</div>
+{% endfor %}
+</div>
+{% include "recruitment/pagination.html" %}
+{% endblock %}

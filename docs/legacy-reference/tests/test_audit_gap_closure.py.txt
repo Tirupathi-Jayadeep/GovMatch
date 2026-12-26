@@ -1,0 +1,569 @@
+"""Regression tests verifying the complete closure of audit gaps confirmed in the audit critique.
+
+Tests the 10 specific failure cases:
+1. Bob cannot access Alice's profile via /settings/download-data (A5).
+2. Anonymous POST to /alerts/dismiss-all or /alerts/{id}/dismiss is blocked (A5).
+3. Session cookie without session_token is rejected (A9).
+4. Production refuses startup with default/example secret (A4).
+5. Post with only age extracted returns Check, never Eligible (ADR-0001).
+6. Profile experience "6 months" against "2 years" fails, does not pass (C2).
+7. Posts requiring Botany or Metallurgy do not pass as 'open to all' (C2).
+8. CGPA without explicit percentage returns Check (C5).
+9. "12th pass; must be under 27" resolves to Level 2, not Level 4 (C1).
+10. "Pass in 10th, contact me" resolves to Level 1, not Level 5 (C1).
+11. Orphan profiles are not silently adopted by newly registered/logged-in users (A5).
+12. Password reset does not store raw token in session (A3).
+"""
+
+from datetime import date
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.pool import StaticPool
+from sqlmodel import Session, SQLModel, create_engine, select
+
+from app.database import get_session
+from app.engine.eligibility import (
+    EligibilityEngine,
+    resolve_ladder_level,
+)
+from app.main import app
+from app.models.alert import Alert
+from app.models.notification import Notification
+from app.models.post import Post
+from app.models.profile import Profile
+from app.models.source import Source
+from app.models.user import User
+from app.security import hash_password
+
+
+@pytest.fixture(name="client_fixture")
+def client_fixture_setup():
+    test_engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    SQLModel.metadata.create_all(test_engine)
+
+    def get_test_session():
+        with Session(test_engine) as session:
+            yield session
+
+    app.dependency_overrides[get_session] = get_test_session
+
+    with Session(test_engine) as session:
+        # Create Alice (with profile)
+        alice = User(
+            email="alice@example.com",
+            full_name="Alice Verma",
+            hashed_password=hash_password("AliceSecure123!"),
+            role="candidate",
+            is_verified=True,
+        )
+        session.add(alice)
+
+        # Create Bob (no profile)
+        bob = User(
+            email="bob@example.com",
+            full_name="Bob Kumar",
+            hashed_password=hash_password("BobSecure123!"),
+            role="candidate",
+            is_verified=True,
+        )
+        session.add(bob)
+        session.commit()
+        session.refresh(alice)
+        session.refresh(bob)
+
+        alice_profile = Profile(
+            user_id=alice.id,
+            full_name="Alice Verma",
+            dob=date(1998, 5, 20),
+            gender="Female",
+            category="General",
+            state="Delhi",
+            education_level="Bachelor",
+            degree="B.Tech",
+            branch="Computer Science",
+            percentage=82.5,
+            experience="3 years",
+        )
+        session.add(alice_profile)
+
+        src = Source(name="SSC", base_url="https://ssc.gov.in", notifications_url="https://ssc.gov.in/notices")
+        session.add(src)
+        session.flush()
+
+        notif = Notification(
+            source_id=src.id,
+            title="SSC CGL 2026",
+            url="https://ssc.gov.in/cgl-2026",
+            last_date=date(2026, 12, 31),
+            age_cutoff_date=date(2026, 8, 1),
+        )
+        session.add(notif)
+        session.flush()
+
+        # Alert belonging to Alice
+        alert_alice = Alert(
+            user_id=alice.id,
+            type="new_eligible",
+            notification_id=notif.id,
+            message="Alice eligible for Inspector",
+        )
+        session.add(alert_alice)
+        session.commit()
+        alice_id = alice.id
+        bob_id = bob.id
+
+    client = TestClient(app)
+    yield client, test_engine, alice_id, bob_id
+    app.dependency_overrides.clear()
+
+
+def test_1_bob_cannot_access_alice_profile_via_download_data(client_fixture):
+    """Case 1: Bob (logged-in with no profile) calls /settings/download-data -> receives his own empty profile, NOT Alice's."""
+    client, test_engine, alice_id, bob_id = client_fixture
+
+    # Log in as Bob
+    resp = client.post(
+        "/auth/login",
+        data={"email": "bob@example.com", "password": "BobSecure123!"},
+        follow_redirects=True,
+    )
+    assert resp.status_code == 200
+
+    # Call /settings/download-data
+    dl_resp = client.get("/settings/download-data")
+    assert dl_resp.status_code == 200
+    data = dl_resp.json()
+
+    # Bob's download must NOT contain Alice's profile data
+    assert data["account"]["email"] == "bob@example.com"
+    assert data["candidate_profile"] is None, "Bob must receive null candidate_profile, NOT Alice's profile!"
+    assert data["eligibility_evaluations"] == []
+
+
+def test_2_anonymous_cannot_dismiss_alerts(client_fixture):
+    """Case 2: Anonymous POST /alerts/dismiss-all and /alerts/{id}/dismiss are rejected/redirected to login."""
+    client, test_engine, alice_id, bob_id = client_fixture
+
+    # Unauthenticated dismiss-all
+    resp_all = client.post("/alerts/dismiss-all", follow_redirects=False)
+    assert resp_all.status_code == 303
+    assert "/auth/login" in resp_all.headers.get("location", "")
+
+    # Unauthenticated single dismiss
+    resp_one = client.post("/alerts/1/dismiss", follow_redirects=False)
+    assert resp_one.status_code == 303
+    assert "/auth/login" in resp_one.headers.get("location", "")
+
+    # Verify Alice's alert remains undismissed in DB
+    with Session(test_engine) as session:
+        alert = session.exec(select(Alert).where(Alert.user_id == alice_id)).first()
+        assert alert.dismissed is False
+
+
+def test_3_session_cookie_without_session_token_rejected():
+    """Case 3: A session cookie signed with repo secret containing user ID but NO session_token is rejected."""
+    from itsdangerous import TimestampSigner
+    import base64
+    import json
+    import os
+
+    secret = os.getenv("SESSION_SECRET", "dummy_secret")
+    client = TestClient(app)
+
+    # Manually forge a session cookie without session_token
+    session_data = {"user": {"id": 1, "email": "alice@example.com"}}
+    raw_json = json.dumps(session_data).encode("utf-8")
+    encoded = base64.b64encode(raw_json)
+    signer = TimestampSigner(secret)
+    cookie_value = signer.sign(encoded).decode("utf-8")
+
+    client.cookies.set("govmatch_session", cookie_value)
+
+    # Attempt to access protected dashboard without follow_redirects
+    dash_resp = client.get("/dashboard/", follow_redirects=False)
+    assert dash_resp.status_code == 303
+    assert "/auth/login" in dash_resp.headers.get("location", "")
+    assert "/auth/login" in dash_resp.headers.get("location", ""), "Access without server-side session_token must redirect to login!"
+
+
+def test_4_env_secret_differs_from_example():
+    """Case 4: .env SESSION_SECRET is not the example template secret."""
+    import os
+    from app.main import DEFAULT_INSECURE_SECRETS
+
+    current_secret = os.getenv("SESSION_SECRET", "")
+    assert current_secret not in DEFAULT_INSECURE_SECRETS, ".env SESSION_SECRET must not use insecure default/example strings!"
+    assert len(current_secret) >= 32, "SESSION_SECRET must be at least 32 characters."
+
+
+def test_5_missing_post_degree_returns_check_never_eligible():
+    """Case 5: Post with only age extracted (no qualification/degree extracted) returns Check, never Eligible (ADR-0001)."""
+    test_engine = create_engine("sqlite:///:memory:", poolclass=StaticPool)
+    SQLModel.metadata.create_all(test_engine)
+
+    with Session(test_engine) as session:
+        notif = Notification(
+            source_id=1,
+            title="General Circular 2026",
+            url="https://example.gov.in/notice",
+            last_date=date(2026, 12, 31),
+            age_cutoff_date=date(2026, 8, 1),
+        )
+        session.add(notif)
+        session.flush()
+
+        # Post with only age, NO required degree or qualification_text extracted
+        post = Post(
+            notification_id=notif.id,
+            post_name="Assistant Officer",
+            age_min=18,
+            age_max=35,
+            required_degree=None,
+            qualification_text=None,
+            confidence="high",
+        )
+        session.add(post)
+
+        profile = Profile(
+            dob=date(1998, 1, 1),
+            category="General",
+            education_level="Bachelor",
+            degree="B.Tech",
+        )
+        session.add(profile)
+        session.commit()
+
+        engine = EligibilityEngine(session)
+        result = engine.check_post(profile, post)
+
+        # Under ADR-0001, missing post qualification must return Check, NEVER Eligible
+        assert result.verdict == "check", f"Expected 'check' due to unknown post degree, got '{result.verdict}'"
+        assert "qualification" in result.reasons.lower()
+
+
+def test_6_experience_units_parsed_months_vs_years():
+    """Case 6: Profile experience '6 months' against post requiring '2 years' fails, does not pass."""
+    test_engine = create_engine("sqlite:///:memory:", poolclass=StaticPool)
+    SQLModel.metadata.create_all(test_engine)
+
+    with Session(test_engine) as session:
+        notif = Notification(
+            source_id=1,
+            title="Senior Engineer Notification",
+            url="https://example.gov.in/eng",
+            last_date=date(2026, 12, 31),
+            age_cutoff_date=date(2026, 8, 1),
+        )
+        session.add(notif)
+        session.flush()
+
+        post = Post(
+            notification_id=notif.id,
+            post_name="Senior Engineer",
+            age_min=21,
+            age_max=35,
+            required_degree="Bachelor",
+            experience="2 years",
+            confidence="high",
+        )
+        session.add(post)
+
+        # Candidate has only 6 months of experience
+        profile = Profile(
+            dob=date(1998, 1, 1),
+            category="General",
+            education_level="Bachelor",
+            degree="B.Tech",
+            experience="6 months",
+        )
+        session.add(profile)
+        session.commit()
+
+        engine = EligibilityEngine(session)
+        result = engine.check_post(profile, post)
+
+        # 6 months < 2 years -> must fail
+        assert result.verdict == "not_eligible", f"Expected 'not_eligible' for 6 months vs 2 years, got '{result.verdict}'"
+        assert "below required" in result.reasons.lower()
+
+
+def test_7_branch_word_boundaries_botany_metallurgy():
+    """Case 7: Posts requiring Botany or Metallurgy do not pass as 'open to all' (C2 substring fix)."""
+    test_engine = create_engine("sqlite:///:memory:", poolclass=StaticPool)
+    SQLModel.metadata.create_all(test_engine)
+
+    with Session(test_engine) as session:
+        notif = Notification(
+            source_id=1,
+            title="Specialist Posts",
+            url="https://example.gov.in/spec",
+            last_date=date(2026, 12, 31),
+            age_cutoff_date=date(2026, 8, 1),
+        )
+        session.add(notif)
+        session.flush()
+
+        # Post requiring Botany (contains substring 'any')
+        post_botany = Post(
+            notification_id=notif.id,
+            post_name="Botanist",
+            age_min=20,
+            age_max=35,
+            required_degree="Bachelor",
+            required_branch="Botany",
+            confidence="high",
+        )
+        # Post requiring Metallurgy (contains substring 'all')
+        post_metallurgy = Post(
+            notification_id=notif.id,
+            post_name="Metallurgist",
+            age_min=20,
+            age_max=35,
+            required_degree="Bachelor",
+            required_branch="Metallurgy",
+            confidence="high",
+        )
+        session.add(post_botany)
+        session.add(post_metallurgy)
+
+        # Candidate is Civil / Computer Science
+        profile = Profile(
+            dob=date(1998, 1, 1),
+            category="General",
+            education_level="Bachelor",
+            degree="B.Tech",
+            branch="Civil",
+        )
+        session.add(profile)
+        session.commit()
+
+        engine = EligibilityEngine(session)
+
+        res_bot = engine.check_post(profile, post_botany)
+        assert res_bot.verdict == "not_eligible", f"Civil candidate must not pass Botany post: got '{res_bot.verdict}'"
+
+        res_met = engine.check_post(profile, post_metallurgy)
+        assert res_met.verdict == "not_eligible", f"Civil candidate must not pass Metallurgy post: got '{res_met.verdict}'"
+
+
+def test_8_cgpa_without_percentage_returns_check():
+    """Case 8: CGPA 6.5 against a minimum of 60% returns Check unless explicit percentage is entered (C5)."""
+    test_engine = create_engine("sqlite:///:memory:", poolclass=StaticPool)
+    SQLModel.metadata.create_all(test_engine)
+
+    with Session(test_engine) as session:
+        notif = Notification(
+            source_id=1,
+            title="PO Recruitment",
+            url="https://example.gov.in/po",
+            last_date=date(2026, 12, 31),
+            age_cutoff_date=date(2026, 8, 1),
+        )
+        session.add(notif)
+        session.flush()
+
+        post = Post(
+            notification_id=notif.id,
+            post_name="Probationary Officer",
+            age_min=20,
+            age_max=30,
+            required_degree="Bachelor",
+            min_percentage=60.0,
+            confidence="high",
+        )
+        session.add(post)
+
+        # Profile with CGPA 6.5 but NO percentage
+        profile = Profile(
+            dob=date(1998, 1, 1),
+            category="General",
+            education_level="Bachelor",
+            degree="B.Tech",
+            cgpa=6.5,
+            percentage=None,
+        )
+        session.add(profile)
+        session.commit()
+
+        engine = EligibilityEngine(session)
+        result = engine.check_post(profile, post)
+
+        # Plan requires returning Check when only CGPA is provided
+        assert result.verdict == "check", f"Expected 'check' for CGPA without percentage, got '{result.verdict}'"
+        assert "cgpa" in result.reasons.lower()
+
+
+def test_9_education_ladder_does_not_match_word_be():
+    """Case 9: '12th pass; must be under 27' resolves to Level 2 (12th), NOT Level 4 (bachelor)."""
+    text = "12th pass; must be under 27"
+    level = resolve_ladder_level(text)
+    assert level == 2, f"Expected Level 2 (12th), but got {level} because 'be' was matched as B.E.!"
+
+
+def test_10_education_ladder_does_not_match_word_me():
+    """Case 10: 'Pass in 10th, contact me' resolves to Level 1 (10th), NOT Level 5 (master)."""
+    text = "Pass in 10th, contact me"
+    level = resolve_ladder_level(text)
+    assert level == 1, f"Expected Level 1 (10th), but got {level} because 'me' was matched as M.E.!"
+
+
+def test_11_orphan_profile_not_adopted_by_new_user(client_fixture):
+    """Case 11: When a new user logs in, they do NOT silently adopt an unassigned profile."""
+    client, test_engine, alice_id, bob_id = client_fixture
+
+    with Session(test_engine) as session:
+        # Create an unassigned profile (user_id is None)
+        orphan_profile = Profile(
+            user_id=None,
+            full_name="Orphan Candidate",
+            dob=date(1995, 1, 1),
+            gender="Male",
+            category="OBC",
+        )
+        session.add(orphan_profile)
+        session.commit()
+        orphan_id = orphan_profile.id
+
+    # Bob logs in
+    client.post(
+        "/auth/login",
+        data={"email": "bob@example.com", "password": "BobSecure123!"},
+        follow_redirects=True,
+    )
+
+    # Bob views dashboard
+    dash_resp = client.get("/dashboard/")
+    assert dash_resp.status_code == 200
+
+    # Verify orphan profile was NOT adopted by Bob
+    with Session(test_engine) as session:
+        prof = session.get(Profile, orphan_id)
+        assert prof.user_id is None, "Orphan profile must not be claimed by Bob!"
+
+
+def test_12_password_reset_does_not_store_raw_token_in_session(client_fixture):
+    """Case 12: Requesting password reset does NOT store raw demo_reset_token in session."""
+    client, test_engine, alice_id, bob_id = client_fixture
+
+    resp = client.post("/auth/forgot-password", data={"email": "alice@example.com"}, follow_redirects=False)
+    assert resp.status_code == 303
+
+    # Check cookies/session: demo_reset_token must NOT exist
+    assert "demo_reset_token" not in client.cookies.get("govmatch_session", "")
+
+
+def test_13_otp_stored_as_sha256_hash_and_purpose_bound(client_fixture):
+    """Case 13: OTP is stored in database as SHA-256 hash (never plain text) and purpose-bound."""
+    client, test_engine, alice_id, bob_id = client_fixture
+
+    # Register new user
+    reg_resp = client.post(
+        "/auth/register",
+        data={
+            "full_name": "Hash Check",
+            "email": "hashcheck@example.com",
+            "password": "Password123!",
+            "confirm_password": "Password123!",
+        },
+        follow_redirects=False,
+    )
+    assert reg_resp.status_code == 303
+
+    with Session(test_engine) as session:
+        user = session.exec(select(User).where(User.email == "hashcheck@example.com")).first()
+        assert user is not None
+        assert user.otp_code is not None
+        # Must be 64-character SHA-256 hex digest, NOT 6-digit plain text
+        assert len(user.otp_code) == 64
+        assert not user.otp_code.isdigit()
+        assert user.otp_purpose == "registration"
+
+
+def test_14_admin_post_approve_recalculates_verdicts_safely(client_fixture):
+    """Case 14: Admin post approval recalculates verdicts without instance method crash."""
+    client, test_engine, alice_id, bob_id = client_fixture
+
+    with Session(test_engine) as session:
+        admin_user = User(
+            email="admin.audit@example.com",
+            full_name="Admin Audit",
+            hashed_password=hash_password("AdminSecure123!"),
+            role="admin",
+            is_verified=True,
+        )
+        session.add(admin_user)
+        session.commit()
+
+        post = Post(
+            notification_id=1,
+            post_name="Specialist Officer",
+            needs_review=True,
+            confidence="low",
+            age_min=20,
+            age_max=35,
+            required_degree="Bachelor's Degree",
+        )
+        session.add(post)
+        session.commit()
+        post_id = post.id
+
+    # Log in as admin
+    client.post(
+        "/auth/login",
+        data={"email": "admin.audit@example.com", "password": "AdminSecure123!"},
+        follow_redirects=True,
+    )
+
+    # Approve post in review queue
+    resp = client.post(f"/admin/review/{post_id}/approve", follow_redirects=True)
+    assert resp.status_code == 200
+    assert "approved successfully" in resp.text
+
+
+def test_15_csrf_cross_origin_mutating_request_blocked(client_fixture):
+    """Case 15: Cross-origin mutating requests with untrusted Origin header are blocked (403 Forbidden)."""
+    client, test_engine, alice_id, bob_id = client_fixture
+
+    # Attempt cross-origin POST from malicious site
+    resp = client.post(
+        "/alerts/dismiss-all",
+        headers={"Origin": "https://malicious-cross-origin.com"},
+        follow_redirects=False,
+    )
+    assert resp.status_code == 403
+    assert "CSRF" in resp.text
+
+
+def test_16_ex_servicemen_and_sc_st_marks_relaxation():
+    """Case 16: Ex-serviceman beyond standard category limit returns Check, SC/ST marks relaxation evaluated."""
+    test_engine = create_engine("sqlite:///:memory:", poolclass=StaticPool)
+    SQLModel.metadata.create_all(test_engine)
+
+    with Session(test_engine) as session:
+        engine = EligibilityEngine(session)
+
+        # 1. Ex-servicemen: Age 35 against max 30 for General category
+        # Cannot assume flat +3; service duration is required -> returns Check
+        post_esm = Post(notification_id=1, post_name="Guard", age_max=30)
+        p_esm = Profile(
+            dob=date(1991, 1, 1),
+            category="General",
+            ex_serviceman=True,
+        )
+        notif = Notification(title="Test", url="https://x.com", age_cutoff_date=date(2026, 1, 1))
+        post_esm.notification = notif
+        v_esm = engine._check_age(p_esm, post_esm)
+        assert v_esm.passed is None
+        assert "Ex-Servicemen relaxation requires" in v_esm.reason
+
+        # 2. SC/ST candidate with 57% against 60% requirement (within 5% marks relaxation range)
+        post_pct = Post(notification_id=1, post_name="Analyst", min_percentage=60.0)
+        p_sc = Profile(dob=date(1998, 1, 1), category="SC", percentage=57.0)
+        v_sc = engine._check_percentage(p_sc, post_pct)
+        assert v_sc.passed is None
+        assert "within 5%" in v_sc.reason
+

@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block content %}<div class="panel"><h1 class="page-title">Unable to complete this action</h1><p>{{ error|default:"Check the submitted values and try again." }}</p>{{ form.errors }}<a href="{% url 'eligibility:dashboard' %}">Return to your dashboard</a></div>{% endblock %}

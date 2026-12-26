@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Evaluate {{ post.post_name }} — GovMatch{% endblock %}
+{% block content %}
+<div class="page-header recruitment-header"><div><h1 class="page-title">Check eligibility</h1><p class="page-description">{{ post.post_name }} · {{ post.notification.title }}</p></div><a class="btn btn-secondary" href="{% url 'recruitment:post' post.pk %}">Back to post</a></div>
+<div class="panel">
+    <p>GovMatch compares your saved profile with the recorded recruitment criteria. Missing or uncertain information requires verification.</p>
+    {% if has_profiles %}
+    <form method="post" class="recruitment-filters">{% csrf_token %}
+        <div class="form-group"><label for="{{ form.profile.id_for_label }}">{{ form.profile.label }}</label>{{ form.profile }}{{ form.profile.errors }}</div>
+        {{ form.non_field_errors }}
+        <button class="btn btn-primary" type="submit">Evaluate saved profile</button>
+    </form>
+    {% if previous %}<p><a href="{% url 'eligibility:result' previous.pk %}">View previous evaluation</a> · {{ previous.checked_on|date:"d M Y H:i" }}</p>{% endif %}
+    <p><a href="{% url 'accounts:profile' %}">Edit candidate profile</a></p>
+    {% else %}<div class="alert alert-info">Create your candidate profile before evaluating eligibility.</div><a class="btn btn-primary" href="{% url 'accounts:profile' %}">Create profile</a>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}GovMatch — Recruitment Portal{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="stylesheet" href="{% static 'recruitment.css' %}">
+    <link rel="stylesheet" href="{% static 'eligibility.css' %}">
+    <link rel="stylesheet" href="{% static 'candidate.css' %}">
+</head>
+<body class="app-body">
+    <a class="skip-main" href="#main">Skip to content</a>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand-container">
+                <a href="{% url 'foundation_home' %}" class="sidebar-brand">
+                    <svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><path fill="var(--primary)" d="M2 1h18l8 8v22H2z"/><path fill="var(--primary-border)" d="M20 1v8h8z"/><path fill="none" stroke="white" stroke-width="2.5" d="m8 17 5 5 9-10"/></svg>
+                    <span class="sidebar-brand-name">GovMatch</span>
+                </a>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Main Navigation">
+                <a href="{% url 'foundation_home' %}" class="sidebar-nav-item {% if active_page == 'home' %}active{% endif %}"{% if active_page == 'home' %} aria-current="page"{% endif %}>
+                    <span class="nav-label">Overview</span>
+                </a>
+                <a href="{% url 'recruitment:list' %}" class="sidebar-nav-item {% if active_page == 'notifications' %}active{% endif %}"{% if active_page == 'notifications' %} aria-current="page"{% endif %}><span class="nav-label">Recruitment</span></a>
+                <a href="{% url 'accounts:profile' %}" class="sidebar-nav-item {% if active_page == 'profile' %}active{% endif %}"{% if active_page == 'profile' %} aria-current="page"{% endif %}>
+                    <span class="nav-label">Profile</span>
+                </a>
+                <a href="{% url 'accounts:settings' %}" class="sidebar-nav-item {% if active_page == 'settings' %}active{% endif %}"{% if active_page == 'settings' %} aria-current="page"{% endif %}>
+                    <span class="nav-label">Settings</span>
+                </a>
+                {% if request.user.is_authenticated and request.user.is_verified %}
+                <a href="{% url 'eligibility:dashboard' %}" class="sidebar-nav-item {% if active_page == 'dashboard' %}active{% endif %}"{% if active_page == 'dashboard' %} aria-current="page"{% endif %}><span class="nav-label">My Jobs</span></a>
+                <a href="{% url 'eligibility:saved' %}" class="sidebar-nav-item {% if active_page == 'saved' %}active{% endif %}"{% if active_page == 'saved' %} aria-current="page"{% endif %}><span class="nav-label">Saved jobs</span></a>
+                <a href="{% url 'eligibility:applied' %}" class="sidebar-nav-item {% if active_page == 'applied' %}active{% endif %}"{% if active_page == 'applied' %} aria-current="page"{% endif %}><span class="nav-label">Applied jobs</span></a>
+                <a href="{% url 'notifications:list' %}" class="sidebar-nav-item {% if active_page == 'alerts' %}active{% endif %}"{% if active_page == 'alerts' %} aria-current="page"{% endif %}><span class="nav-label">Alerts</span></a>
+                <a href="{% url 'eligibility:history' %}" class="sidebar-nav-item {% if active_page == 'eligibility' %}active{% endif %}"{% if active_page == 'eligibility' %} aria-current="page"{% endif %}><span class="nav-label">Evaluation history</span></a>
+                {% endif %}
+                {% if request.user.is_staff and request.user.is_verified and request.user.role == 'admin' %}
+                {% if perms.recruitment.view_post %}
+                <a href="{% url 'recruitment:review' %}" class="sidebar-nav-item {% if active_page == 'review' %}active{% endif %}"{% if active_page == 'review' %} aria-current="page"{% endif %}><span class="nav-label">Review Queue</span></a>
+                {% endif %}
+                <a href="{% url 'admin:index' %}" class="sidebar-nav-item"><span class="nav-label">Administration</span></a>
+                {% endif %}
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-user">
+                    <div class="sidebar-user-avatar">
+                        {% if request.user.is_authenticated %}
+                            {{ request.user.full_name|default:request.user.email|slice:":1"|upper }}
+                        {% else %}
+                            G
+                        {% endif %}
+                    </div>
+                    <div class="sidebar-user-details">
+                        <span class="sidebar-user-name" title="{% if request.user.is_authenticated %}{{ request.user.full_name|default:request.user.email }}{% else %}Guest{% endif %}">
+                            {% if request.user.is_authenticated %}
+                                {{ request.user.full_name|default:request.user.email }}
+                            {% else %}
+                                Guest
+                            {% endif %}
+                        </span>
+                        {% if request.user.is_authenticated %}
+                        <div class="sidebar-user-role">{{ request.user.role|title }}</div>
+                        {% endif %}
+                    </div>
+                    <div style="margin-left: auto;">
+                        {% if request.user.is_authenticated %}
+                        <form action="{% url 'accounts:logout' %}" method="post" style="display:inline; margin:0;">
+                            {% csrf_token %}
+                            <button type="submit" class="sidebar-user-logout">Sign out</button>
+                        </form>
+                        {% else %}
+                        <a href="{% url 'accounts:login' %}" class="sidebar-user-logout">Sign in</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Viewport -->
+        <div class="app-viewport">
+            <main class="main-content" id="main" tabindex="-1">
+                {% for message in messages %}<div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}" role="status">{{ message }}</div>{% endfor %}
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+    <script src="{% static 'js/govmatch.js' %}"></script>
+</body>
+</html>

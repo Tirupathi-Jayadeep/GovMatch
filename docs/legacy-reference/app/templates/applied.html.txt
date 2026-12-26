@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% set active_page = "applied" %}
+
+{% block title %}Applied Jobs Dashboard — GovMatch{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Applied Jobs Dashboard</h1>
+        <p class="page-description">
+            Track and monitor all official government recruitments you have submitted applications for. Keep registration numbers, job profiles, and official portal links in one centralized place.
+        </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+        <a href="/dashboard/" class="btn btn-primary">
+            &larr; Browse All Eligible Jobs
+        </a>
+    </div>
+</div>
+
+{% if updated %}
+<div class="alert alert-success">
+    <strong>Application record updated successfully.</strong> Your application reference and notes have been saved.
+</div>
+{% endif %}
+
+<!-- Stats Strip -->
+<div class="stats-strip">
+    <div class="stat-box stat-eligible">
+        <div class="stat-label">Total Applied Jobs</div>
+        <div class="stat-value text-success">{{ counts.total_applied }}</div>
+    </div>
+    <div class="stat-box stat-warning">
+        <div class="stat-label">Closing Soon (&le;7d)</div>
+        <div class="stat-value text-warning">{{ counts.closing_soon }}</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-label">Government Agencies</div>
+        <div class="stat-value">{{ counts.organizations }}</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-label">Today's Date</div>
+        <div class="stat-value" style="font-size: 1.1rem; color: var(--slate-700);">{{ today.strftime('%d %b %Y') }}</div>
+    </div>
+</div>
+
+{% if applied_jobs %}
+<div style="display: flex; flex-direction: column; gap: 1.25rem; margin-top: 1rem;">
+    {% for item in applied_jobs %}
+    <div class="panel" style="border-left: 4px solid #10b981; transition: box-shadow 0.2s ease;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
+            <div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.25rem;">
+                    <span class="badge badge-source">{{ item.source_name }}</span>
+                    <span class="badge" style="background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; font-weight: 700; display: inline-flex; align-items: center; gap: 0.3rem;">
+                        <svg width="12" height="12" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                        APPLIED
+                    </span>
+                    <span style="font-size: 0.8rem; color: var(--slate-500);">
+                        Submitted on: <strong>{{ item.applied_date }}</strong>
+                    </span>
+                </div>
+                <h2 style="font-size: 1.2rem; font-weight: 700; color: var(--slate-900); margin: 0.15rem 0;">
+                    {{ item.post.post_name }}
+                </h2>
+                <div style="font-size: 0.85rem; color: var(--slate-600);">
+                    Official Notice: <strong>{{ item.notification.title }}</strong>
+                </div>
+            </div>
+
+            <div style="text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 0.4rem;">
+                {% set apply_link = item.notification.apply_url or item.notification.url %}
+                {% if apply_link %}
+                <a href="{{ apply_link }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary" style="background: #059669; border-color: #059669; font-weight: 600; display: inline-flex; align-items: center; gap: 0.35rem;">
+                    Official Portal &rarr;
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                </a>
+                {% endif %}
+                <a href="{{ item.notification.url }}" target="_blank" rel="noopener noreferrer" style="font-size: 0.78rem; color: var(--primary); text-decoration: none;">
+                    Download Official PDF &rarr;
+                </a>
+            </div>
+        </div>
+
+        <!-- Meta info pill row -->
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: var(--radius-sm); padding: 0.6rem 0.85rem; margin-bottom: 0.85rem; font-size: 0.82rem;">
+            <div><strong>Vacancies:</strong> {{ item.post.vacancies ~ ' posts' if item.post.vacancies else 'As per notification' }}</div>
+            <div><strong>Pay Scale:</strong> {{ item.post.salary or 'Standard Pay Matrix' }}</div>
+            <div>
+                <strong>Application Deadline:</strong> {{ item.notification.last_date if item.notification.last_date else 'Rolling' }}
+                {% if item.closing_soon %}
+                    <span class="badge badge-closing-soon" style="margin-left: 0.3rem;">{{ item.days_left }} days left</span>
+                {% elif item.is_expired %}
+                    <span class="badge badge-expired" style="margin-left: 0.3rem;">Closed</span>
+                {% endif %}
+            </div>
+            <div><strong>Required Degree:</strong> {{ item.post.required_degree or 'Bachelor\'s Degree' }}</div>
+        </div>
+
+        <!-- Post Description & Work Profile -->
+        {% if item.post.description %}
+        <div style="margin-bottom: 0.85rem;">
+            <div style="font-size: 0.78rem; font-weight: 700; color: var(--slate-700); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.3rem;">
+                📋 Job Role &amp; Responsibilities Description:
+            </div>
+            <div style="background: var(--white); border: 1px solid var(--slate-200); border-radius: var(--radius-sm); padding: 0.65rem 0.85rem; font-size: 0.84rem; color: var(--slate-800); line-height: 1.45;">
+                {{ item.post.description }}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Application Reference & Notes Section -->
+        <div style="background: #f8fafc; border: 1px solid var(--slate-200); border-radius: var(--radius-sm); padding: 0.75rem 0.9rem; margin-top: 0.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; flex-wrap: wrap;">
+                <span style="font-size: 0.82rem; font-weight: 700; color: var(--slate-800);">
+                    Application Reference &amp; Notes
+                </span>
+                <span style="font-size: 0.75rem; color: var(--slate-500);">
+                    Private tracking information for your exams
+                </span>
+            </div>
+
+            <form method="post" action="/dashboard/update-status" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) auto; gap: 0.6rem; align-items: end;">
+                <input type="hidden" name="result_id" value="{{ item.result.id }}">
+                <input type="hidden" name="status" value="applied">
+                <input type="hidden" name="next_url" value="/dashboard/applied?updated=1">
+
+                <div>
+                    <label style="font-size: 0.74rem; font-weight: 600; color: var(--slate-600); display: block; margin-bottom: 0.2rem;">
+                        Application / Roll Number
+                    </label>
+                    <input type="text" name="application_ref" class="form-control" style="font-size: 0.82rem; padding: 0.35rem 0.6rem;" 
+                           placeholder="e.g. RRB/2026/91823" value="{{ item.result.application_ref or '' }}">
+                </div>
+
+                <div>
+                    <label style="font-size: 0.74rem; font-weight: 600; color: var(--slate-600); display: block; margin-bottom: 0.2rem;">
+                        Notes / Exam Dates / Center
+                    </label>
+                    <input type="text" name="application_notes" class="form-control" style="font-size: 0.82rem; padding: 0.35rem 0.6rem;" 
+                           placeholder="e.g. CBT-1 scheduled on 14 Dec, Admit card downloaded" value="{{ item.result.application_notes or '' }}">
+                </div>
+
+                <div style="display: flex; gap: 0.4rem;">
+                    <button type="submit" class="btn btn-sm btn-primary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">
+                        Save Notes
+                    </button>
+                </div>
+            </form>
+
+            <div style="display: flex; justify-content: flex-end; margin-top: 0.5rem;">
+                <form method="post" action="/dashboard/update-status" style="display: inline;" onsubmit="return confirm('Change status back to Saved for {{ item.post.post_name }}?');">
+                    <input type="hidden" name="result_id" value="{{ item.result.id }}">
+                    <input type="hidden" name="status" value="saved">
+                    <input type="hidden" name="next_url" value="/dashboard/applied">
+                    <button type="submit" style="background: none; border: none; font-size: 0.75rem; color: var(--slate-500); cursor: pointer; text-decoration: underline;">
+                        Move back to Saved
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+<div class="panel" style="text-align: center; padding: 3rem 1.5rem; margin-top: 1.5rem;">
+    <div style="width: 54px; height: 54px; background: #ecfdf5; border-radius: 50%; color: #059669; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 1.75rem;">
+        📝
+    </div>
+    <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--slate-900); margin-bottom: 0.5rem;">
+        No Applied Jobs Tracked Yet
+    </h2>
+    <p style="font-size: 0.9rem; color: var(--slate-600); max-width: 520px; margin: 0 auto 1.5rem; line-height: 1.5;">
+        You haven't marked any recruitment positions as applied. Once you submit an application on an official portal (like SSC or RRB), change its status to <strong>"Applied"</strong> on your dashboard to monitor it here!
+    </p>
+    <div>
+        <a href="/dashboard/?verdict_filter=eligible" class="btn btn-primary" style="padding: 0.55rem 1.25rem;">
+            View My Eligible Jobs to Apply &rarr;
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

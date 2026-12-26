@@ -1,0 +1,253 @@
+"""Phase 3 Ingestion Pipeline Integrity Regression Tests.
+
+Covers Audit Findings:
+- D2: Age table extraction context, range extraction, and min >= max rejection
+- D3: Case-sensitive qualification acronym context check (B.E., M.E., B.A.)
+- D4: Multi-post parsing without arbitrary cap of 5
+- D5: Exclude reservation & disability percentages from qualification marks
+- D6: Missing deadline and cut-off date treated as Check
+- D7: Scraper network security (TLS, %PDF magic byte check, domain filtering)
+- D8: Document type classifier (notification, corrigendum, result, admit card)
+- D9: Ingestion transaction rollback on error and graceful pipeline continuation
+"""
+
+from datetime import date
+from unittest.mock import AsyncMock, MagicMock, patch
+import pytest
+from sqlmodel import Session, SQLModel, create_engine
+from sqlalchemy.pool import StaticPool
+
+from app.ingestion.classifier import classify_document_type, is_allowed_domain
+from app.ingestion.llm_extractor import (
+    extract_posts_fallback,
+    _extract_age_range,
+    _extract_age_cutoff_date,
+    _extract_degree,
+    _extract_percentage,
+)
+from app.ingestion.pdf import download_pdf
+from app.engine.eligibility import EligibilityEngine
+from app.models.notification import Notification
+from app.models.post import Post
+from app.models.profile import Profile
+
+
+@pytest.fixture(name="session")
+def session_fixture():
+    engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    SQLModel.metadata.create_all(engine)
+    with Session(engine) as session:
+        yield session
+
+
+def test_age_table_context_parsing():
+    """D2: Parse 'Between X years and Y years', extract cut-off date, and reject min >= max."""
+    # 1. Pattern 'Between X years and Y years'
+    text_between = "Candidate must be between 20 years and 28 years of age."
+    age_min, age_max = _extract_age_range(text_between)
+    assert age_min == 20
+    assert age_max == 28
+
+    # 2. Extract cut-off date from 'Age as on 01.08.2026'
+    text_cutoff = "Eligibility Criteria: Age (as on 01.08.2026): 20 to 30 years."
+    cutoff = _extract_age_cutoff_date(text_cutoff)
+    assert cutoff == date(2026, 8, 1)
+
+    # 3. Reject invalid range min >= max
+    invalid_text = """
+    Post: Assistant Manager
+    Age limit: between 30 to 20 years.
+    Degree: Graduation.
+    """
+    posts = extract_posts_fallback(invalid_text)
+    assert len(posts) >= 1
+    # Invalid age range is rejected to prevent corrupt criteria
+    assert posts[0].age_min is None or posts[0].age_max is None or posts[0].age_min < posts[0].age_max
+    assert posts[0].needs_review is True or posts[0].confidence == "low"
+
+
+def test_qualification_acronym_context_check():
+    """D3: Single-letter and short acronyms (B.E., M.E., B.A.) must not match ordinary English words like 'be', 'me'."""
+    # 1. Ordinary English text containing 'be' must NOT match B.E./B.Tech
+    text_ordinary_be = "Candidates should be Indian citizens and must be at least 18 years of age."
+    deg_be = _extract_degree(text_ordinary_be)
+    assert deg_be != "B.E./B.Tech"
+
+    # 2. Ordinary English text containing 'me' must NOT match M.E./M.Tech
+    text_ordinary_me = "All correspondence must be addressed to me directly."
+    deg_me = _extract_degree(text_ordinary_me)
+    assert deg_me != "M.E./M.Tech"
+
+    # 3. Legitimate qualification mentions must match correctly
+    text_valid_be = "Educational Qualification: Degree in B.E. (Mechanical) from a recognized university."
+    assert _extract_degree(text_valid_be) == "B.E./B.Tech"
+
+    text_valid_ba = "Minimum Qualification: Degree of B.A. or equivalent."
+    assert _extract_degree(text_valid_ba) == "B.A."
+
+
+def test_multi_post_per_notification_parsing():
+    """D4: Multi-post parsing extracts all distinct post designations without arbitrary 5-post cap."""
+    multi_post_text = """
+    RECRUITMENT NOTIFICATION 2026
+    1. Designation: Assistant Section Officer
+    2. Designation: Junior Statistical Officer
+    3. Designation: Tax Assistant
+    4. Designation: Sub-Inspector
+    5. Designation: Auditor
+    6. Designation: Accountant
+    7. Designation: Upper Division Clerk
+    8. Designation: Senior Secretariat Assistant
+    """
+    posts = extract_posts_fallback(multi_post_text)
+    # Must extract beyond the old cap of 5 posts
+    assert len(posts) >= 7
+    post_names = [p.post_name.lower() for p in posts]
+    assert any("auditor" in name for name in post_names)
+    assert any("accountant" in name for name in post_names)
+    assert any("clerk" in name for name in post_names)
+
+
+def test_exclude_reservation_percentages_from_marks(session: Session):
+    """D5: Disability (e.g. 40% PwD) and reservation quota percentages must NOT be extracted as marks."""
+    # Text with reservation quota percentages only
+    reservation_text = """
+    Reservation Policy:
+    27% of vacancies are reserved for OBC candidates, 15% for SC, 10% for EWS,
+    and 40% benchmark disability for PwD reservation.
+    """
+    pct = _extract_percentage(reservation_text)
+    # Must NOT extract 27%, 15%, 10%, or 40% as qualifying marks
+    assert pct is None
+
+    # Text with both reservation and legitimate qualifying marks
+    mixed_text = """
+    Reservation: 40% disability for PwD and 27% quota for OBC.
+    Educational Qualification: Candidate must possess Bachelor's Degree with minimum 60% marks in aggregate.
+    """
+    pct_valid = _extract_percentage(mixed_text)
+    assert pct_valid == 60.0
+
+
+def test_missing_deadline_caps_verdict_at_check(session: Session):
+    """D6: When application deadline is missing or unparsed, verdict must be capped at Check (ADR-0001)."""
+    engine = EligibilityEngine(session)
+
+    # Notification with NO last_date (deadline unknown)
+    notif = Notification(
+        title="Govt Notification",
+        url="https://ssc.gov.in/notice.pdf",
+        last_date=None,  # Missing deadline
+        age_cutoff_date=date(2026, 8, 1),
+    )
+    session.add(notif)
+    session.flush()
+
+    post = Post(
+        notification_id=notif.id,
+        post_name="Officer",
+        age_max=30,
+        required_degree="Bachelor's Degree",
+    )
+    session.add(post)
+    session.flush()
+
+    cand = Profile(
+        dob=date(2000, 1, 1),
+        category="General",
+        degree="B.Tech",
+        education_level="Graduation",
+    )
+    session.add(cand)
+    session.flush()
+
+    result = engine.check_post(cand, post)
+    # Verdict must be capped at Check because deadline is unknown
+    assert result.verdict == "check"
+    assert "deadline is unknown" in (result.reasons or "").lower()
+
+
+@pytest.mark.asyncio
+async def test_scraper_tls_and_magic_byte_validation():
+    """D7: Scraper network security: TLS enabled, %PDF magic-byte validation, and domain filtering."""
+    # 1. Untrusted domain rejection
+    bad_url = "https://malicious-phishing-site.com/fake.pdf"
+    assert is_allowed_domain(bad_url) is False
+    res = await download_pdf(bad_url, "TEST", 999)
+    assert res is None
+
+    # 2. Allowed domain acceptance
+    good_url = "https://ssc.gov.in/notice.pdf"
+    assert is_allowed_domain(good_url) is True
+
+    # 3. %PDF magic byte validation: non-PDF content rejected
+    mock_resp_invalid = MagicMock()
+    mock_resp_invalid.status_code = 200
+    mock_resp_invalid.content = b"<html>Not a PDF file</html>"
+
+    with patch("httpx.AsyncClient.get", new_callable=AsyncMock, return_value=mock_resp_invalid):
+        res_invalid = await download_pdf(good_url, "SSC", 1001)
+        # Rejected because content does not start with %PDF
+        assert res_invalid is None
+
+
+def test_document_type_classifier_and_url_filter():
+    """D8: Document classifier accurately sorts notification, corrigendum, result, and admit card."""
+    # Notification
+    assert classify_document_type("Notice for Recruitment of Sub-Inspectors 2026") == "notification"
+
+    # Corrigendum
+    assert classify_document_type("Corrigendum: Extension of Last Date for Application") == "corrigendum"
+    assert classify_document_type("Addendum to Advertisement No. 04/2026") == "corrigendum"
+
+    # Examination Results (non-recruitment)
+    assert classify_document_type("Declaration of Final Result and Merit List") == "result"
+    assert classify_document_type("Cut-off Marks for Tier 1 Examination") == "result"
+
+    # Admit Card (non-recruitment)
+    assert classify_document_type("Download E-Admit Card for Written Examination") == "admit_card"
+    assert classify_document_type("Interview Call Letter / Hall Ticket") == "admit_card"
+
+
+@pytest.mark.asyncio
+async def test_ingestion_transaction_rollback_on_error():
+    """D9: Errors during single-notification ingestion rollback cleanly and allow pipeline to continue."""
+    from app.ingestion.runner import run_ingestion_pipeline
+    from app.ingestion.scrapers.base import ScrapedItem
+
+    test_engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    SQLModel.metadata.create_all(test_engine)
+
+    # Scraper returns 2 items: first item throws an exception during processing, second item succeeds
+    item_err = ScrapedItem(
+        title="Faulty Notification Raising DB Error",
+        url="https://ssc.gov.in/error.pdf",
+        source_code="SSC",
+        published_on=date.today(),
+    )
+    item_good = ScrapedItem(
+        title="Valid Notification Ingested Cleanly",
+        url="https://ssc.gov.in/valid.pdf",
+        source_code="SSC",
+        published_on=date.today(),
+    )
+
+    with patch("app.ingestion.runner.engine", test_engine):
+        with patch("app.ingestion.scrapers.ssc.SSCScraper.scrape", return_value=[item_err, item_good]):
+            from app.ingestion.scrapers.ssc import SSCScraper
+            with patch("app.ingestion.runner.ALL_SCRAPERS", [SSCScraper]):
+                # Make the first item trigger an exception during extract_posts_with_llm
+                side_effects = [Exception("Simulated PDF parsing crash"), []]
+                with patch("app.ingestion.runner.extract_posts_with_llm", side_effect=side_effects):
+                    stats = await run_ingestion_pipeline()
+                    # Pipeline survived without crashing, and valid notification was processed
+                    assert stats["new_notifications"] >= 1
+

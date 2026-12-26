@@ -1,0 +1,16 @@
+{
+  "environment": "development",
+  "debug": true,
+  "smtp_host_configured": false,
+  "smtp_port": 25,
+  "smtp_tls": false,
+  "smtp_ssl": false,
+  "smtp_credentials_configured": false,
+  "google_client_id_present": false,
+  "google_client_secret_present": false,
+  "values_or_credentials_validated": false,
+  "actual_provider_connections": false,
+  "database_sslmode": "prefer",
+  "database_connection_max_age": 60,
+  "connection_health_checks": true
+}

@@ -1,0 +1,70 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Code — GovMatch</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body class="login-body">
+
+<div class="login-wrapper">
+    <div class="login-card">
+        <div class="login-brand">
+            <a href="{% url 'foundation_home' %}" class="login-logo">GovMatch</a>
+            <span class="login-tagline">Email Verification</span>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 1.25rem;">
+            <p style="font-size: 0.88rem; color: var(--slate-700); line-height: 1.45;">
+                Enter the 6-digit verification code sent to<br>
+                <strong>{{ target_email }}</strong>
+            </p>
+        </div>
+
+        {% if notice == 'code_sent' or notice == 'verify_required' or notice == '2fa_code_sent' %}
+        <div class="login-notice login-notice-info">A 6-digit verification code has been dispatched to your email.</div>
+        {% elif notice == 'code_resent' %}
+        <div class="login-notice login-notice-info">A new 6-digit code has been sent. Please check your inbox.</div>
+        {% elif notice == 'cooldown' %}
+        <div class="login-notice login-notice-warning">Please wait 30 seconds before requesting another verification code.</div>
+        {% elif notice == 'invalid_code' %}
+        <div class="login-notice login-notice-error">Invalid or incorrect verification code. Please check and retry.</div>
+        {% elif notice == 'otp_expired' %}
+        <div class="login-notice login-notice-error">This code has expired. Please request a new code.</div>
+        {% elif notice == 'max_attempts' %}
+        <div class="login-notice login-notice-error">Maximum attempts exceeded. Please sign in or register again.</div>
+        {% endif %}
+
+        <form method="post" action="{% url 'accounts:verify_otp' %}" class="login-form">
+            {% csrf_token %}
+            <div class="login-field" style="text-align: center;">
+                <input type="text" name="otp" id="otp" maxlength="6" pattern="\d{6}" placeholder="000000"
+                       style="text-align: center; letter-spacing: 0.35em; font-size: 1.4rem; font-weight: 700; width: 200px; margin: 0 auto; display: block;"
+                       required autofocus autocomplete="one-time-code">
+            </div>
+            <button type="submit" class="login-submit-btn" style="margin-top: 1rem;">Verify Code</button>
+        </form>
+
+        <div style="text-align: center; margin-top: 1.25rem; font-size: 0.82rem; color: var(--slate-600);">
+            <div id="countdown-wrap">
+                Resend code in <span id="timer" style="font-weight: 600;">30</span>s
+            </div>
+            <form id="resend-form" method="post" action="{% url 'accounts:resend_otp' %}" style="display: none; margin-top: 0.5rem;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-ghost" style="color: var(--primary); font-weight: 600;">
+                    Resend Code &rarr;
+                </button>
+            </form>
+        </div>
+
+        <div style="text-align: center; margin-top: 1.25rem; font-size: 0.8rem;">
+            <a href="{% url 'accounts:login' %}" style="color: var(--slate-500); text-decoration: none;">&larr; Back to sign in</a>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'js/govmatch.js' %}"></script>
+</body>
+</html>

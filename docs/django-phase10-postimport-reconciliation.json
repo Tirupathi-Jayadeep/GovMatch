@@ -1,0 +1,82 @@
+{
+  "target": {
+    "database": "govmatch_db",
+    "host": "127.0.0.1",
+    "port": "5432",
+    "counts": {
+      "accounts_auththrottlebucket": 0,
+      "accounts_profile": 1,
+      "accounts_user": 2,
+      "accounts_user_groups": 0,
+      "accounts_user_session": 0,
+      "accounts_user_user_permissions": 0,
+      "auth_group": 0,
+      "auth_group_permissions": 0,
+      "auth_permission": 72,
+      "django_admin_log": 0,
+      "django_content_type": 18,
+      "django_migrations": 31,
+      "django_session": 0,
+      "eligibility_result": 107,
+      "notifications_alert": 0,
+      "notifications_deliveryrecovery": 0,
+      "recruitment_ingestionrun": 0,
+      "recruitment_legacyimportrecord": 536,
+      "recruitment_legacyimportrun": 1,
+      "recruitment_notification": 64,
+      "recruitment_post": 107,
+      "recruitment_source": 8
+    },
+    "sha256": "78c13e9653ff31b4c7e855152bddf9c22d31b3b08c297e736033075d61ab4041"
+  },
+  "source_domain_records": 535,
+  "actual_imported": 289,
+  "actually_reused": 0,
+  "archived_preserved": 246,
+  "excluded_records": 0,
+  "unresolved_conflicts": 0,
+  "ledger_records": 536,
+  "ledger_dispositions": {
+    "inserted": 289,
+    "archived": 246,
+    "evidence": 1
+  },
+  "ledger_sha256": "d688fb95042f5531f2c07316c1539b34772d93d30dc4f5d11888f09d44281389",
+  "all_289_payloads_equal_typed_source_mapping": true,
+  "all_foreign_keys_verified": true,
+  "all_preexisting_rows_preserved": true,
+  "archive_files_hashes_and_mtimes_unchanged": true,
+  "all_three_backups_verified": true,
+  "pdfs_byte_identical_and_safe": 31,
+  "pending_notifications": 64,
+  "enabled_sources": 0,
+  "usable_legacy_sessions": 0,
+  "staff_superuser_group_permission_grants": 0,
+  "original_password_digests_unchanged": true,
+  "real_password_login_attempted": false,
+  "candidate_visibility": [
+    {
+      "user_id": null,
+      "visible_notifications": 0
+    },
+    {
+      "user_id": 2,
+      "visible_notifications": 0
+    },
+    {
+      "user_id": 1,
+      "visible_notifications": 0
+    }
+  ],
+  "second_import_rejected_read_only": true,
+  "protected_artifacts": {
+    "verified": 100,
+    "private_artifacts_unavailable": 0
+  },
+  "historical_status_counts": [
+    {
+      "result_status": "pending",
+      "count": 107
+    }
+  ]
+}

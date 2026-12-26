@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Find jobs for my profile — GovMatch{% endblock %}
+{% block content %}
+<header class="page-header"><div>
+  <h1 class="page-title">Jobs for my profile</h1>
+  <p class="page-description">Reviewed posts as of {{ today|date:"d M Y" }} (India). This preview leaves your saved decisions unchanged.</p>
+</div><a class="btn btn-secondary" href="{% url 'eligibility:dashboard' %}">My dashboard</a></header>
+{% if profile %}
+<form class="panel" method="get">{{ form.as_p }}<button class="btn btn-primary">Find jobs</button></form>
+{% if service_only %}
+<p class="alert alert-info">Counts include only roles where your dated work covers a listed duration. Check the other requirements for each role.
+  <a href="?profile={{ profile.pk }}">Show all reviewed jobs</a></p>
+{% endif %}
+<div class="stats-strip">
+  <div class="stat-box"><div class="stat-label">Eligible</div><div class="stat-value">{{ counts.eligible }}</div></div>
+  <div class="stat-box"><div class="stat-label">Needs verification</div><div class="stat-value">{{ counts.check }}</div></div>
+  <div class="stat-box"><div class="stat-label">Not eligible</div><div class="stat-value">{{ counts.not_eligible }}</div></div>
+</div>
+{% for row in page_obj %}
+<article class="panel">
+  <h2 class="panel-title"><a href="{% url 'recruitment:post' row.pk %}">{{ row.name }}</a></h2>
+  <p>{{ row.title }} · Deadline {{ row.deadline }}</p>
+  {% if row.apply %}<p><a href="{{ row.apply }}" rel="noreferrer">Official application portal</a></p>{% endif %}
+  {% if row.covered %}
+    <p>Dated work covers the listed duration for {{ row.covered|join:", " }}. Verify duties, documents and cutoff dates.</p>
+  {% endif %}
+  <strong>{% if row.decision.verdict == "eligible" %}Eligible{% elif row.decision.verdict == "check" %}Needs verification{% else %}Not eligible{% endif %}</strong>
+  {% if row.has_routes and row.decision.verdict == "check" %}
+    {% for check in row.decision.checks %}
+      {% if check.criterion == "common requirements" or check.criterion == "age" %}<p>{{ check.reason }}</p>{% endif %}
+    {% endfor %}
+    <p>{{ row.decision.quoted_clause }}</p>
+  {% else %}
+    {% for reason in row.decision.reasons %}<p>{{ reason }}</p>{% endfor %}
+  {% endif %}
+  {% if row.has_routes and row.decision.verdict == "check" %}
+    {% for check in row.decision.checks %}{% if check.criterion == "legal service" or check.criterion == "nationality" %}<p>{{ check.reason }}</p>{% endif %}{% endfor %}
+    <a href="{% url 'accounts:profile' %}">Review qualifications and work history</a>
+  {% endif %}
+  <details><summary>Requirements and evidence</summary>
+    {% if row.role_details %}{% include "recruitment/role_details.html" with role_details=row.role_details only %}{% endif %}
+    <ul>{% for check in row.decision.checks %}<li>{{ check.criterion|capfirst }} — {{ check.passed|yesno:"Met,Unmet,Verify" }}. {{ check.reason }}</li>{% endfor %}</ul>
+    {% if not row.has_routes %}<p>{{ row.decision.quoted_clause }}</p>{% endif %}
+    {% if row.source %}<a href="{{ row.source }}" rel="noreferrer">Official notice</a>{% endif %}
+  </details>
+  <form method="post" action="{% url 'eligibility:evaluate' row.pk %}">{% csrf_token %}
+    <input type="hidden" name="profile" value="{{ profile.pk }}">
+    <button class="btn btn-secondary">Recheck and record decision</button>
+  </form>
+</article>
+{% empty %}
+{% if service_only %}
+<p class="panel">No listed service route matched your dated work history. Some posts lack comparable requirements.
+  <a href="{% url 'accounts:profile' %}">Review your work history</a> or <a href="?profile={{ profile.pk }}">clear the duration filter</a>.</p>
+{% else %}
+<p class="panel">No reviewed posts are available to check. This says nothing about your qualifications. Other recruitment may still be under review.</p>
+{% endif %}
+{% endfor %}
+{% include "recruitment/pagination.html" %}
+{% else %}<p class="panel"><a href="{% url 'accounts:profile' %}">Create a profile</a> to check your qualifications against reviewed posts.</p>{% endif %}
+{% endblock %}

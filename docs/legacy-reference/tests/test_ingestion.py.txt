@@ -1,0 +1,257 @@
+"""Tests for scrapers, PyMuPDF extraction, and rule-based extractor."""
+
+import tempfile
+from pathlib import Path
+from unittest.mock import patch, MagicMock
+
+import pymupdf
+import pytest
+
+from app.ingestion.scrapers.ssc import SSCScraper
+from app.ingestion.scrapers.ibps import IBPSScraper
+from app.ingestion.scrapers.rrb import RRBScraper
+from app.ingestion.scrapers.tnpsc import TNPSCScraper
+from app.ingestion.runner import check_deadline_reminders
+from app.models.alert import Alert
+from app.models.eligibility_result import EligibilityResult
+from app.models.notification import Notification
+from app.models.post import Post
+from sqlmodel import Session, create_engine, SQLModel, select
+from sqlalchemy.pool import StaticPool
+from datetime import date, timedelta
+from app.ingestion.pdf import extract_text_from_pdf
+from app.ingestion.llm_extractor import (
+    extract_posts_fallback,
+    extract_posts_with_llm,
+)
+
+
+@pytest.mark.asyncio
+async def test_ssc_scraper_parsing():
+    html_content = """
+    <html>
+        <body>
+            <a href="/notices/cgl_2024.pdf">Notice for Combined Graduate Level Examination 2024</a>
+            <a href="/faq">FAQ</a>
+        </body>
+    </html>
+    """
+    mock_resp = MagicMock()
+    mock_resp.status_code = 200
+    mock_resp.text = html_content
+
+    with patch("httpx.AsyncClient.get", return_value=mock_resp):
+        scraper = SSCScraper()
+        items = await scraper.scrape()
+        assert len(items) == 1
+        assert "Combined Graduate Level" in items[0].title
+        assert items[0].source_code == "SSC"
+        assert items[0].apply_url == "https://ssc.gov.in/login"
+
+
+@pytest.mark.asyncio
+async def test_ibps_scraper_parsing():
+    html_content = """
+    <html>
+        <body>
+            <a href="/crp_po_xiv.pdf">CRP Probationary Officers / Management Trainees XIV</a>
+        </body>
+    </html>
+    """
+    mock_resp = MagicMock()
+    mock_resp.status_code = 200
+    mock_resp.text = html_content
+
+    with patch("httpx.AsyncClient.get", return_value=mock_resp):
+        scraper = IBPSScraper()
+        items = await scraper.scrape()
+        assert len(items) == 1
+        assert "Probationary Officers" in items[0].title
+        assert items[0].source_code == "IBPS"
+
+
+@pytest.mark.asyncio
+async def test_tnpsc_scraper_parsing():
+    html_content = """
+    <html>
+        <body>
+            <a href="/notifications/08_2024.pdf">Combined Civil Services Examination II (Group 2)</a>
+        </body>
+    </html>
+    """
+    mock_resp = MagicMock()
+    mock_resp.status_code = 200
+    mock_resp.text = html_content
+
+    with patch("httpx.AsyncClient.get", return_value=mock_resp):
+        scraper = TNPSCScraper()
+        items = await scraper.scrape()
+        assert len(items) == 1
+        assert "Group 2" in items[0].title
+        assert items[0].source_code == "TNPSC"
+
+
+def test_pymupdf_pdf_extraction():
+    """Verify PyMuPDF extracts text correctly from a synthesized PDF."""
+    with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as f:
+        pdf_path = Path(f.name)
+
+    doc = pymupdf.open()
+    page = doc.new_page()
+    page.insert_text((50, 72), "Staff Selection Commission Notification. Post: Assistant Section Officer. Age limit: 30 years.")
+    doc.save(str(pdf_path))
+    doc.close()
+
+    extracted = extract_text_from_pdf(pdf_path)
+    assert "Assistant Section Officer" in extracted
+    assert "Age limit: 30 years" in extracted
+
+    pdf_path.unlink()
+
+
+def test_extract_posts_fallback():
+    sample_text = """
+    GOVERNMENT RECRUITMENT NOTICE
+    Designation: Assistant Section Officer
+    Age Limit: 30 years.
+    Candidate must possess a Bachelor's Degree.
+    """
+    posts = extract_posts_fallback(sample_text)
+    assert len(posts) >= 1
+    assert posts[0].age_max == 30
+    assert posts[0].required_degree == "Bachelor's Degree"
+
+
+@pytest.mark.asyncio
+async def test_extract_posts_rule_based_engine():
+    """Test the rule-based extraction engine (no API needed)."""
+    sample_text = """
+    Recruitment of Probationary Officer Scale I.
+    Vacancies: 1000.
+    Age limit: 20 to 30 years.
+    Educational Qualification: Bachelor's Degree in any discipline.
+    """
+    posts = await extract_posts_with_llm(sample_text)
+    assert len(posts) >= 1
+    # Check that the rule-based engine extracted the key fields
+    officer_post = next((p for p in posts if "officer" in p.post_name.lower()), None)
+    if officer_post:
+        assert officer_post.age_max == 30
+        assert officer_post.age_min == 20  # Extracted from "20 to 30 years"
+        assert officer_post.required_degree is not None
+
+
+@pytest.mark.asyncio
+async def test_rrb_scraper_parsing():
+    """Verify RRB scraper parses recruitment notices correctly."""
+    html_content = """
+    <html>
+        <body>
+            <a href="/cen_01_2024_alp.pdf">CEN 01/2024 Recruitment of Assistant Loco Pilot (ALP)</a>
+            <a href="/about-us">About Us</a>
+        </body>
+    </html>
+    """
+    mock_resp = MagicMock()
+    mock_resp.status_code = 200
+    mock_resp.text = html_content
+
+    with patch("httpx.AsyncClient.get", return_value=mock_resp):
+        scraper = RRBScraper()
+        items = await scraper.scrape()
+        assert len(items) == 1
+        assert "Assistant Loco Pilot" in items[0].title
+        assert items[0].source_code == "RRB"
+        assert items[0].apply_url == "https://www.rrbapply.gov.in"
+
+
+def test_deadline_reminders_trigger():
+    """Verify check_deadline_reminders creates deadline alerts for saved/applied posts."""
+    test_engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    SQLModel.metadata.create_all(test_engine)
+
+    with Session(test_engine) as session:
+        notif = Notification(
+            title="RRB JE 2026",
+            url="https://rrcb.gov.in/je.pdf",
+            last_date=date.today() + timedelta(days=3),  # <= 7 days
+            status="reviewed",
+        )
+        session.add(notif)
+        session.flush()
+
+        post = Post(
+            notification_id=notif.id,
+            post_name="Junior Engineer",
+            age_min=18,
+            age_max=33,
+        )
+        session.add(post)
+        session.flush()
+
+        res = EligibilityResult(
+            profile_id=1,
+            post_id=post.id,
+            verdict="eligible",
+            result_status="saved",  # saved post
+        )
+        session.add(res)
+        session.commit()
+
+        # Run reminder check
+        created = check_deadline_reminders(session)
+        assert created == 1
+
+        alerts = session.exec(select(Alert).where(Alert.type == "deadline_reminder")).all()
+        assert len(alerts) == 1
+        assert "closing in 3 day(s)" in alerts[0].message
+
+
+@pytest.mark.asyncio
+async def test_corrigendum_detection_in_pipeline():
+    """Verify runner marks corrigenda status and generates corrigendum alert."""
+    from app.ingestion.runner import run_ingestion_pipeline
+    from app.ingestion.scrapers.base import ScrapedItem
+
+    test_engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    SQLModel.metadata.create_all(test_engine)
+
+    mock_items = [
+        ScrapedItem(
+            title="Corrigendum dated 25.09.2026 in connection with CRP-RRBs-XV",
+            url="https://www.ibps.in/wp-content/uploads/Corrigendum-CRP-RRBs-XV_25.09.2026.pdf",
+            source_code="IBPS",
+            published_on=date(2026, 9, 25),
+            apply_url="https://ibpsonline.ibps.in",
+        )
+    ]
+
+    with patch("app.ingestion.runner.engine", test_engine):
+        with patch("app.ingestion.runner.ALL_SCRAPERS", []):
+            # Test directly with mocked scraper
+            with patch("app.ingestion.scrapers.ibps.IBPSScraper.scrape", return_value=mock_items):
+                from app.ingestion.scrapers.ibps import IBPSScraper
+                with patch("app.ingestion.runner.ALL_SCRAPERS", [IBPSScraper]):
+                    stats = await run_ingestion_pipeline()
+                    assert stats["new_notifications"] == 1
+                    assert stats["alerts_created"] >= 1
+
+                    with Session(test_engine) as session:
+                        notif = session.exec(select(Notification)).first()
+                        assert notif is not None
+                        assert notif.status == "corrigendum"
+
+                        alert = session.exec(select(Alert).where(Alert.type == "corrigendum")).first()
+                        assert alert is not None
+                        assert "CRP-RRBs-XV" in alert.message
+
+
+

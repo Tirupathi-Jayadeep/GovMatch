@@ -1,0 +1,264 @@
+"""GovMatch ingestion runner — orchestrator for scrapers, PDF extraction, rule-based parsing, and alerts."""
+
+import asyncio
+import logging
+from datetime import date, datetime, timezone
+from typing import Optional
+
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from sqlmodel import Session, select
+
+from app.database import engine
+from app.engine.eligibility import EligibilityEngine
+from app.ingestion.classifier import classify_document_type
+from app.ingestion.llm_extractor import extract_posts_with_llm, _extract_age_cutoff_date
+from app.ingestion.pdf import download_pdf, extract_text_from_pdf
+from app.ingestion.scrapers import ALL_SCRAPERS
+from app.models.alert import Alert
+from app.models.eligibility_result import EligibilityResult
+from app.models.notification import Notification
+from app.models.post import Post
+from app.models.profile import Profile
+from app.models.source import Source
+
+logger = logging.getLogger(__name__)
+
+# Singleton scheduler
+scheduler: Optional[AsyncIOScheduler] = None
+
+
+async def run_ingestion_pipeline(api_key: Optional[str] = None) -> dict[str, int]:
+    """Run full ingestion pipeline: scrape, download PDFs, extract posts, evaluate, alert.
+
+    Returns summary metrics.
+    """
+    stats = {
+        "scraped": 0,
+        "new_notifications": 0,
+        "posts_created": 0,
+        "alerts_created": 0,
+    }
+
+    with Session(engine) as session:
+        profiles = list(session.exec(select(Profile)).all())
+
+        for scraper_cls in ALL_SCRAPERS:
+            scraper = scraper_cls()
+            try:
+                items = await scraper.scrape()
+                stats["scraped"] += len(items)
+
+                # Find or create Source
+                source = session.exec(select(Source).where(Source.name == scraper.source_name)).first()
+                if not source:
+                    notices_url = getattr(scraper, "notices_url", scraper.base_url)
+                    source = Source(
+                        name=scraper.source_name,
+                        base_url=scraper.base_url,
+                        notifications_url=notices_url,
+                        robots_ok=True,
+                    )
+                    session.add(source)
+                    session.commit()
+                    session.refresh(source)
+
+                source.last_checked = datetime.now(timezone.utc)
+                session.commit()
+
+                for item in items:
+                    try:
+                        # Finding D8: Document type classification & filtering
+                        doc_type = classify_document_type(item.title, item.url)
+                        if doc_type in ("result", "admit_card"):
+                            logger.info(f"Skipping non-recruitment document ({doc_type}): {item.title}")
+                            continue
+
+                        # Check if already present by URL or title
+                        existing = session.exec(
+                            select(Notification).where(
+                                (Notification.url == item.url) | (Notification.title == item.title)
+                            )
+                        ).first()
+
+                        if existing:
+                            continue
+
+                        # Detect if notification is a corrigendum or date extension
+                        is_corrigendum = (doc_type == "corrigendum") or any(
+                            k in item.title.lower()
+                            for k in ("corrigendum", "extension", "amendment", "cancellation", "addendum")
+                        )
+                        notif_status = "corrigendum" if is_corrigendum else "new"
+
+                        # Create Notification
+                        notif = Notification(
+                            source_id=source.id,
+                            title=item.title,
+                            url=item.url,
+                            apply_url=item.apply_url or item.url,
+                            published_on=item.published_on or date.today(),
+                            last_date=item.last_date,
+                            status=notif_status,
+                            ingested_by="scraper",
+                        )
+                        session.add(notif)
+                        session.commit()
+                        session.refresh(notif)
+                        stats["new_notifications"] += 1
+
+                        if is_corrigendum:
+                            existing_corr_alert = session.exec(
+                                select(Alert).where(
+                                    Alert.notification_id == notif.id,
+                                    Alert.type == "corrigendum",
+                                )
+                            ).first()
+                            if not existing_corr_alert:
+                                corr_alert = Alert(
+                                    type="corrigendum",
+                                    notification_id=notif.id,
+                                    post_id=None,
+                                    message=f"Official Update ({scraper.source_code}): '{item.title}'. Review corrigendum details.",
+                                )
+                                session.add(corr_alert)
+                                session.commit()
+                                stats["alerts_created"] += 1
+
+                        raw_text = ""
+                        # If item has PDF URL, download & extract in worker thread (Finding D9)
+                        if item.pdf_url:
+                            pdf_path = await download_pdf(item.pdf_url, scraper.source_code, notif.id)  # type: ignore[arg-type]
+                            if pdf_path:
+                                notif.pdf_path = str(pdf_path)
+                                raw_text = await asyncio.to_thread(extract_text_from_pdf, pdf_path)
+                                notif.raw_text = raw_text
+
+                        if not raw_text:
+                            raw_text = f"Government Recruitment Notification: {item.title}. Released by {scraper.source_name}."
+                            notif.raw_text = raw_text
+
+                        # Extract cut-off date from context if present (Finding D2)
+                        cutoff = _extract_age_cutoff_date(raw_text)
+                        if cutoff and not notif.age_cutoff_date:
+                            notif.age_cutoff_date = cutoff
+
+                        session.commit()
+
+                        # Extract posts via rule-based engine (zero-cost, offline)
+                        extracted = await extract_posts_with_llm(raw_text)
+                        engine_eval = EligibilityEngine(session)
+
+                        for ext_post in extracted:
+                            new_post = Post(
+                                notification_id=notif.id,
+                                post_name=ext_post.post_name,
+                                vacancies=ext_post.vacancies,
+                                age_min=ext_post.age_min,
+                                age_max=ext_post.age_max,
+                                required_degree=ext_post.required_degree,
+                                required_branch=ext_post.required_branch,
+                                min_percentage=ext_post.min_percentage,
+                                gender_restriction=ext_post.gender_restriction,
+                                state_restriction=ext_post.state_restriction,
+                                experience=ext_post.experience,
+                                salary=ext_post.salary,
+                                qualification_text=ext_post.qualification_text,
+                                source_clause=ext_post.quoted_clause,
+                                confidence=ext_post.confidence,
+                                needs_review=ext_post.needs_review,
+                            )
+                            session.add(new_post)
+                            session.commit()
+                            session.refresh(new_post)
+                            stats["posts_created"] += 1
+
+                            # Evaluate eligibility for all candidate profiles
+                            for profile in profiles:
+                                result = engine_eval.check_post(profile, new_post)
+                                if result.verdict == "eligible":
+                                    existing_alert = session.exec(
+                                        select(Alert).where(
+                                            Alert.post_id == new_post.id,
+                                            Alert.type == "new_eligible",
+                                        )
+                                    ).first()
+
+                                    if not existing_alert:
+                                        alert_msg = (
+                                            f"You are eligible for {new_post.post_name} ({scraper.source_code})! "
+                                            f"Deadline: {notif.last_date or 'Check notification'}. Apply now directly."
+                                        )
+                                        alert = Alert(
+                                            type="new_eligible",
+                                            notification_id=notif.id,
+                                            post_id=new_post.id,
+                                            message=alert_msg,
+                                        )
+                                        session.add(alert)
+                                        session.commit()
+                                        stats["alerts_created"] += 1
+                    except Exception as e:
+                        # Finding D9: Roll back transaction on error and continue pipeline
+                        session.rollback()
+                        logger.error(f"Error processing item '{item.title}' from {scraper.source_code}: {e}")
+                        continue
+
+            except Exception as e:
+                logger.error(f"Error executing scraper {scraper_cls.__name__}: {e}")
+
+        # Check deadline reminders for saved/applied posts
+        check_deadline_reminders(session)
+
+    return stats
+
+
+def check_deadline_reminders(session: Session) -> int:
+    """Check for posts closing in <= 7 days and generate deadline alerts."""
+    today = date.today()
+    created_count = 0
+
+    results = session.exec(
+        select(EligibilityResult, Post, Notification)
+        .join(Post, EligibilityResult.post_id == Post.id)
+        .join(Notification, Post.notification_id == Notification.id)
+        .where(EligibilityResult.result_status.in_(["saved", "applied"]))  # type: ignore[attr-defined]
+    ).all()
+
+    for res, post, notif in results:
+        if notif.last_date:
+            days_left = (notif.last_date - today).days
+            if 0 <= days_left <= 7:
+                existing = session.exec(
+                    select(Alert).where(
+                        Alert.post_id == post.id,
+                        Alert.type == "deadline_reminder",
+                    )
+                ).first()
+                if not existing:
+                    alert = Alert(
+                        type="deadline_reminder",
+                        notification_id=notif.id,
+                        post_id=post.id,
+                        message=f"Application deadline for {post.post_name} is closing in {days_left} day(s) ({notif.last_date})!",
+                    )
+                    session.add(alert)
+                    session.commit()
+                    created_count += 1
+
+    return created_count
+
+
+def start_scheduler():
+    """Start APScheduler in the background for daily runs."""
+    global scheduler
+    if scheduler is None:
+        scheduler = AsyncIOScheduler()
+        scheduler.add_job(
+            run_ingestion_pipeline,
+            trigger="interval",
+            hours=12,
+            id="daily_ingestion_job",
+            replace_existing=True,
+        )
+        scheduler.start()
+        logger.info("APScheduler initialized for automated ingestion.")

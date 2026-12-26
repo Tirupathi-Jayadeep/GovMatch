@@ -1,0 +1,174 @@
+"""Tests for Post Description display and Applied Jobs Dashboard tracker."""
+
+from datetime import date
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.pool import StaticPool
+from sqlmodel import Session, create_engine, SQLModel
+
+from app.database import get_session
+from app.main import app
+from app.models.notification import Notification
+from app.models.post import Post
+from app.models.profile import Profile
+from app.models.source import Source
+from app.models.eligibility_result import EligibilityResult
+from app.models.user import User
+from app.security import hash_password
+
+
+@pytest.fixture(name="client")
+def client_fixture():
+    test_engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    SQLModel.metadata.create_all(test_engine)
+
+    def get_test_session():
+        with Session(test_engine) as session:
+            yield session
+
+    app.dependency_overrides[get_session] = get_test_session
+
+    with Session(test_engine) as session:
+        candidate = User(
+            email="candidate@example.com",
+            full_name="Test Candidate",
+            hashed_password=hash_password("Password123!"),
+            role="candidate",
+            is_verified=True,
+        )
+        session.add(candidate)
+        src = Source(
+            name="RRB",
+            base_url="https://www.rrcb.gov.in",
+            notifications_url="https://www.rrcb.gov.in/rrbs.html",
+        )
+        session.add(src)
+        session.flush()
+
+        notif = Notification(
+            source_id=src.id,
+            title="RRB CEN 05/2026 NTPC Graduate",
+            url="https://www.rrcb.gov.in/cen05.pdf",
+            apply_url="https://www.rrbapply.gov.in",
+            published_on=date(2026, 1, 1),
+            last_date=date(2026, 11, 20),
+            age_cutoff_date=date(2026, 1, 1),
+            status="reviewed",
+        )
+        session.add(notif)
+        session.flush()
+
+        post1 = Post(
+            notification_id=notif.id,
+            post_name="Station Master",
+            description="Operational command post in charge of total railway station functioning. Directly supervises train signaling and safety.",
+            vacancies=1200,
+            salary="Level-6",
+            age_min=18,
+            age_max=36,
+            qualification_text="Degree required",
+            required_degree="Bachelor's Degree",
+            required_branch="Any",
+            confidence="high",
+        )
+        post2 = Post(
+            notification_id=notif.id,
+            post_name="Goods Train Manager",
+            description="Responsible for safe running of freight and goods trains.",
+            vacancies=3000,
+            salary="Level-5",
+            age_min=18,
+            age_max=36,
+            qualification_text="Degree required",
+            required_degree="Bachelor's Degree",
+            required_branch="Any",
+            confidence="high",
+        )
+        session.add_all([post1, post2])
+
+        profile = Profile(
+            user_id=candidate.id,
+            dob=date(2000, 1, 1),
+            category="General",
+            degree="Bachelor's Degree",
+            branch="Computer Science",
+            percentage=75.0,
+            is_active=True,
+        )
+        session.add(profile)
+        session.commit()
+
+        # Seed an applied result
+        res1 = EligibilityResult(
+            profile_id=profile.id,
+            post_id=post1.id,
+            verdict="eligible",
+            result_status="applied",
+            application_ref="RRB/TEST/2026/01",
+            application_notes="Test notes for SM post",
+        )
+        res2 = EligibilityResult(
+            profile_id=profile.id,
+            post_id=post2.id,
+            verdict="eligible",
+            result_status="pending",
+        )
+        session.add_all([res1, res2])
+        session.commit()
+
+    with TestClient(app) as client:
+        yield client
+
+    app.dependency_overrides.clear()
+
+
+def _login_candidate(client: TestClient):
+    client.post(
+        "/auth/login",
+        data={"email": "candidate@example.com", "password": "Password123!"},
+        follow_redirects=True,
+    )
+
+
+def test_dashboard_displays_post_description(client: TestClient):
+    """Verify that the dashboard shows post descriptions."""
+    _login_candidate(client)
+    response = client.get("/dashboard/")
+    assert response.status_code == 200
+    assert "Operational command post in charge of total railway station functioning" in response.text
+    assert "Job Role &amp; Responsibilities Description" in response.text
+
+
+def test_applied_jobs_dashboard(client: TestClient):
+    """Verify the dedicated Applied Jobs Dashboard renders applied jobs with details."""
+    _login_candidate(client)
+    response = client.get("/dashboard/applied")
+    assert response.status_code == 200
+    assert "Applied Jobs" in response.text
+    assert "Station Master" in response.text
+    assert "RRB/TEST/2026/01" in response.text
+    assert "Test notes for SM post" in response.text
+    assert "https://www.rrbapply.gov.in" in response.text
+
+
+def test_update_status_to_applied_with_notes(client: TestClient):
+    """Verify that updating a pending job to applied saves registration number and notes."""
+    _login_candidate(client)
+    response = client.post(
+        "/dashboard/update-status",
+        data={
+            "result_id": 2,
+            "status": "applied",
+            "application_ref": "RRB/TEST/GOODS/99",
+            "application_notes": "Applied on official portal",
+            "next_url": "/dashboard/applied",
+        },
+        follow_redirects=True,
+    )
+    assert response.status_code == 200
+    assert "Goods Train Manager" in response.text
+    assert "RRB/TEST/GOODS/99" in response.text

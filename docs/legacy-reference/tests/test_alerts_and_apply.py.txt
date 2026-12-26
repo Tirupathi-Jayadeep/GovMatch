@@ -1,0 +1,161 @@
+"""Tests for Alerts, Apply Now link pushing, and Settings router."""
+
+from datetime import date
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.pool import StaticPool
+from sqlmodel import Session, create_engine, SQLModel
+
+from app.database import get_session
+from app.main import app
+from app.models.notification import Notification
+from app.models.post import Post
+from app.models.profile import Profile
+from app.models.source import Source
+from app.models.user import User
+from app.security import hash_password
+
+
+@pytest.fixture(name="client")
+def client_fixture():
+    test_engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    SQLModel.metadata.create_all(test_engine)
+
+    def get_test_session():
+        with Session(test_engine) as session:
+            yield session
+
+    app.dependency_overrides[get_session] = get_test_session
+
+    with Session(test_engine) as session:
+        candidate = User(
+            email="candidate@example.com",
+            full_name="Test Candidate",
+            hashed_password=hash_password("Password123!"),
+            role="candidate",
+            is_verified=True,
+        )
+        session.add(candidate)
+
+        admin = User(
+            email="admin@example.com",
+            full_name="Admin Officer",
+            hashed_password=hash_password("AdminPass123!"),
+            role="admin",
+            is_verified=True,
+        )
+        session.add(admin)
+        src = Source(
+            name="SSC",
+            base_url="https://ssc.gov.in",
+            notifications_url="https://ssc.gov.in/notices",
+        )
+        session.add(src)
+        session.flush()
+
+        notif = Notification(
+            source_id=src.id,
+            title="SSC CGL 2024 Notification",
+            url="https://ssc.gov.in/cgl.pdf",
+            apply_url="https://ssc.gov.in/login",
+            published_on=date(2024, 6, 24),
+            last_date=date(2026, 12, 31),
+            age_cutoff_date=date(2024, 8, 1),
+            status="reviewed",
+        )
+        session.add(notif)
+        session.flush()
+
+        post = Post(
+            notification_id=notif.id,
+            post_name="Assistant Section Officer",
+            vacancies=500,
+            salary="Level-7",
+            age_min=20,
+            age_max=30,
+            required_degree="Bachelor's Degree",
+            required_branch="Any",
+            state_restriction="All India",
+            confidence="high",
+        )
+        session.add(post)
+        session.flush()
+
+        profile = Profile(
+            user_id=candidate.id,
+            dob=date(1998, 5, 15),
+            gender="Male",
+            category="OBC",
+            pwd=False,
+            ex_serviceman=False,
+            state="Delhi",
+            education_level="Graduate",
+            degree="Bachelor's Degree",
+            branch="Computer Science",
+            percentage=75.0,
+        )
+        session.add(profile)
+        session.commit()
+
+    with TestClient(app) as client:
+        yield client
+
+    app.dependency_overrides.clear()
+
+
+def _login_candidate(client: TestClient):
+    client.post(
+        "/auth/login",
+        data={"email": "candidate@example.com", "password": "Password123!"},
+        follow_redirects=True,
+    )
+
+
+def _login_admin(client: TestClient):
+    client.post(
+        "/auth/login",
+        data={"email": "admin@example.com", "password": "AdminPass123!"},
+        follow_redirects=True,
+    )
+
+
+def test_dashboard_apply_now_link(client: TestClient):
+    """Verify that eligible jobs display a direct Apply Now button with official link."""
+    _login_candidate(client)
+    response = client.get("/dashboard/")
+    assert response.status_code == 200
+    assert "Apply Now" in response.text
+    assert "https://ssc.gov.in/login" in response.text
+
+
+def test_alerts_page_and_dismiss(client: TestClient):
+    """Verify alerts page renders, shows eligible alerts, and supports dismissing."""
+    _login_candidate(client)
+    # Visiting dashboard computes eligibility and creates Alert(type="new_eligible")
+    client.get("/dashboard/")
+
+    # Check alerts page
+    response = client.get("/alerts/")
+    assert response.status_code == 200
+    assert "Recruitment Alerts" in response.text
+    assert "Assistant Section Officer" in response.text
+    assert "Apply Now" in response.text
+    assert "https://ssc.gov.in/login" in response.text
+
+    # Dismiss all
+    r_dismiss = client.post("/alerts/dismiss-all", follow_redirects=True)
+    assert r_dismiss.status_code == 200
+    assert "No active alerts found" in r_dismiss.text
+
+
+def test_settings_page_extraction_engine(client: TestClient):
+    """Verify admin oversight controls show extraction engine status (no API key needed)."""
+    _login_admin(client)
+    response = client.get("/admin/settings")
+    assert response.status_code == 200
+    assert "Admin Settings" in response.text
+    assert "Recruitment Data Ingestion" in response.text

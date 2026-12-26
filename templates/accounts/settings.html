@@ -1,0 +1,346 @@
+{% extends "base.html" %}
+
+{% block title %}Settings — GovMatch{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Settings</h1>
+        <p class="page-description">Manage your account, security, active sessions, and notification preferences.</p>
+    </div>
+</div>
+
+{% if notice == 'name_updated' %}
+<div class="alert alert-success">Full name updated successfully.</div>
+{% elif notice == 'otp_sent' %}
+<div class="alert alert-info">A 6-digit verification code has been sent to your requested new email.</div>
+{% elif notice == 'cooldown' %}
+<div class="alert alert-warning">Please wait 30 seconds before requesting another email verification code.</div>
+{% elif notice == 'email_changed_success' %}
+<div class="alert alert-success">Your account email has been verified and updated successfully.</div>
+{% elif notice == 'invalid_otp' %}
+<div class="alert alert-danger">Invalid or incorrect verification code. Please check your inbox and try again.</div>
+{% elif notice == 'otp_expired' or notice == 'session_expired' %}
+<div class="alert alert-danger">Verification code or session has expired. Please request a new code.</div>
+{% elif notice == 'max_attempts_exceeded' %}
+<div class="alert alert-danger">Maximum OTP attempts exceeded. Please request a new code.</div>
+{% elif notice == 'invalid_email' %}
+<div class="alert alert-danger">Please provide a valid email address.</div>
+{% elif notice == 'email_in_use' %}
+<div class="alert alert-danger">That email address is already registered to another account.</div>
+{% elif notice == 'password_updated_success' %}
+<div class="alert alert-success">Password updated successfully. All other devices have been signed out.</div>
+{% elif notice == 'password_mismatch' %}
+<div class="alert alert-danger">New password and confirmation do not match.</div>
+{% elif notice == 'password_weak' %}<div class="login-notice login-notice-error">Choose a less common password that is not entirely numeric or similar to your account details.</div>
+{% elif notice == 'password_too_short' %}
+<div class="alert alert-danger">Password must be at least 8 characters long.</div>
+{% elif notice == 'password_too_long' %}
+<div class="alert alert-danger">Password cannot exceed 128 characters.</div>
+{% elif notice == 'confirmation_sent' %}
+<div class="login-notice login-notice-info">If delivery succeeds, a confirmation code will arrive at your current email address.</div>
+{% elif notice == 'confirmation_wait' %}
+<div class="login-notice login-notice-warning">Wait before requesting another confirmation code.</div>
+{% elif notice == 'fresh_confirmation_required' %}
+<div class="login-notice login-notice-error">Enter a valid confirmation code from your current email address to continue.</div>
+{% elif notice == 'invalid_current_password' %}
+<div class="alert alert-danger">Incorrect current password. Please try again.</div>
+{% elif notice == '2fa_enabled' %}
+<div class="alert alert-success">Two-Step Verification (Email OTP) enabled.</div>
+{% elif notice == '2fa_disabled' %}
+<div class="alert alert-info">Two-Step Verification has been disabled.</div>
+{% elif notice == 'notifications_saved' %}
+<div class="alert alert-success">Notification preferences saved successfully.</div>
+{% elif notice == 'sessions_signed_out' %}
+<div class="alert alert-success">Signed out of all other active sessions successfully.</div>
+{% elif notice == 'session_revoked' %}
+<div class="alert alert-success">Selected session has been signed out.</div>
+{% elif notice == 'delete_confirmation_required' %}
+<div class="alert alert-danger">Please type "DELETE" exactly to confirm account deletion.</div>
+{% endif %}
+
+<div class="settings-stack">
+    <!-- 1. ACCOUNT SECTION -->
+    <div class="panel settings-panel">
+        <div class="panel-header settings-panel-header">
+            <h2 class="panel-title settings-section-title">Account</h2>
+        </div>
+
+        <div class="settings-field-row">
+            <div class="settings-field-label">Name</div>
+            <div class="settings-field-content">
+                <div class="settings-field-value">{{ user_obj.full_name|default:"Not set" }}</div>
+            </div>
+            <div class="settings-field-action">
+                <button type="button" class="btn btn-sm btn-secondary" data-toggle-target="name-edit-form">Edit</button>
+            </div>
+        </div>
+
+        <div id="name-edit-form" style="display: none; padding: 0.85rem 0; border-bottom: 1px solid var(--slate-100);">
+            <form method="post" action="{% url 'accounts:update_account' %}" style="display: flex; gap: 0.5rem; max-width: 400px;">
+                {% csrf_token %}
+                <input type="text" name="full_name" value="{{ user_obj.full_name|default:'' }}" class="form-control" required>
+                <button type="submit" class="btn btn-sm btn-primary">Save</button>
+                <button type="button" class="btn btn-sm btn-secondary" data-toggle-target="name-edit-form">Cancel</button>
+            </form>
+        </div>
+
+        <div class="settings-field-row">
+            <div class="settings-field-label">Email</div>
+            <div class="settings-field-content">
+                <div class="settings-field-value-with-badge">
+                    <span>{{ user_obj.email }}</span>
+                    {% if user_obj.is_verified %}
+                    <span class="verification-badge verification-badge--verified">Verified</span>
+                    {% else %}
+                    <span class="verification-badge verification-badge--unverified">Unverified</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="settings-field-action">
+                <button type="button" class="btn btn-sm btn-secondary" data-toggle-target="change-email-form">Change Email</button>
+            </div>
+        </div>
+
+        <div id="change-email-form" style="{% if action == 'verify_email_change' or action == 'change_email' %}display: block;{% else %}display: none;{% endif %} padding: 1rem 0; border-top: 1px solid var(--slate-100);">
+            {% if action == 'verify_email_change' %}
+            <form method="post" action="{% url 'accounts:verify_email_change' %}" style="max-width: 420px;">
+                {% csrf_token %}
+                <div style="font-size: 0.85rem; color: var(--slate-700); margin-bottom: 0.65rem;">
+                    Enter the 6-digit code sent to <strong>{{ pending_email }}</strong>:
+                </div>
+                <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+                    <input type="text" name="otp" placeholder="6-digit OTP" maxlength="6" class="form-control" style="letter-spacing: 0.2em; font-weight: 700; width: 140px;" required autofocus>
+                    <button type="submit" class="btn btn-sm btn-primary">Verify &amp; Update</button>
+                    <a href="{% url 'accounts:settings' %}" class="btn btn-sm btn-secondary">Cancel</a>
+                </div>
+            </form>
+            {% else %}
+            <form method="post" action="{% url 'accounts:request_email_change' %}" style="max-width: 420px;">
+                {% csrf_token %}
+                <div style="font-size: 0.82rem; color: var(--slate-600); margin-bottom: 0.65rem;">
+                    A verification code will be sent to the new email before updating your account.
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <input type="email" name="new_email" placeholder="New email address" value="{{ requested_email }}" class="form-control" required>
+                    {% include "accounts/confirmation_fields.html" with confirmation_action="change_email" %}
+                    <button type="submit" class="btn btn-sm btn-primary">Send Code</button>
+                    <button type="button" class="btn btn-sm btn-secondary" data-toggle-target="change-email-form">Cancel</button>
+                </div>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 2. SECURITY SECTION -->
+    <div class="panel settings-panel">
+        <div class="panel-header settings-panel-header">
+            <h2 class="panel-title settings-section-title">Security</h2>
+        </div>
+
+        <div class="settings-field-row">
+            <div class="settings-field-label">Password</div>
+            <div class="settings-field-content">
+                <div class="settings-field-value" style="letter-spacing: 0.15em;">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</div>
+            </div>
+            <div class="settings-field-action">
+                <button type="button" class="btn btn-sm btn-secondary" data-toggle-target="password-modal">Change Password</button>
+            </div>
+        </div>
+
+        <div id="password-modal" style="{% if action != 'change_password' %}display: none;{% endif %} padding: 1rem 0; border-top: 1px solid var(--slate-100);">
+            <form method="post" action="{% url 'accounts:change_password' %}" style="max-width: 380px; display: flex; flex-direction: column; gap: 0.75rem;">
+                {% csrf_token %}
+                {% include "accounts/confirmation_fields.html" with confirmation_action="change_password" %}
+                <div>
+                    <label class="form-label-sm">New Password</label>
+                    <input type="password" name="new_password" placeholder="At least 8 characters" minlength="8" maxlength="128" class="form-control" required>
+                </div>
+                <div>
+                    <label class="form-label-sm">Confirm New Password</label>
+                    <input type="password" name="confirm_password" placeholder="Re-enter new password" minlength="8" maxlength="128" class="form-control" required>
+                </div>
+                <div style="display: flex; gap: 0.5rem; margin-top: 0.25rem;">
+                    <button type="submit" class="btn btn-sm btn-primary">Update Password</button>
+                    <button type="button" class="btn btn-sm btn-secondary" data-toggle-target="password-modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="settings-field-row">
+            <div class="settings-field-label">Two-Step Verification</div>
+            <div class="settings-field-content">
+                <div class="settings-field-desc">Get a verification code by email when signing in.</div>
+            </div>
+            <div class="settings-field-action">
+                <form method="post" action="{% url 'accounts:toggle_2fa' %}">
+                    {% csrf_token %}
+                    {% include "accounts/confirmation_fields.html" with confirmation_action="toggle_2fa" %}
+                    {% if user_obj.two_factor_enabled %}
+                    <button type="submit" class="btn btn-sm btn-secondary" style="color: var(--check-text); border-color: var(--check-border);">Disable</button>
+                    {% else %}
+                    <button type="submit" class="btn btn-sm btn-primary">Enable</button>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. NOTIFICATIONS SECTION -->
+    <div class="panel settings-panel">
+        <div class="panel-header settings-panel-header">
+            <h2 class="panel-title settings-section-title">Notifications</h2>
+        </div>
+
+        <form method="post" action="{% url 'accounts:update_notifications' %}">
+            {% csrf_token %}
+            <div class="settings-toggle-row">
+                <div>
+                    <div class="toggle-row-title">New Eligible Jobs</div>
+                    <div class="toggle-row-desc">Notify me about new eligible or check-required matches for one of my profiles.</div>
+                </div>
+                <div>
+                    <label class="switch">
+                        <input type="checkbox" name="new_jobs" {% if user_obj.notification_pref_new_jobs %}checked{% endif %}>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="settings-toggle-row">
+                <div>
+                    <div class="toggle-row-title">Application Deadline</div>
+                    <div class="toggle-row-desc">Remind me about Saved and Applied posts within the selected deadline window.</div>
+                </div>
+                <div>
+                    <select name="deadline_reminder" class="form-control" style="font-size: 0.82rem; padding: 0.35rem 0.65rem;">
+                        <option value="1d" {% if user_obj.notification_pref_deadlines == '1d' %}selected{% endif %}>1 day before</option>
+                        <option value="3d" {% if user_obj.notification_pref_deadlines == '3d' %}selected{% endif %}>3 days before</option>
+                        <option value="7d" {% if user_obj.notification_pref_deadlines == '7d' %}selected{% endif %}>7 days before</option>
+                        <option value="off" {% if user_obj.notification_pref_deadlines == 'off' %}selected{% endif %}>Off</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="settings-toggle-row">
+                <div>
+                    <div class="toggle-row-title">Profile Updates</div>
+                    <div class="toggle-row-desc">Notify me when my profile or tracked recruitment changes. Includes in-app updates for reviewed preparation materials on applied jobs.</div>
+                </div>
+                <div>
+                    <label class="switch">
+                        <input type="checkbox" name="profile_updates" {% if user_obj.notification_pref_profile_updates %}checked{% endif %}>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="settings-toggle-row">
+                <div>
+                    <div class="toggle-row-title">Email Notifications</div>
+                    <div class="toggle-row-desc">Receive notification summaries directly at your verified email address.</div>
+                </div>
+                <div>
+                    <label class="switch">
+                        <input type="checkbox" name="email_notifications" {% if user_obj.notification_pref_email %}checked{% endif %}>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div style="margin-top: 1.25rem;">
+                <button type="submit" class="btn btn-sm btn-primary">Save Preferences</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- 4. PRIVACY & DATA SECTION -->
+    <div class="panel settings-panel">
+        <div class="panel-header settings-panel-header">
+            <h2 class="panel-title settings-section-title">Privacy &amp; Data</h2>
+        </div>
+
+        <div class="settings-field-row">
+            <div>
+                <div class="toggle-row-title">Download My Data</div>
+                <div class="toggle-row-desc">Download an export of your candidate credentials, qualifications, and evaluations.</div>
+            </div>
+            <div class="settings-field-action">
+                <a href="{% url 'accounts:download_data' %}" class="btn btn-sm btn-secondary">Download My Data</a>
+            </div>
+        </div>
+
+        <div class="settings-field-row" style="border-top: 1px solid var(--slate-100); padding-top: 1rem; margin-top: 0.5rem;">
+            <div>
+                <div class="toggle-row-title" style="color: var(--not-text);">Delete Account</div>
+                <div class="toggle-row-desc">Permanently remove your candidate account, profile, sessions, and alerts.</div>
+            </div>
+            <div class="settings-field-action">
+                <button type="button" class="btn btn-sm btn-danger-outline" data-toggle-target="delete-account-form">Delete Account</button>
+            </div>
+        </div>
+
+        <div id="delete-account-form" style="{% if action != 'delete_account' %}display: none;{% endif %} padding: 1rem; background: var(--not-bg); border: 1px solid var(--not-border); border-radius: 6px; margin-top: 1rem;">
+            <div style="font-size: 0.85rem; font-weight: 600; color: var(--not-text); margin-bottom: 0.35rem;">
+                Warning: This action is permanent and cannot be undone.
+            </div>
+            <p style="font-size: 0.8rem; color: #7f1d1d; margin-bottom: 0.75rem;">
+                Type <strong>DELETE</strong> below to confirm deletion of your account:
+            </p>
+            <form method="post" action="{% url 'accounts:delete_account' %}" style="display: flex; gap: 0.5rem; max-width: 340px;">
+                {% csrf_token %}
+                <input type="text" name="confirm" placeholder="Type DELETE" class="form-control" style="background: var(--white);" required>
+                {% include "accounts/confirmation_fields.html" with confirmation_action="delete_account" %}
+                <button type="submit" class="btn btn-sm btn-danger" style="background: var(--not-text); color: #fff; border: none;">Confirm Delete</button>
+                <button type="button" class="btn btn-sm btn-secondary" data-toggle-target="delete-account-form">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. LOGIN ACTIVITY SECTION -->
+    <div class="panel settings-panel">
+        <div class="panel-header settings-panel-header">
+            <h2 class="panel-title settings-section-title">Login Activity</h2>
+        </div>
+
+        <p style="font-size: 0.82rem; color: var(--slate-600); margin-bottom: 1rem;">
+            Devices and browsers where your account currently has active sessions.
+        </p>
+
+        <div class="session-list">
+            {% for s in sessions %}
+            <div class="session-item" style="display: flex; justify-content: space-between; align-items: center;">
+                <div class="session-item-main">
+                    <span class="session-device-icon">&#128187;</span>
+                    <div>
+                        <div class="session-device-name">{{ s.device }} &bull; {{ s.browser }}</div>
+                        <div class="session-time">
+                            {% if s.is_current %}
+                            <span class="session-active-indicator"></span> Active now (this device)
+                            {% else %}
+                            Last active: {{ s.last_active|date:"d M Y, h:i A" }}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% if not s.is_current %}
+                <form method="post" action="{% url 'accounts:revoke_session' s.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-secondary">Revoke</button>
+                </form>
+                {% endif %}
+            </div>
+            {% empty %}
+            <div style="font-size: 0.85rem; color: var(--slate-500);">No active device sessions recorded.</div>
+            {% endfor %}
+        </div>
+
+        <div style="margin-top: 1.25rem;">
+            <form method="post" action="{% url 'accounts:signout_other_devices' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-secondary">Sign out of all other devices</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

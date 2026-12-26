@@ -1,0 +1,81 @@
+# GovMatch decision and delivery sequence
+
+## Current discovery priority
+
+[Direct recruitment pilot](r16-scope-review.md) supersedes salary gates throughout the earlier research. Pay is informational only. Verify employer and engagement per post. Keep AP state and nationwide Central recruitment in scope. Seven saved documents yielded 36 in-scope leads, three unresolved and two excluded programme or role records. All 57 priority research tests passed, including ten pilot tests. No live coverage claim or production integration.
+
+[21 December follow-up](r16-dec21-monitoring.md) compared nine routes with 19 December. Of 439 parsed rows, 437 repeated. Both displaced SSC entries were recovered on page two. A departmental deadline changed and a result was identified. Kurnool issuer verified, three employer checks remain open. IBPS CSA XVI reconciled across 407 bank and area combinations per version. All 67 priority research tests passed. [Chain and district follow-up](r16-chain-review.md) verified the three SSC versions and an AFHQ-only service-date change. Andhra Pradesh Grameena Bank makes appointment decisions for its CRP RRBs XV rows. Fifteen AP district routes yielded seven listings with rows, six explicit empty states and two TLS failures. Thirteen PDFs matched previous versions and one established a baseline. All 78 priority research tests passed.
+
+[SSC and rural bank revision history](r16-revision-history.md) recovered three verified SSC documents from 100 board entries. Four bank tables reconciled across 1,120 role rows with PDFium numeric confirmation. An unchanged Meghalaya total concealed two reservation changes. All 85 priority research tests passed after fixing first-row boundary handling.
+
+[District and SSC follow-up](r16-district-delta.md) mapped 28 AP district routes, with 9 displaying rows, 15 explicitly empty, 3 TLS failures and Anakapalli unverified. Kakinada terms need confirmation. Polavaram APMIP roles were outsourced. Two SSC cancellations were scoped to post codes. The IMD qualification note applies to the second degree pathway only. 93 priority tests and Ruff passed.
+
+[Parent evidence and AP alternatives](r16-parent-evidence.md) reconciled 382 SSC post codes and 3,003 original seats, including two scoped cancellations affecting 18 advertised seats. PDFium confirmed numeric columns. Anakapalli has a verified historical direct-contract example. Three Kakinada pages repeat one incomplete PDF. 101 priority tests and Ruff passed.
+
+[SSC criteria and district search](r16-criteria-review.md) recovered age ranges and exam levels for 382 codes. Two April notices explain 33 withdrawals and four additions. Seven public detail samples confirmed that exam level alone cannot determine eligibility. Both later KKR cancellations still appear active on the portal. Anakapalli official search recovered the historical control and a 16-seat mixed notice including eight outsourced seats. All 112 priority tests and Ruff passed. Next validate new qualification shapes, additional amendments and district search pagination. Preserve unresolved employer decisions. Keep production integration and commits pending approval.
+
+## Historical research and prior decisions
+
+**Department-first discovery and salary gate.** Use the [AP and Central department map](r16-department-map.md), preserve notice and post relationships, and apply the [stated monthly pay audit](r16-department-salary-audit.md) at role level. Monthly pay below ₹20,000 is filtered with evidence. ₹20,000 to below ₹25,000 is retained and ₹25,000 or more gets higher priority. Expand and validate unmapped department routes before claiming source coverage. Additional benefits are deferred.
+
+**Previous AP discovery gate.** [Salary-first prioritization pilot](r16-salary-prioritization.md) uses documented pay before broad extraction and retains uncertain or mixed-pay notices. Verify independently labeled notices with monthly pay, employment mode, allowances and amendments before proposing integration. The policy applies initially to AP state issuers.
+
+**20 December evidence gate** [Railway comparison across two dates](r16-calendar-observation.md) and [district extraction](r16-district-evidence.md) supersede the previous same-day limitation. Extend monitoring over nonadjacent dates, verify APPSC from a genuinely fresh deployment image, and resolve district schedule and submission conflicts against official sources. Keep linked-document and eligibility decisions separate from discovery. Production changes still require approval.
+
+**Current evidence gate** [Verified AP windows and Railway date checks](r16-verified-windows.md). Repeat Railway acquisition on a different India calendar date. Verify APPSC trust from a clean environment and determine district policy compatibility before proposing any production change. Preserve the six police amendments in quarantine pending separate safety and clause-level review.
+
+**Latest evidence** [Targeted monitoring and amendment recovery](r16-focus-recovery.md). Next measure dated Railway entries across days, obtain permitted primary-document access and collect APPSC and district fixtures from verified sources. Retain separate board, cycle, date and content identities. Review sparse PDF compatibility independently before considering any validator change.
+
+**Active monitoring gate • 19 December 2026.** [AP and nationwide monitoring evidence](r16-ap-central-monitoring.md) supersedes the expansion order below. Preserve Tamil Nadu research unchanged. Resolve APPSC and district access, police amendments, central railway and department gaps first. Continue bounded multi-page observations across dates with distinct listing and PDF evidence. Compare against an independent notice register and verify genuine replacements, cancellations and late updates before recommending application integration. No deployment or scheduling approval.
+
+**Earlier monitoring gate.** [Bounded source and recovery experiments](r16-official-monitoring.md) verified SSC public feed discovery and TNPSC lead monitoring. Next verify genuinely cross-day pagination, TNPSC primary-document discovery, stale leases and PostgreSQL-specific recovery design. Keep acquisition isolated. Application changes, queue persistence and automated alerts await approval.
+
+**Latest decision.** [R16 discovery coverage](r16-discovery-coverage.md) supersedes the planned paired trial below. Prioritize bounded fair polling, positive listing health checks and URL version history. Measure on distinct dates and keep uncertain updates in review. Complete lightweight geometry is the research comparator. Changes to ingestion, persistence or eligibility require separate approval.
+
+**Current R16 milestone.** [Automated discovery and selective extraction](r16-selective-extraction.md) supersedes the earlier page-index proposal. Next run a larger offline paired trial on fresh recruitment groups. Compare full lightweight ruled-grid processing and selective geometry under identical budgets. Audit deferred evidence, date conflicts, table headings, note scope and OCR screenshot costs. Keep both development sets outside blind scoring and require independent review and separate approval before integration.
+
+**R16 pilot completed in isolation.** [Native extraction results](r16-native-extraction-pilot.md) supersede the earlier plan to start this experiment. Next, replace known page hints with a cheap page index and selective geometry. Preserve late passages, table and note evidence, abstentions and replay stability. Measure cold-worker CPU, peak memory and missed or unsupported associations across additional exposed cycles before proposing operational limits. A shadow design may proceed on paper. Application integration still requires approval.
+
+**R16 technical review takes precedence over earlier handoff notes.** [Verified findings and acceptance tests](r16-technical-review.md). Keep both ZIPs intact and use the neutral supplement. Count the Clerk task as a new relationship only. Human review must address appointment fitness, state recognition, dash semantics, amendment scope and composite completeness. Meanwhile extend the isolated native evidence probe to compare page coordinates, table and note links against baseline text on development sources. Defer application integration, scoring and freeze pending their respective approvals.
+
+**Hold public release.** The [R15 closure assessment](r15-closure-assessment.md) records the current Git, migration and verification evidence. The [implementation checkpoint](roadmap-progress.md) covers the earlier roadmap changes. The [register](technical-risk-register.md) gives evidence, alternatives, cost, risks and tests per item. The [gap analysis](production-readiness-gap-analysis.md) is the starting evidence.
+
+Use the [core product vision](../product-vision.md) to assess how roadmap work improves official-source coverage, discovery, eligibility decisions and the candidate experience.
+
+## Original decision for the owner
+
+Approve or decline a registration change requiring verified mailbox control before binding a usable local password. The proposed experience is email verification followed by a short-lived password setup step. Existing verified accounts keep their credentials. Decide whether retaining the original one-form experience justifies binding a pending hash to a specific signup generation instead. Neither choice should silently accept a credential from an earlier attempt.
+
+After approval, start with a controlled regression in isolated PostgreSQL and memory mail. Show that completion accepts only credentials established by the verified owner. Require one successful completion under contention, no session before completion, no revival of stale challenges, no reduction in throttle protection, no change to existing verified or migrated accounts and working provider-only sign-in. Review the failing test and state transitions before changing persistence. No credential values in test reports.
+
+## Dependency order
+
+| Order | Decision and owner | Exit evidence |
+|---|---|---|
+| 1 · P0 R1 then R2 | Accounts owner approves enrollment and recovery state transitions, then fresh confirmation for sensitive actions | Isolated sign-up, account recovery, stale-session and concurrency tests. Owner-controlled real sign-in remains a separate acceptance step. |
+| 2 · P0 R3 and R6 | Recruitment owner defines review authority and invalidating changes. Data owner defines retention and versioned decision history. Both controls precede any recheck or publication. | Add/edit cannot silently publish. Actor and evidence commit together. A populated isolated copy preserves all original decisions and tracking across a new review and recheck. |
+| 3 · P0 R10 and R11 | Operations may prepare a clean staging artifact and recovery plan independently of domain changes. Repeat rehearsal on the actual release candidate. | Passing remote CI, clean dependency report, approved grants, tested proxy and certificate, isolated off-site restore, timed rollback and observed alerts. |
+| 4 · P1 R4 and R5 | Recruitment reviewers establish field evidence and vacancy/cycle identity before resolving notice cases | All 64 have a recorded human disposition or remain pending. No fabricated deadlines, inferred approvals or mass rejection. Evidence and affected revision links reviewed individually. |
+| 5 · P1 R7, R8 and R9 | Operations and app owners validate mail, bounded matching and source/file recovery separately | Approved SMTP acceptance before account mail, tested ambiguous-send recovery, restartable matching against full baseline, ingestion budget and crash tests. Keep unattended jobs off until accepted. |
+| 6 · P2 R12–R14 | Maintainers measure real query costs and introduce narrow domain boundaries or rule release tooling when justified | Before/after plans, unchanged authorized output, explicit review of intentional rule changes, no unexplained parity differences. |
+| 7 · P3 R15 | Architecture owner revisits worker infrastructure only on observed isolation or capacity issues | Controlled trial beats the command baseline on agreed service targets with rollback and operational ownership. Otherwise defer. |
+
+Priorities refer to the [register](technical-risk-register.md). A conditional gate remains mandatory when its feature is enabled. A private staging environment is distinct from public launch. A catalog with zero approved current vacancies can be safe to display but still fail the product objective. Obtain a product decision on minimum verified content.
+
+## R16 · Eligibility evidence recovery
+
+R15 closed at its isolated verification checkpoint. R16 Phase 0 produced a 39-PDF corpus and first-pass evidence. Phase 0.5 prepared 130 independent field tasks and 12 relationship tasks, found an image-only supplementary example, and isolated a two-document cutoff question. Assign the independent reviewer, resolve or exclude disagreements, and close or explicitly narrow Railway RRB and conflict claims before freezing a cycle-grouped holdout. The first implementation slice then tests native page and table evidence in shadow. Later slices add exact-cycle official-document matching, scoped amendments and conflicts, selective OCR and model comparisons, and reviewed promotion. The Django monolith, PostgreSQL, private PDF storage and current publication and historical evaluation controls remain the architecture. [Independent review](r16-independent-review-report.md) · [Freeze decision](r16-frozen-benchmark-manifest.md) · [Implementation proposal](r16-implementation-proposal.md)
+
+The R16 evidence follow-up checked all 48 outstanding rows, prepared an extra blind Clerk X amendment task, and validated a selective OCR experiment on the official image-only page. Use the new submission check before adjudication. Keep the initial evaluation claim within the reviewed sources and collect unseen cycle groups before any blind freeze. [Evidence resolution and implementation gates](r16-resolution-checkpoint.md)
+
+## Method and rollback
+
+- Prefer small changes to the existing Django services. Pair each with regression tests and an explicit decision record. Keep ownership and state checks in the transaction that changes data. Keep remote I/O outside locked sections.
+- For R3 and R6 rehearse additive schema changes on isolated populated data. Compare counts, field digests and parent relationships before switching reads. Preserve original evidence and restrict access to any newly stored snapshots. Never run the legacy importer as a deployment step.
+- For each approved change run Django checks, migration checks, scripts/verify_postgres.py, retained pytest, differential parity and Ruff using a clean environment. Inspect the packaged release, including private-data exclusions. Run target-platform review for skipped tests. Compare against the [current baseline](production-readiness-gap-analysis.md).
+- Before enabling live traffic use the [ordered checklist](../django-phase11-deployment-checklist.md) and [manual procedures](../django-phase11-manual-verification.md). Resolve R10 connection handling before following the ASGI example. Obtain authorization for credentials, delivery, real login, publication and deployment separately.
+- Stop rollout on unexplained credential acceptance, historical drift, premature visibility, foreign-key mismatch, duplicate delivery or missed recovery targets. Suspend affected writers and workers, preserve claims and evidence, and return to a compatible previously verified release or maintenance mode. An older unsafe enrollment path must remain disabled. Rehearse data recovery in isolation, reconcile writes since backup and obtain operator approval before any cutover. A code rollback cannot undo external mail.
+
+## Decisions still needed
+
+Owner inputs include signup UX, trusted recovery factors, human publication policy, history retention and deletion obligations, expected peak usage and catalog size, acceptable response and job latency, recovery time and permissible data loss. No traffic forecast, staffing capacity or production budget was available. These decisions determine later complexity and rollout scope. Only the signup decision is needed to select the first task.

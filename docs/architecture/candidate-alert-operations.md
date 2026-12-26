@@ -1,0 +1,29 @@
+# Candidate alert operations
+
+The candidate worker is separate from source ingestion. It scans tracked deadlines first, then refreshes active verified candidates against current approved posts. This writes candidate histories, in-app alerts and preference-dependent email queue entries. Each execution processes the full catalogue. Schedule one worker per database and measure completion time before choosing an interval. Existing event identities suppress duplicate alerts on repeated passes.
+
+## Local development
+
+The preparation pass runs after matching. It follows Profile Updates and creates only in-app alerts for active verified owners of applied records. Each distinct reviewed resource version produces one event per owner and post, including materials already available at first processing. Several applications for one post share the same alert. A repeat review of unchanged fields does not trigger a new event. Historical messages remain visible after a resource changes. Their tracking links resolve current evidence and disappear when the user no longer has an applied record. Preparation events never enter email delivery. The cycle report includes resource and creation counts.
+
+For isolated checks use `python scripts/verify_local_delivery.py`. This entry point requires local development settings, allocates a fresh PostgreSQL test database and uses fictional recipients only. It appends test output to `logs/delivery-rehearsal.log`. Verification databases are retained. The regular candidate worker below is separate and acts on actual database profiles.
+
+On 22 December 2026 at 22:29:59 IST a one-time, limited-privilege Windows Task Scheduler trigger ran the isolated script using pythonw. Windows recorded exit zero and no next trigger. All 11 tests passed. A loopback SMTP receiver accepted one match, a saved-post deadline reminder and a simulated cancellation for the fictional counsel candidate. Repeating the cycle emitted no duplicates. A deliberate SMTP refusal in a separate case produced the expected SMTPDataError. No external service, real candidate profile or live outbox was used. A single desktop rehearsal cannot establish sustained unattended availability.
+
+Use a dedicated development database with test recipients. `python manage.py candidate_cycle --target development` refuses nonlocal database hosts and never delivers email. Queued records remain pending. Keep this database separate from production. On Windows, preview the optional hourly task with `./scripts/register_candidate_alerts.ps1 -PythonWindowless <absolute-path-to-pythonw.exe> -WhatIf`. Removing the preview flag registers it under the signed-in account. The first pass runs after five minutes. The desktop must remain available. A run exceeding one hour can be terminated by Task Scheduler. Disable GovMatch-Local-Candidate-Cycle in Task Scheduler before maintenance.
+
+## Production
+
+Run `python manage.py check --deploy` and review migrations, sender ownership and pending recipients first. Use a restricted service identity with the production configuration and a scheduler that prevents overlapping runs. For example, run `python manage.py candidate_cycle --target production` hourly to generate in-app alerts. This still queues opted-in mail. Check for old or imported entries before enabling delivery. Never point a production worker at a copied development queue.
+
+Enable provider delivery only after a controlled recipient confirms the deployment configuration. Supply the SMTP host, port, credentials if required, one of TLS or SSL and an explicit verified SMTP_FROM_EMAIL via the process environment. Schedule `python manage.py candidate_cycle --target production --send-email --email-limit 500` in place of the generation-only run. The limit bounds attempts per pass, including suppressions. The worker rechecks user preferences, ownership, current event version and relevance at delivery. Entries without a version key are left pending for investigation. SMTP acceptance does not prove inbox delivery.
+
+Monitor exit status and `candidate-cycle.json` beside the ingestion log. Require a fresh finished timestamp after each interval. Incomplete indicates interrupted processing. Review indicates pending mail, failures or claims at least one hour old during a delivery pass. An old success file can remain if startup fails. Check for a backlog larger than the batch before assuming mail transport failure. No recipient details are written in the report.
+
+## Recovery and evidence
+
+On 23 December 2026, `python scripts/verify_local_delivery.py` passed 12 checks in a fresh, retained test database. One synthetic two-post corrigendum with a tracked parent took 25.4 ms to construct and publish, 54.8 ms to queue and 23.4 ms for processing through the loopback receiver. The measured total was 103.7 ms before rounding individual phases. The receiver verified one message to the fictional owner with the revised deadline and source URL. Repeating the sweep delivered zero duplicates. This single local measurement excludes source discovery, staff review time, scheduling delays and external delivery.
+
+Run `python manage.py recover_alert_delivery` to inspect unresolved claims at least one hour old. Stop all workers before resolving a claim. Obtain provider evidence, then use `recover_alert_delivery --help` for the required claim, operator, evidence and action arguments. Retry only after provider nonacceptance is established. Ambiguous claims remain on hold. Automatic retries of failed attempts are disabled.
+
+The isolated test `notifications.test_candidate_cycle` opens a receiver on an ephemeral IPv4 loopback port. Django SMTP sends multipart test reminders to that receiver only. Tests cover acceptance, refusal, repeated processing, opt-out, target mismatch and unsafe delivery configuration. They do not exercise authenticated production TLS, provider delivery, inbox placement or an installed scheduled task.

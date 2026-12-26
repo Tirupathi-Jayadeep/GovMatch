@@ -1,0 +1,21 @@
+{% if post.pathways %}
+<section class="panel">
+    <h2 class="panel-title">{% if post.pathways.routes|length > 1 %}Alternative qualification routes{% else %}Qualification and experience{% endif %}</h2>
+    <p>{{ post.pathways.common }}</p>
+    {% if post.pathways.qualification_cutoff %}<p>Qualification cutoff {{ post.pathways.qualification_cutoff }}</p>{% endif %}
+    {% if post.pathways.experience_cutoff %}<p>Experience cutoff {{ post.pathways.experience_cutoff }}</p>{% endif %}
+    {% if post.pathways.domicile %}<p>Verify domicile in {{ post.pathways.domicile|join:", " }}. Residence alone does not establish domicile.</p>{% endif %}
+    {% for category, bounds in post.pathways.dob_windows.items %}
+        <p>{{ category|upper }} birth dates from {{ bounds.0 }} through {{ bounds.1 }} inclusive. Confirm any concession with the authority.</p>
+    {% endfor %}
+    <ol>{% for route in post.pathways.routes %}
+        <li>{{ route.label }}
+            {% if route.degrees %}<div>Degree options — {{ route.degrees|join:", " }}</div>{% endif %}
+            {% if route.branches %}<div>Disciplines — {{ route.branches|join:", " }}</div>{% endif %}
+            {% if route.years %} Minimum experience of {{ route.years }} year{{ route.years|pluralize }}.{% endif %}
+            {% if route.age_min %} Minimum age {{ route.age_min }}.{% endif %}</li>
+    {% endfor %}</ol>
+    <p>{% for category, limit in post.pathways.limits.items %}{{ category|upper }} maximum age {{ limit }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+    <p>{{ post.pathways.reference }}</p>
+</section>
+{% endif %}

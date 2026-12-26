@@ -1,0 +1,7 @@
+<ul>
+    {% for clause in clauses %}
+    <li><strong>{{ clause.kind|capfirst }}{% if clause.months %} · {{ clause.months }} months{% endif %}</strong>
+        <p>{{ clause.text }}</p>
+    </li>
+    {% endfor %}
+</ul>

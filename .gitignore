@@ -1,0 +1,43 @@
+# Environment
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Database & Data
+*.db
+*.sqlite
+*.sqlite3
+data/pdfs/
+data/django-recruitment-pdfs/
+logs/
+*.log
+*.tmp
+
+# IDE
+.vscode/
+.idea/
+
+# Alembic
+app/alembic/versions/.*.py.sha
+
+
+
+# Packaging & Releases
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+staticfiles/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Private legacy archive/context (never package, publish, or clean up as temp data).
+private-migration-data/

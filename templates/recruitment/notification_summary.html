@@ -1,0 +1,34 @@
+<div class="panel">
+    {% if notification.review_state != 'approved' %}<div class="alert alert-info">{{ notification.get_review_state_display }} — this administrative preview is not public.</div>{% endif %}
+    {% if not notification.is_current %}<div class="alert alert-info">This historical notification has been superseded. Use the latest approved announcement.</div>{% endif %}
+    <p><span class="badge badge-source">{{ notification.source.name|default:"Source unavailable" }}</span> <span class="badge badge-source">{{ notification.get_status_display }}</span> <span class="badge badge-source">{{ notification.availability }}</span></p>
+    <div class="notification-meta-strip">
+        <span>Published: <strong>{{ notification.published_on|date:"d M Y"|default:"Not specified" }}</strong></span>
+        <span>Application deadline: <strong>{{ notification.deadline_label }}</strong></span>
+        <span>Age cut-off date: <strong>{{ notification.age_cutoff_date|date:"d M Y"|default:"Not specified" }}</strong></span>
+    </div>
+    {% if notification.availability == 'Expired' or notification.availability == 'Closed' or notification.availability == 'Unavailable' %}
+    <div class="alert alert-info">Applications are {{ notification.availability|lower }}. This record is available for reference.</div>
+    {% elif not notification.last_date %}<div class="alert alert-info">The application deadline is unknown. Confirm dates in the official announcement.</div>{% endif %}
+    {% if notification.source.last_ingestion_error and "district_" in notification.source.last_ingestion_error %}
+      <p class="alert alert-info">The district listing or attachments need review. Verify the latest documents with the issuing office before applying.</p>
+    {% endif %}
+    {% if district_form %}
+    <h2 class="panel-title">Chittoor One Stop Centres</h2>
+    <p>These contracts run with the Mission Shakti scheme. The signed notice uses 1 December 2026 for age.
+      The form asks for age on 1 January 2026. Confirm the applicable date, roster and concessions with the district office.</p>
+    {% if notification.availability == "Open" %}
+      <p>Submit one application per post. Include copies of education, experience and community certificates.
+        Applications must reach the District Women and Child Welfare office, second floor, Ambedkar Bhavan,
+        Collectorate, Chittoor by {{ notification.deadline_label }}.</p>
+      <a class="btn btn-secondary" href="{{ district_form }}" rel="noreferrer">Download the district application form</a>
+    {% endif %}
+    <p>Qualified applicants are called for an oral interview. Review the
+      <a href="{{ notification.official_link }}#page=2" rel="noreferrer">selection and submission instructions</a>.</p>
+    {% endif %}
+    <div class="recruitment-actions">
+        {% if notification.official_link %}<a class="btn btn-secondary" href="{{ notification.official_link }}" target="_blank" rel="noopener noreferrer">Official notification &#8599;</a>{% else %}<span class="text-muted">Official link unavailable.</span>{% endif %}
+        {% if notification.application_link %}<a class="btn btn-primary" href="{{ notification.application_link }}" target="_blank" rel="noopener noreferrer">Apply on official website &#8599;</a>{% endif %}
+        {% if notification.pdf_path %}<a class="btn btn-secondary" href="{% url 'recruitment:pdf' notification.pk %}?view=1" target="_blank" rel="noopener noreferrer">View stored PDF</a><a class="btn btn-secondary" href="{% url 'recruitment:pdf' notification.pk %}">Download PDF</a>{% endif %}
+    </div>
+</div>

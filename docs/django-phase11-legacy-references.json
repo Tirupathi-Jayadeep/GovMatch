@@ -1,0 +1,381 @@
+{
+  "audited_commit": "a2f574b8361de101b25afd5b8cf7f4985251a7b3",
+  "files": [
+    {
+      "path": ".gitignore",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "README.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "alembic.ini",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "app/README.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "app/alembic/env.py",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "app/alembic/script.py.mako",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "app/alembic/versions/0024040e2f98_add_result_status_to_eligibility_results.py",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "app/database.py",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "app/engine/eligibility.py",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "app/models/__init__.py",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "app/models/alert.py",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "app/models/eligibility_result.py",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "app/models/notification.py",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "app/models/post.py",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "app/models/profile.py",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "app/models/source.py",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "app/models/user.py",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "app/security.py",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "config/settings.py",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Comment documenting inherited eight-hour session duration only"
+    },
+    {
+      "path": "docs/adr/0006-multi-user-isolation-and-database-integrity.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "docs/architecture.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "docs/audit-traceability.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "docs/data-model.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "docs/django-ingestion-operations.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "docs/django-phase10-audit.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "docs/django-phase10-data-mapping.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "docs/django-phase10-dry-run.json",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "docs/django-phase10-executor-audit.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "docs/django-phase10-final-preimport-dry-run.json",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "docs/django-phase10-preparation-dry-run.json",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "docs/django-phase10-reconciliation.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "docs/django-phase10-recovery-guide.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "docs/django-phase10-report.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "docs/django-phase5-mapping.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "docs/django-phase5-report.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "docs/django-phase6-mapping.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "docs/django-phase6-report.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "docs/django-phase7-mapping.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "docs/django-phase7-report.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "docs/django-phase7.5-handoff.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "docs/django-phase7.5-integrity.json",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "docs/django-phase7.5-report.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "docs/django-phase9-operations.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "docs/django-phase9-report.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "docs/legacy-reference/app/ingestion/runner.py.txt",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "docs/legacy-reference/app/routers/alerts.py.txt",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "docs/legacy-reference/app/routers/dashboard.py.txt",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "docs/legacy-reference/app/seed.py.txt",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "docs/legacy-reference/tests/test_alerts_and_apply.py.txt",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "docs/legacy-reference/tests/test_applied_dashboard.py.txt",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "docs/legacy-reference/tests/test_audit_gap_closure.py.txt",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "docs/legacy-reference/tests/test_ingestion.py.txt",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "docs/legacy-reference/tests/test_phase0_security_regression.py.txt",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "docs/legacy-reference/tests/test_phase1_auth_isolation.py.txt",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "docs/legacy-reference/tests/test_phase3_ingestion_integrity.py.txt",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "docs/legacy-reference/tests/test_phase4_operations_and_quality.py.txt",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "docs/legacy-reference/tests/test_routes.py.txt",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Frozen oracle, models, password, schema history or archived code; preserved evidence, never web startup"
+    },
+    {
+      "path": "docs/runbook.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "eligibility/parity.py",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Explicit differential verifier; oracle import only inside verification function"
+    },
+    {
+      "path": "memory/phase-1-summary.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "memory/phase-2-eligibility-engine-dashboard",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "memory/phase-3-summary.md",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "project_text.txt",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Historical documentation, integrity evidence, or active instructions explicitly retiring FastAPI"
+    },
+    {
+      "path": "pyproject.toml",
+      "classification": "Intentional historical/verification reference",
+      "reason": "SQLModel verification extra; Alembic optional history inspection, not runtime requirements"
+    },
+    {
+      "path": "recruitment/legacy_migration.py",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Immutable source-schema audit includes Alembic evidence table, uses no SQLModel runtime"
+    },
+    {
+      "path": "recruitment/test_import_preparation.py",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Retained verification/reference contracts or tests blocking legacy runtime imports"
+    },
+    {
+      "path": "recruitment/test_legacy_migration.py",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Retained verification/reference contracts or tests blocking legacy runtime imports"
+    },
+    {
+      "path": "requirements-test.txt",
+      "classification": "Intentional historical/verification reference",
+      "reason": "SQLModel verification extra; Alembic optional history inspection, not runtime requirements"
+    },
+    {
+      "path": "scripts/package_release.py",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Explicit inclusion of frozen verification/history assets; no legacy app import"
+    },
+    {
+      "path": "tests/test_cleanup.py",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Retained verification/reference contracts or tests blocking legacy runtime imports"
+    },
+    {
+      "path": "tests/test_engine.py",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Retained verification/reference contracts or tests blocking legacy runtime imports"
+    },
+    {
+      "path": "tests/test_phase2_engine_soundness.py",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Retained verification/reference contracts or tests blocking legacy runtime imports"
+    },
+    {
+      "path": "tests/test_reference_contracts.py",
+      "classification": "Intentional historical/verification reference",
+      "reason": "Retained verification/reference contracts or tests blocking legacy runtime imports"
+    }
+  ],
+  "accidental_active_dependencies_found": []
+}

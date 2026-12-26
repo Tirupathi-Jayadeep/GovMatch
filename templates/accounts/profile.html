@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+
+{% block title %}Candidate Profile — GovMatch{% endblock %}
+
+{% block content %}
+<div class="page-header profile-page-header">
+    <div>
+        <h1 class="page-title">Candidate Profile</h1>
+        <p class="page-description">Keep your personal, educational and recruitment information up to date for accurate eligibility checks.</p>
+    </div>
+    <div>
+        <button type="submit" form="profile-form" class="btn btn-primary header-save-btn">Save Profile</button>
+    </div>
+</div>
+
+{% if saved %}
+<div class="alert alert-success">
+    <strong>Profile saved successfully.</strong>
+</div>
+{% endif %}
+
+{% if deleted %}
+<div class="alert alert-info">
+    <strong>Your candidate profile has been deleted.</strong> You can create a fresh profile anytime below.
+</div>
+{% endif %}
+
+{% if errors %}
+<div class="alert alert-danger">
+    <strong>Please fix the following validation issues:</strong>
+    <ul style="margin: 0.4rem 0 0 1.25rem;">
+        {% for err in errors %}
+        <li>{{ err }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<div class="panel profile-summary-card">
+    <div class="profile-summary-header">
+        <h2 class="profile-summary-title">Profile Summary</h2>
+        <div class="completion-wrap">
+            <span class="completion-label">Profile Completion &mdash; <strong>{{ completion_pct }}%</strong></span>
+            <div class="completion-bar">
+                <div class="completion-bar-fill" style="width: {{ completion_pct }}%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="profile-summary-grid">
+        <div class="summary-item">
+            <span class="summary-label">Full Name</span>
+            <span class="summary-value">{{ profile.full_name|default:request.user.full_name|default:"Not Specified" }}</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">Date of Birth</span>
+            <span class="summary-value">{% if profile and profile.dob %}{{ profile.dob|date:"d M Y" }}{% else %}Not Specified{% endif %}</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">Category</span>
+            <span class="summary-value" id="summary-category-val">{{ profile.category|default:"Not Specified" }}</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">Highest Qualification</span>
+            <span class="summary-value" id="summary-degree-val">{{ profile.degree|default:"Not Specified" }}</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">Experience</span>
+            <span class="summary-value" id="summary-exp-val">{{ profile.experience|default:"Not Specified" }}</span>
+        </div>
+    </div>
+</div>
+
+<form method="post" action="{% url 'accounts:profile' %}" id="profile-form" class="profile-main-form">
+    {% csrf_token %}
+    <div class="panel form-section-card">
+        <div class="form-section-header">
+            <h2 class="form-section-title">Personal Information</h2>
+        </div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="full_name">Full Name</label>
+                <input type="text" id="full_name" name="full_name" class="form-control"
+                       value="{{ profile.full_name|default:request.user.full_name|default:'' }}"
+                       placeholder="Enter your legal name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="dob">Date of Birth</label>
+                <input type="date" id="dob" name="dob" class="form-control" data-age-trigger="1"
+                       value="{% if profile and profile.dob %}{{ profile.dob|date:'Y-m-d' }}{% endif %}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="gender">Gender</label>
+                <select id="gender" name="gender" class="form-control">
+                    <option value="">Select gender</option>
+                    <option value="Male" {% if profile and profile.gender == 'Male' %}selected{% endif %}>Male</option>
+                    <option value="Female" {% if profile and profile.gender == 'Female' %}selected{% endif %}>Female</option>
+                    <option value="Other" {% if profile and profile.gender == 'Other' %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="category">Social Category</label>
+                <select id="category" name="category" class="form-control" data-age-trigger="1">
+                    <option value="">Select category</option>
+                    <option value="General" {% if profile and profile.category == 'General' %}selected{% endif %}>General</option>
+                    <option value="OBC" {% if profile and profile.category == 'OBC' %}selected{% endif %}>OBC – Non-Creamy Layer</option>
+                    <option value="SC" {% if profile and profile.category == 'SC' %}selected{% endif %}>SC</option>
+                    <option value="ST" {% if profile and profile.category == 'ST' %}selected{% endif %}>ST</option>
+                    <option value="EWS" {% if profile and profile.category == 'EWS' %}selected{% endif %}>EWS</option>
+                </select>
+            </div>
+
+            <div class="form-group" style="grid-column: 1 / -1;">
+                <label for="state">State / Domicile</label>
+                <input type="text" id="state" name="state" class="form-control"
+                       value="{{ profile.state|default:'' }}"
+                       placeholder="e.g. Delhi, Andhra Pradesh, Tamil Nadu, Maharashtra">
+            </div>
+        </div>
+    </div>
+
+    <div class="panel form-section-card">
+        <div class="form-section-header">
+            <h2 class="form-section-title">Age Relaxation</h2>
+            <p class="form-section-desc">Select applicable categories so GovMatch applies official DoPT age-relaxation rules accurately.</p>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Person with Benchmark Disability (PwD)</label>
+                <div class="radio-toggle-group">
+                    <label class="radio-pill">
+                        <input type="radio" name="pwd" value="false" data-age-trigger="1" {% if not profile or not profile.pwd %}checked{% endif %}>
+                        <span>No</span>
+                    </label>
+                    <label class="radio-pill">
+                        <input type="radio" name="pwd" value="true" data-age-trigger="1" {% if profile and profile.pwd %}checked{% endif %}>
+                        <span>Yes</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Ex-Serviceman (ESM)</label>
+                <div class="radio-toggle-group">
+                    <label class="radio-pill">
+                        <input type="radio" name="ex_serviceman" value="false" data-age-trigger="1" {% if not profile or not profile.ex_serviceman %}checked{% endif %}>
+                        <span>No</span>
+                    </label>
+                    <label class="radio-pill">
+                        <input type="radio" name="ex_serviceman" value="true" data-age-trigger="1" {% if profile and profile.ex_serviceman %}checked{% endif %}>
+                        <span>Yes</span>
+                    </label>
+                </div>
+            </div>
+
+            <div style="grid-column: 1 / -1; margin-top: 0.25rem;">
+                <div id="relaxation-info-line" class="info-line">
+                    {{ enriched.relaxation_text|default:"Select category to preview age relaxation" }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel form-section-card">
+        <div class="form-section-header">
+            <h2 class="form-section-title">Educational Qualifications</h2>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="education_level">Highest Education Level</label>
+                <select id="education_level" name="education_level" class="form-control">
+                    <option value="">Select level</option>
+                    <option value="10th" {% if profile and profile.education_level == '10th Standard' %}selected{% endif %}>10th</option>
+                    <option value="12th" {% if profile and profile.education_level == '12th Standard' %}selected{% endif %}>12th</option>
+                    <option value="Diploma" {% if profile and profile.education_level == 'Diploma' %}selected{% endif %}>Diploma</option>
+                    <option value="Graduation" {% if profile and profile.education_level == 'Graduate' %}selected{% endif %}>Graduation</option>
+                    <option value="Post Graduation" {% if profile and profile.education_level == 'Post Graduate' %}selected{% endif %}>Post Graduation</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="degree">Degree / Qualifying Qualification</label>
+                <input type="text" id="degree" name="degree" class="form-control" data-summary-target="summary-degree-val"
+                       value="{{ profile.degree|default:'' }}" placeholder="e.g. B.Tech, B.Sc, B.Com, 12th Pass">
+            </div>
+
+            <div class="form-group">
+                <label for="branch">Major / Branch</label>
+                <input type="text" id="branch" name="branch" class="form-control"
+                       value="{{ profile.branch|default:'' }}" placeholder="e.g. Computer Science, Electrical, Commerce">
+            </div>
+
+            <div class="form-group">
+                <label for="specialization">Specialization</label>
+                <input type="text" id="specialization" name="specialization" class="form-control"
+                       value="{{ profile.specialization|default:'' }}" placeholder="Optional specialization">
+            </div>
+
+            <div class="form-group">
+                <label for="percentage">Aggregate Percentage</label>
+                <input type="number" id="percentage" name="percentage" step="0.01" min="0" max="100" class="form-control"
+                       value="{% if profile and profile.percentage is not none %}{{ profile.percentage }}{% endif %}" placeholder="e.g. 78.5">
+            </div>
+
+            <div class="form-group">
+                <label for="cgpa">CGPA</label>
+                <input type="number" id="cgpa" name="cgpa" step="0.01" min="0" max="10" class="form-control"
+                       value="{% if profile and profile.cgpa is not none %}{{ profile.cgpa }}{% endif %}" placeholder="e.g. 8.2">
+            </div>
+        </div>
+    </div>
+
+    <div class="panel form-section-card">
+        <div class="form-section-header">
+            <h2 class="form-section-title">Recruitment Preferences &amp; Experience</h2>
+        </div>
+
+        <div id="sector-tags-container" style="margin-bottom: 1rem;">
+            <input type="hidden" id="preferred_sectors_input" name="preferred_sectors" value="{{ profile.preferred_sectors|default:'' }}">
+            <div class="sector-chips-group">
+                <button type="button" class="tag-chip-btn {% if 'Railways' in active_sectors %}active{% endif %}" data-sector-chip="Railways">Railways</button>
+                <button type="button" class="tag-chip-btn {% if 'SSC' in active_sectors %}active{% endif %}" data-sector-chip="SSC">SSC</button>
+                <button type="button" class="tag-chip-btn {% if 'Banking' in active_sectors %}active{% endif %}" data-sector-chip="Banking">Banking</button>
+                <button type="button" class="tag-chip-btn {% if 'Defence' in active_sectors %}active{% endif %}" data-sector-chip="Defence">Defence</button>
+                <button type="button" class="tag-chip-btn {% if 'State Government' in active_sectors %}active{% endif %}" data-sector-chip="State Government">State Government</button>
+                <button type="button" class="tag-chip-btn {% if 'Public Sector' in active_sectors %}active{% endif %}" data-sector-chip="Public Sector">Public Sector</button>
+                <button type="button" class="tag-chip-btn {% if 'Other' in active_sectors %}active{% endif %}" data-sector-chip="Other">Other</button>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="experience">Work Experience</label>
+            <input type="text" id="experience" name="experience" class="form-control" data-summary-target="summary-exp-val"
+                   value="{{ profile.experience|default:'' }}" placeholder="e.g. Fresher, 6 months, 2 years">
+        </div>
+    </div>
+
+    <div class="panel form-section-card">
+        <h2 class="form-section-title">Additional qualifications (optional)</h2>
+        <p>These declarations help check government legal posts. Leave uncertain items blank for review.</p>
+        <label>{{ credentials.indian_citizen }} I am an Indian citizen.</label>
+        <div class="form-group">
+            <label for="law_degree_date">Recognized university law degree awarded on</label>
+            <input class="form-control" type="date" name="law_degree_date" id="law_degree_date" value="{{ credentials.law_degree_date.value|date:'Y-m-d'|default:credentials.law_degree_date.value|default_if_none:'' }}">
+        </div>
+        <div class="form-group">
+            <label for="law_masters_date">Recognized master's degree in law awarded on</label>
+            <input class="form-control" type="date" name="law_masters_date" id="law_masters_date" value="{{ credentials.law_masters_date.value|date:'Y-m-d'|default:credentials.law_masters_date.value|default_if_none:'' }}">
+        </div>
+        <label>{{ credentials.documented_legal_service }} I can document the dates and duties of all professional legal periods below. They exclude part-time, daily wage, visiting and guest faculty work.</label>
+    </div>
+    <div class="panel form-section-card">
+        <h2 class="form-section-title">Work history (optional)</h2>
+        <p>For posts with specific duties, these dates take priority over your total experience.
+        Enter separate periods when duties change. Overlapping dates count once per requirement.
+        Only completed days count. Keep the end date blank for ongoing work.
+        Save to add more periods.</p>
+        {{ periods.management_form }}
+        {{ periods.non_form_errors }}
+        {% for period in periods %}
+        <details {% if period.errors or period.initial %}open{% endif %}>
+            <summary>Work period {{ forloop.counter }}</summary>
+            <div class="form-group">{{ period.as_p }}</div>
+        </details>
+        {% endfor %}
+    </div>
+    <div class="profile-actions-bar">
+        <button type="submit" class="btn btn-primary" style="padding: 0.55rem 1.4rem; font-size: 0.9rem;">Save Profile</button>
+        <a href="{% url 'foundation_home' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+
+{% if profile %}
+<div class="panel" style="margin-top: 1.5rem; border-color: var(--not-border);">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
+        <div>
+            <strong style="color: var(--not-text);">Delete Candidate Profile</strong>
+            <p style="font-size: 0.82rem; color: var(--slate-600); margin: 0.25rem 0 0;">Remove your stored profile qualifications and preferences while keeping your login account.</p>
+        </div>
+        <form method="post" action="{% url 'accounts:profile_delete' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-danger-outline">Delete Profile</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

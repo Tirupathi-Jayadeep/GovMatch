@@ -1,0 +1,9 @@
+html[data-theme="light"], :root {
+    --primary: #2546df;
+    --secondary: #192b85;
+    --accent: #ffffff;
+    --header-color: #ffffff;
+    --header-branding-color: #ffffff;
+    --link-fg: #2546df;
+    --link-selected-fg: #192b85;
+}

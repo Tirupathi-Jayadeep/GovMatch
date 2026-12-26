@@ -1,0 +1,10 @@
+{% if role_details %}
+  {% if role_details.skills %}
+    <p><strong>Listed skills</strong> · <a href="{{ role_details.pdf }}#page={{ role_details.page }}" rel="noreferrer">Section {{ role_details.section }}</a></p>
+    <blockquote>{{ role_details.skills }}</blockquote>
+    <p>Confirm which alternatives and evidence the authority accepts.</p>
+  {% endif %}
+  <p><strong>Work arrangements</strong> · Immediate start onsite at Rayapudi, Amaravati.
+    The one-year contract may extend to three years following a performance review.
+    <a href="{{ role_details.pdf }}#page=6" rel="noreferrer">Terms on page 6</a></p>
+{% endif %}

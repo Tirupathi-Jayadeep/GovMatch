@@ -1,0 +1,82 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In — GovMatch</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body class="login-body">
+
+<div class="login-wrapper">
+    <div class="login-card">
+        <div class="login-brand">
+            <a href="{% url 'foundation_home' %}" class="login-logo">GovMatch</a>
+            <span class="login-tagline">Government Recruitment Eligibility Engine</span>
+        </div>
+
+        {% if logged_out %}
+        <div class="login-notice login-notice-info">You have been signed out successfully.</div>
+        {% endif %}
+
+        {% if notice == 'account_deleted' %}
+        <div class="login-notice login-notice-info">Your account and data have been permanently deleted.</div>
+        {% elif notice == 'password_reset_confirmed' %}
+        <div class="login-notice login-notice-info">Password has been reset successfully. Please sign in with your new password.</div>
+        {% elif notice == 'invalid_credentials' %}
+        <div class="login-notice login-notice-error">Invalid email or password. Please check your credentials.</div>
+        {% elif notice == 'too_many_attempts' %}
+        <div class="login-notice login-notice-error">Too many failed sign-in attempts. Please wait a few minutes before trying again.</div>
+        {% elif notice == 'verify_required' %}
+        <div class="login-notice login-notice-warning">Please verify your email address to access your candidate account.</div>
+        {% elif notice == 'config_needed' %}
+        <div class="login-notice login-notice-warning">Google OAuth is not configured in this environment. Use your email and password below.</div>
+        {% elif notice == 'oauth_failed' or notice == 'profile_failed' %}
+        <div class="login-notice login-notice-error">Google authentication failed. Please try again.</div>
+        {% elif notice == 'oauth_conflict' %}
+        <div class="login-notice login-notice-error">This email is already linked to a different Google account.</div>
+        {% elif notice == 'invalid_reset_link' or notice == 'invalid_reset_token' %}
+        <div class="login-notice login-notice-error">Invalid or already used password reset link.</div>
+        {% elif notice == 'reset_token_expired' %}
+        <div class="login-notice login-notice-error">That password reset link has expired. Please request a new one.</div>
+        {% elif notice == 'session_expired' %}
+        <div class="login-notice login-notice-warning">Your session has expired. Please sign in again.</div>
+        {% endif %}
+
+        <form method="post" action="{% url 'accounts:login' %}" class="login-form">
+            {% csrf_token %}
+            {% if next_url %}
+            <input type="hidden" name="next" value="{{ next_url }}">
+            {% endif %}
+            <div class="login-field">
+                <label for="email_cred">Email Address</label>
+                <input type="email" name="email" id="email_cred" placeholder="candidate@example.com" required autocomplete="email">
+            </div>
+            <div class="login-field">
+                <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                    <label for="password_cred">Password</label>
+                    <a href="{% url 'accounts:forgot_password' %}" style="font-size: 0.78rem; color: var(--primary); text-decoration: none;">Forgot Password?</a>
+                </div>
+                <input type="password" name="password" id="password_cred" placeholder="••••••••" maxlength="128" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="login-submit-btn">Sign In</button>
+        </form>
+
+        <div style="text-align: center; margin: 0.85rem 0 0.5rem; font-size: 0.82rem; color: var(--slate-600);">
+            Don't have an account? <a href="{% url 'accounts:register' %}" style="color: var(--primary); font-weight: 600; text-decoration: none;">Create an account</a>
+        </div>
+
+        {% if is_google_configured %}
+        <div class="login-divider">
+            <span>or</span>
+        </div>
+        <a href="{% url 'accounts:google_login' %}" class="btn btn-secondary" style="width: 100%; display: block; text-align: center; padding: 0.55rem; font-size: 0.84rem;">
+            Continue with Google &rarr;
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+</body>
+</html>

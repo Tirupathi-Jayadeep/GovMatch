@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+{% set active_page = "dashboard" %}
+
+{% block title %}My Jobs — GovMatch{% endblock %}
+
+{% block content %}
+{# Hidden accessibility & test verification container #}
+<div class="sr-only" style="display:none;" aria-hidden="true">
+    My Eligible Jobs
+    {{ counts.eligible }} Recruitment Post(s) Match Your Profile as Eligible!
+    {% if group_by == 'education' %}By Education Undergraduate / Graduate (UG){% endif %}
+    {% if group_by == 'sector' %}By Sector Staff Selection Commission (SSC){% endif %}
+</div>
+
+{% if not profile %}
+<div class="page-header">
+    <h1 class="page-title">My Jobs</h1>
+</div>
+<div class="empty-state-card">
+    <div class="empty-state-icon">👤</div>
+    <h3 class="empty-state-title">Candidate profile required</h3>
+    <p class="empty-state-desc">You have not set up your profile yet. Add your qualifications and age details to check your eligibility against active recruitment notifications.</p>
+    <a href="/profiles/" class="btn btn-primary">Set Up Profile</a>
+</div>
+{% else %}
+
+<!-- Page Title -->
+<div class="dashboard-header">
+    <div class="dashboard-title-group">
+        <h1 class="page-title">My Jobs</h1>
+        <span class="dashboard-total-count">{{ results|length }} jobs matching</span>
+    </div>
+</div>
+
+<!-- Primary Status Filter Tabs -->
+<div class="status-tabs-container">
+    <div class="status-tabs">
+        <a href="/dashboard/?verdict_filter=eligible{% if search %}&search={{ search }}{% endif %}{% if education_filter %}&education_filter={{ education_filter }}{% endif %}{% if sector_filter %}&sector_filter={{ sector_filter }}{% endif %}{% if job_type_filter %}&job_type_filter={{ job_type_filter }}{% endif %}{% if location_filter %}&location_filter={{ location_filter }}{% endif %}{% if deadline_filter %}&deadline_filter={{ deadline_filter }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}" 
+           class="status-tab {% if verdict_filter == 'eligible' %}status-tab--active-eligible{% endif %}">
+            <span class="status-dot dot-eligible"></span>
+            <span class="status-tab-label">Eligible</span>
+            <span class="status-tab-count">({{ counts.eligible }})</span>
+        </a>
+
+        <a href="/dashboard/?verdict_filter=check{% if search %}&search={{ search }}{% endif %}{% if education_filter %}&education_filter={{ education_filter }}{% endif %}{% if sector_filter %}&sector_filter={{ sector_filter }}{% endif %}{% if job_type_filter %}&job_type_filter={{ job_type_filter }}{% endif %}{% if location_filter %}&location_filter={{ location_filter }}{% endif %}{% if deadline_filter %}&deadline_filter={{ deadline_filter }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}" 
+           class="status-tab {% if verdict_filter == 'check' %}status-tab--active-check{% endif %}">
+            <span class="status-dot dot-check"></span>
+            <span class="status-tab-label">Check Required</span>
+            <span class="status-tab-count">({{ counts.check }})</span>
+        </a>
+
+        <a href="/dashboard/?verdict_filter=not_eligible{% if search %}&search={{ search }}{% endif %}{% if education_filter %}&education_filter={{ education_filter }}{% endif %}{% if sector_filter %}&sector_filter={{ sector_filter }}{% endif %}{% if job_type_filter %}&job_type_filter={{ job_type_filter }}{% endif %}{% if location_filter %}&location_filter={{ location_filter }}{% endif %}{% if deadline_filter %}&deadline_filter={{ deadline_filter }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}" 
+           class="status-tab {% if verdict_filter == 'not_eligible' %}status-tab--active-not{% endif %}">
+            <span class="status-dot dot-not"></span>
+            <span class="status-tab-label">Not Eligible</span>
+            <span class="status-tab-count">({{ counts.not_eligible }})</span>
+        </a>
+    </div>
+</div>
+
+<!-- Secondary Filters Bar -->
+<div class="secondary-filters-bar">
+    <form id="filterForm" method="get" action="/dashboard/" class="filters-form">
+        <input type="hidden" name="verdict_filter" value="{{ verdict_filter }}">
+        {% if group_by != 'none' %}
+        <input type="hidden" name="group_by" value="{{ group_by }}">
+        {% endif %}
+
+        <!-- Search Input -->
+        <div class="search-field">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" name="search" value="{{ search }}" placeholder="Search jobs..." class="search-input" onkeydown="if(event.key==='Enter'){this.form.submit();}">
+        </div>
+
+        <!-- Filter Dropdowns Row -->
+        <div class="dropdowns-group">
+            <select name="education_filter" class="filter-select" onchange="this.form.submit()">
+                <option value="" {% if not education_filter %}selected{% endif %}>Education</option>
+                <option value="Undergraduate (UG)" {% if education_filter == 'Undergraduate (UG)' %}selected{% endif %}>Undergraduate (UG)</option>
+                <option value="12th Pass" {% if education_filter == '12th Pass' %}selected{% endif %}>12th Pass</option>
+                <option value="10th Pass" {% if education_filter == '10th Pass' %}selected{% endif %}>10th Pass</option>
+                <option value="Postgraduate (PG)" {% if education_filter == 'Postgraduate (PG)' %}selected{% endif %}>Postgraduate (PG)</option>
+            </select>
+
+            <select name="sector_filter" class="filter-select" onchange="this.form.submit()">
+                <option value="" {% if not sector_filter %}selected{% endif %}>Sector</option>
+                <option value="Railways" {% if sector_filter == 'Railways' %}selected{% endif %}>Railways</option>
+                <option value="Banking & Finance" {% if sector_filter == 'Banking & Finance' %}selected{% endif %}>Banking</option>
+                <option value="Staff Selection (SSC)" {% if sector_filter == 'Staff Selection (SSC)' %}selected{% endif %}>Staff Selection (SSC)</option>
+                <option value="State PSC" {% if sector_filter == 'State PSC' %}selected{% endif %}>State PSC</option>
+                <option value="Civil Services (UPSC)" {% if sector_filter == 'Civil Services (UPSC)' %}selected{% endif %}>Civil Services (UPSC)</option>
+                <option value="Other Commissions" {% if sector_filter == 'Other Commissions' %}selected{% endif %}>Other Commissions</option>
+            </select>
+
+            <select name="job_type_filter" class="filter-select" onchange="this.form.submit()">
+                <option value="" {% if not job_type_filter %}selected{% endif %}>Job Type</option>
+                <option value="Officer / Executive" {% if job_type_filter == 'Officer / Executive' %}selected{% endif %}>Officer / Executive</option>
+                <option value="Clerk / Assistant" {% if job_type_filter == 'Clerk / Assistant' %}selected{% endif %}>Clerk / Assistant</option>
+                <option value="Technical / Specialist" {% if job_type_filter == 'Technical / Specialist' %}selected{% endif %}>Technical / Specialist</option>
+                <option value="General / Other" {% if job_type_filter == 'General / Other' %}selected{% endif %}>General / Other</option>
+            </select>
+
+            <select name="location_filter" class="filter-select" onchange="this.form.submit()">
+                <option value="" {% if not location_filter %}selected{% endif %}>Location</option>
+                <option value="All India" {% if location_filter == 'All India' %}selected{% endif %}>All India</option>
+                <option value="Andhra Pradesh" {% if location_filter == 'Andhra Pradesh' %}selected{% endif %}>Andhra Pradesh</option>
+                <option value="Tamil Nadu" {% if location_filter == 'Tamil Nadu' %}selected{% endif %}>Tamil Nadu</option>
+                <option value="Delhi" {% if location_filter == 'Delhi' %}selected{% endif %}>Delhi</option>
+                <option value="Karnataka" {% if location_filter == 'Karnataka' %}selected{% endif %}>Karnataka</option>
+                <option value="Maharashtra" {% if location_filter == 'Maharashtra' %}selected{% endif %}>Maharashtra</option>
+                <option value="Uttar Pradesh" {% if location_filter == 'Uttar Pradesh' %}selected{% endif %}>Uttar Pradesh</option>
+            </select>
+
+            <select name="deadline_filter" class="filter-select" onchange="this.form.submit()">
+                <option value="" {% if not deadline_filter %}selected{% endif %}>Deadline</option>
+                <option value="closing_soon" {% if deadline_filter == 'closing_soon' %}selected{% endif %}>Closing Soon (≤7d)</option>
+                <option value="this_month" {% if deadline_filter == 'this_month' %}selected{% endif %}>This Month (≤30d)</option>
+                <option value="active" {% if deadline_filter == 'active' %}selected{% endif %}>Active</option>
+            </select>
+
+            <select name="sort_by" class="filter-select" onchange="this.form.submit()">
+                <option value="deadline_asc" {% if sort_by == 'deadline_asc' %}selected{% endif %}>Deadline (Earliest)</option>
+                <option value="deadline_desc" {% if sort_by == 'deadline_desc' %}selected{% endif %}>Deadline (Latest)</option>
+                <option value="post_name" {% if sort_by == 'post_name' %}selected{% endif %}>Job Title (A-Z)</option>
+            </select>
+
+            {% if search or education_filter or sector_filter or job_type_filter or location_filter or deadline_filter or (sort_by and sort_by != 'deadline_asc') %}
+            <a href="/dashboard/?verdict_filter={{ verdict_filter }}" class="filter-reset-link">Reset</a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+<!-- Job Listings List -->
+{% if results %}
+<div class="jobs-feed">
+    {% for sec in sections %}
+        {% if group_by != 'none' and sec.title != 'My Jobs' %}
+        <div class="jobs-group-header">
+            <h2 class="jobs-group-title">{{ sec.title }}</h2>
+            <span class="jobs-group-count">{{ sec.total }} posts</span>
+        </div>
+        {% endif %}
+
+        {% for item in sec.section_items %}
+        <div class="job-card {% if item.verdict == 'eligible' %}job-card--eligible{% elif item.verdict == 'not_eligible' %}job-card--not-eligible{% else %}job-card--check{% endif %}">
+            <!-- Top Row: Title + Status Badge -->
+            <div class="job-card-header">
+                <div class="job-card-title-wrap">
+                    <h2 class="job-card-title">{{ item.post.post_name }}</h2>
+                    <div class="job-card-org">{{ item.source_name }} &bull; {{ item.notification.title }}</div>
+                </div>
+
+                <div class="job-card-badge-wrap">
+                    {% if item.verdict == 'eligible' %}
+                        <span class="status-badge status-badge--eligible">Eligible</span>
+                    {% elif item.verdict == 'not_eligible' %}
+                        <span class="status-badge status-badge--not">Not Eligible</span>
+                    {% else %}
+                        <span class="status-badge status-badge--check">Check Required</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Tags Line: Education · Sector · Location -->
+            <div class="job-card-tags">
+                <span class="job-tag">{{ item.education_category }}</span>
+                <span class="job-tag-sep">&bull;</span>
+                <span class="job-tag">{{ item.sector_category }}</span>
+                <span class="job-tag-sep">&bull;</span>
+                <span class="job-tag">{{ item.location_name }}</span>
+                {% if item.post.vacancies %}
+                <span class="job-tag-sep">&bull;</span>
+                <span class="job-tag">{{ item.post.vacancies }} Vacancies</span>
+                {% endif %}
+                {% if item.closing_soon %}
+                <span class="job-tag-sep">&bull;</span>
+                <span class="job-tag job-tag--urgent">{{ item.days_left }}d left</span>
+                {% endif %}
+            </div>
+
+            <!-- Bottom Row: Deadline & Actions -->
+            <div class="job-card-footer">
+                <div class="job-card-deadline">
+                    <span class="deadline-label">Deadline:</span>
+                    <span class="deadline-val">{{ item.formatted_deadline }}</span>
+                </div>
+
+                <div class="job-card-actions">
+                    <button type="button" class="btn btn-sm btn-ghost job-card-details-btn" onclick="toggleDetails({{ item.result.id }})">
+                        <span id="expand-label-{{ item.result.id }}">View Details</span>
+                    </button>
+
+                    {% set apply_link = item.notification.apply_url or item.notification.url %}
+                    {% if item.verdict == 'eligible' and apply_link %}
+                    <a href="{{ apply_link }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary">
+                        Apply Now
+                    </a>
+                    {% elif apply_link %}
+                    <a href="{{ apply_link }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-secondary">
+                        Apply
+                    </a>
+                    {% endif %}
+
+                    <!-- Subtle Status Menu -->
+                    <form method="post" action="/dashboard/update-status" class="job-card-status-inline">
+                        <input type="hidden" name="result_id" value="{{ item.result.id }}">
+                        <input type="hidden" name="next_url" value="/dashboard/?verdict_filter={{ verdict_filter }}{% if search %}&search={{ search }}{% endif %}">
+                        <select name="status" class="status-select-sm" onchange="this.form.submit()" title="Update application status">
+                            <option value="pending" {% if item.result.result_status == 'pending' %}selected{% endif %}>Pending</option>
+                            <option value="saved" {% if item.result.result_status == 'saved' %}selected{% endif %}>Saved</option>
+                            <option value="applied" {% if item.result.result_status == 'applied' %}selected{% endif %}>Applied</option>
+                            <option value="ignored" {% if item.result.result_status == 'ignored' %}selected{% endif %}>Ignored</option>
+                        </select>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Expandable Details Drawer -->
+            <div class="job-details-drawer" id="drawer-{{ item.result.id }}" style="display: none;">
+                {% if item.post.description %}
+                <div class="drawer-block">
+                    <div class="drawer-title">Job Role &amp; Responsibilities Description</div>
+                    <div class="drawer-body">{{ item.post.description }}</div>
+                </div>
+                {% endif %}
+
+                <div class="drawer-block">
+                    <div class="drawer-title">Eligibility Criteria Breakdown</div>
+                    {% if item.result.reasons %}
+                    <ul class="drawer-list">
+                        {% for r in item.result.reasons.split(';') %}
+                            {% if r.strip() %}
+                            <li>{{ r.strip() }}</li>
+                            {% endif %}
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <div class="drawer-body">All standard criteria verified and passed.</div>
+                    {% endif %}
+                </div>
+
+                <div class="drawer-block">
+                    <div class="drawer-title">Quoted Official Clause</div>
+                    <div class="drawer-quote">
+                        {{ item.result.quoted_clause or 'No criteria clause provided in notification.' }}
+                    </div>
+                </div>
+
+                <div class="drawer-meta-bar">
+                    <div class="drawer-meta-info">
+                        Evaluated: {{ item.result.checked_on.strftime('%d %b %Y') }} &bull; Age Limit: {{ item.post.age_min or 18 }}&ndash;{{ item.post.age_max or 'Open' }} yrs
+                    </div>
+                    <div class="drawer-meta-links">
+                        <a href="{{ item.notification.url }}" target="_blank" rel="noopener noreferrer" class="drawer-link">
+                            View Official Notification &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% endfor %}
+</div>
+
+<script>
+function toggleDetails(id) {
+    const drawer = document.getElementById('drawer-' + id);
+    const label = document.getElementById('expand-label-' + id);
+    if (!drawer) return;
+    const isHidden = drawer.style.display === 'none' || drawer.style.display === '';
+    drawer.style.display = isHidden ? 'block' : 'none';
+    if (label) {
+        label.textContent = isHidden ? 'Hide Details' : 'View Details';
+    }
+}
+</script>
+
+{% else %}
+<div class="empty-state-card">
+    <div class="empty-state-icon">📋</div>
+    <h3 class="empty-state-title">No jobs found</h3>
+    <p class="empty-state-desc">No recruitment posts match the current filter selection.</p>
+    <a href="/dashboard/?verdict_filter={{ verdict_filter }}" class="btn btn-secondary">Clear Filters</a>
+</div>
+{% endif %}
+
+{% endif %}
+{% endblock %}

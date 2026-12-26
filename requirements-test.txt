@@ -1,0 +1,5 @@
+-r requirements.txt
+# Differential tests run the original engine through a database-free oracle.
+sqlmodel>=0.0.22
+pytest>=8.0
+ruff>=0.9

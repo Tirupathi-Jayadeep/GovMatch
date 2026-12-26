@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Government job search | GovMatch{% endblock %}
+{% block content %}
+{% if request.GET.logged_out == '1' %}
+<div class="alert alert-info" role="status">You have been signed out securely.</div>
+{% endif %}
+<section class="finder" aria-labelledby="finder-heading">
+    <h1 id="finder-heading">Find government jobs</h1>
+    <form action="{% url 'recruitment:list' %}" method="get" role="search">
+        <label for="job-title">Search by notification title or post name</label>
+        <div class="finder-row">
+            <input id="job-title" type="search" name="q" maxlength="200" placeholder="For example, Junior Engineer">
+            <button class="btn btn-primary" type="submit">Search jobs</button>
+        </div>
+    </form>
+    <nav aria-label="Browse recruitment">
+        <a href="{% url 'recruitment:list' %}?availability=open&amp;sort=deadline">Open applications</a>
+        <a href="{% url 'recruitment:list' %}">All notifications</a>
+    </nav>
+</section>
+<section class="notice-board" aria-labelledby="latest-heading">
+    <h2 id="latest-heading">Recruitment notices</h2>
+    {% if db_ok %}
+    <ul>
+        {% for notice in latest %}
+        <li>
+            <a href="{% url 'recruitment:detail' notice.pk %}">
+                <span>{{ notice.source.name|default:"Recruitment notice" }}</span>
+                <strong>{{ notice.title }}</strong>
+                <span>{{ notice.availability }}{% if notice.last_date %}<br>Deadline {{ notice.deadline_label }}{% endif %}</span>
+            </a>
+        </li>
+        {% empty %}
+        <li class="notice-empty">No notifications have been published yet.</li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p role="alert">Notifications are temporarily unavailable. Please try again later.</p>
+    {% endif %}
+</section>
+{% if not request.user.is_authenticated %}
+<div class="join-line">
+    <div><h2>Track your applications</h2><p>Save posts and review your eligibility with a candidate profile.</p></div>
+    <a class="btn btn-secondary" href="{% url 'accounts:login' %}">Sign In</a>
+    <a class="btn btn-primary" href="{% url 'accounts:register' %}">Create Account</a>
+</div>
+{% else %}
+<div class="recruitment-actions">
+    <a href="{% url 'accounts:profile' %}">Candidate Profile</a>
+    <a href="{% url 'accounts:settings' %}">Account Settings</a>
+</div>
+{% endif %}
+{% if request.user.is_authenticated and request.user.is_verified %}<div class="panel"><h2 class="panel-title">My recruitment opportunities</h2><p>Review your recorded matches, saved posts, applications and upcoming reminders.</p><div class="recruitment-actions"><a class="btn btn-primary" href="{% url 'eligibility:dashboard' %}">Open My Jobs</a><a href="{% url 'eligibility:saved' %}">Saved jobs</a><a href="{% url 'eligibility:applied' %}">Applied jobs</a><a href="{% url 'notifications:list' %}">Your alerts</a></div></div>{% endif %}
+{% if show_system_status %}
+<details class="service-info">
+    <summary>System Status</summary>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+        <div class="stat-box">
+            <div class="stat-label">Database Engine</div>
+            <div class="stat-value" style="font-size: 1.25rem;">{{ db_vendor }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">PostgreSQL Health</div>
+            <div class="stat-value" style="font-size: 1.25rem;">
+                {% if db_ok %}Connected{% else %}Error{% endif %}
+            </div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Configured Timezone</div>
+            <div class="stat-value" style="font-size: 1.25rem;">{{ timezone_name }}</div>
+        </div>
+    </div>
+</details>
+{% endif %}
+{% endblock %}

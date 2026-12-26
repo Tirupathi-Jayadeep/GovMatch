@@ -1,0 +1,5 @@
+.eligibility-scroll { overflow-x: auto; margin-top: 1rem; }
+.eligibility-table { width: 100%; min-width: 36rem; border-collapse: collapse; font-size: .875rem; }
+.eligibility-table th, .eligibility-table td { text-align: left; vertical-align: top; padding: .9rem 1rem; border-bottom: 1px solid var(--slate-200); line-height: 1.5; }
+.eligibility-table th { background: var(--slate-50); color: var(--slate-600); font-weight: 600; }
+.eligibility-table a { color: var(--primary); }

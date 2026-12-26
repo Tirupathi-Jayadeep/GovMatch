@@ -1,0 +1,43 @@
+{
+  "runtime": "Uvicorn config.asgi:application on loopback; DEBUG=False; testing environment",
+  "checks": [
+    {
+      "path": "/health/",
+      "status": 200,
+      "login_redirect": false,
+      "debug_traceback": false
+    },
+    {
+      "path": "/notifications/json?q=IBPS",
+      "status": 200,
+      "login_redirect": false,
+      "debug_traceback": false
+    },
+    {
+      "path": "/notifications/1/",
+      "status": 404,
+      "login_redirect": false,
+      "debug_traceback": false
+    },
+    {
+      "path": "/notifications/23/pdf/",
+      "status": 404,
+      "login_redirect": false,
+      "debug_traceback": false
+    },
+    {
+      "path": "/private-migration-data/context.jsonl",
+      "status": 404,
+      "login_redirect": false,
+      "debug_traceback": false
+    },
+    {
+      "path": "/dashboard/",
+      "status": 200,
+      "login_redirect": true,
+      "debug_traceback": false
+    }
+  ],
+  "real_TLS": false,
+  "real_login": false
+}

@@ -1,0 +1,25 @@
+# SSC notice board monitoring
+
+## Network recovery • 23 December 2026
+
+The morning run checked all eight enabled AP sources but recorded a transport failure for SSC. A subsequent pass found four new result or exam updates. A repeat of the daily entry point succeeded on its first attempt with 80 of 757 board entries, three matching PDF checks and no further changes. The full board baseline remains separate.
+
+The daily entry point now waits 60 seconds and retries once only for `network_failed`. A failed recent scan defers any due full scan. The status file records attempts and successful recovery. Mocked tests cover recovery, exhausted retries, denied access, robots denial, rate limiting and incomplete responses. The live repeat did not exercise a second attempt.
+
+## Complete board pass • 22 December 2026
+
+`python manage.py monitor_ssc --full` uses a separate `logs/ssc-full.json` checkpoint. It read 753 of 753 entries from the English SSC notice board with three departmental PDF comparisons. It rechecked the first page and total at completion. It enforces an 85-page ceiling to leave room in the existing HTTP budget. A new full scan is due after seven days, checked at each local daily run. The daily incremental ledger remains independent. An unobserved deletion and republication between runs may go undetected. The weekly trigger has been tested with simulated clock offsets. The first actual scheduled weekly repeat remains outstanding.
+
+The full ledger exposed five additional documents affecting 45 post codes in Phase XIV. The [MP10826 cancellation](https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/MP10826%20Cancellation%20Notice_14072026.pdf) overrides the directory listing. [MP11626](https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/RHQ_2026_MP11626%20Corringendum_14072026.pdf) changes pay only. The [vocational instructor notice](https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/corrigendum_20072026.pdf) concerns scoring for 30 codes. The [Eastern Region table](https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/corrigendum_27042026.pdf) and [NE10526 scan](https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/corrigendum_23042026.pdf) change disability suitability for 13 codes. The scanned NE10526 table was read visually. Do not infer eligibility from its short summary.
+
+The authenticated research snapshot stays unchanged. The application applies the scoped receipts after verifying the snapshot digest. All ten distinct PDFs passed `python manage.py reconcile_ssc_evidence --verify-live`. Of 386 codes, 33 are withdrawn, three cancelled and 350 unverified. Seven have conditional qualification evidence and 379 lack qualification data. These are historical counts. The full board scan checks metadata, not the body of every document.
+
+## Recent window
+
+Run `python manage.py monitor_ssc` from the Django environment. The command reads the [official board](https://ssc.gov.in/) using the existing robots-aware client. It writes a local ledger at `logs/ssc-watch.json`. No Django records, subscriptions or outgoing messages are created. Run one writer at a time.
+
+The initial snapshot must reach the recorded September 2026 board ID. Subsequent runs require the previous head ID. A scan covers 80 recent rows, extending up to 160 to find its boundary. The command rejects repeated IDs, inconsistent counts, attachments without a matching notice ID, missing boundaries and a changing first page. On failure it returns a nonzero exit code and retains the last good checkpoint. Check its timestamp before using the data. Investigate an absent boundary directly on the official board before re-establishing a baseline.
+
+The summary reports newly seen IDs, changed headlines or URLs, missing IDs inside the overlap and changed bytes for selected PDFs. Use the ledger records and event history to investigate each change. A missing ID does not prove a withdrawal. The search window can miss older edits and notices posted and removed between scans. Only 2026 Stenographer Limited Departmental headlines matching the configured wording receive PDF checks, up to eight attachments. A PDF hash confirms byte continuity only. Review the actual clauses before updating application terms.
+
+On 22 December 2026 the first live pass read 80 of 753 records and checked five PDFs. The filter was narrowed to exclude two unrelated typing tests. The repeat observed the same 80 records and matching bytes for the [original](https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_STENO-LDC_2026.pdf), [corrigendum](https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Corrigendum_English_04122026.pdf) and [later notice](https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/notice_dept_english_21122026.pdf). This was a short interval test. It provides no estimate of long-term recall. Run `python manage.py test recruitment.test_monitor_ssc` for offline failure and delta cases.

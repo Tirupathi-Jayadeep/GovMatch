@@ -1,0 +1,13 @@
+{% if user_obj.has_usable_password %}
+<label class="form-label-sm">
+    Current password
+    <input type="password" name="current_password" autocomplete="current-password" maxlength="128" class="form-control" required>
+</label>
+{% endif %}
+{% if needs_mailbox_proof %}
+<label class="form-label-sm">
+    Code from your current email address
+    <input type="text" name="current_email_code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" class="form-control" required>
+</label>
+<button type="submit" formaction="{% url 'accounts:request_sensitive_code' %}" formnovalidate name="confirmation_action" value="{{ confirmation_action }}" class="btn btn-sm btn-secondary">Send code to current email</button>
+{% endif %}

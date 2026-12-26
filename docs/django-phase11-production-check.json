@@ -1,0 +1,14 @@
+{
+  "synthetic_production_check": true,
+  "collectstatic": true,
+  "static_files": 533,
+  "manifest_exists": true,
+  "secure_csrf_cookie": true,
+  "secure_session_setting": true,
+  "https_redirect_and_untrusted_forwarded_header": true,
+  "CSP_HSTS_nosniff_frame_headers": true,
+  "debug_false_error_400_404_500": true,
+  "real_SMTP_OAuth_TLS": false,
+  "static_artifact": "C:\\Users\\admin\\Downloads\\GovMatch\\.phase11-static-6b6511b2032a4e88a0ff0594363fa8a5.tmp",
+  "scope": "Synthetic local production settings; no deployment or live TLS"
+}

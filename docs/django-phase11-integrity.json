@@ -1,0 +1,2967 @@
+{
+  "target": {
+    "database": "govmatch_db",
+    "host": "127.0.0.1",
+    "port": "5432",
+    "counts": {
+      "accounts_auththrottlebucket": 0,
+      "accounts_profile": 1,
+      "accounts_user": 2,
+      "accounts_user_groups": 0,
+      "accounts_user_session": 0,
+      "accounts_user_user_permissions": 0,
+      "auth_group": 0,
+      "auth_group_permissions": 0,
+      "auth_permission": 72,
+      "django_admin_log": 0,
+      "django_content_type": 18,
+      "django_migrations": 31,
+      "django_session": 0,
+      "eligibility_result": 107,
+      "notifications_alert": 0,
+      "notifications_deliveryrecovery": 0,
+      "recruitment_ingestionrun": 0,
+      "recruitment_legacyimportrecord": 536,
+      "recruitment_legacyimportrun": 1,
+      "recruitment_notification": 64,
+      "recruitment_post": 107,
+      "recruitment_source": 8
+    },
+    "sha256": "78c13e9653ff31b4c7e855152bddf9c22d31b3b08c297e736033075d61ab4041"
+  },
+  "source_domain": 535,
+  "imported": 289,
+  "archived": 246,
+  "ledger_dispositions": {
+    "inserted": 289,
+    "archived": 246,
+    "evidence": 1
+  },
+  "all_payloads_foreign_keys_unique_source_mappings_verified": true,
+  "all_constraints_validated": true,
+  "legacy_usernames": "No source username column; deterministic snapshot/ID names preserved",
+  "all_indexes_valid_and_ready": true,
+  "email_identity": "Original normalized emails preserved; no addresses logged",
+  "passwords": "Exact source salt/digest wrapper preserved; real login not attempted",
+  "database_role": {
+    "superuser": false,
+    "createdb": true,
+    "createrole": false,
+    "bypassrls": false
+  },
+  "archive": {
+    "verified": true,
+    "manifest_sha256": "261283d94f9aa8f7b948602051b6464b93c1c803c4997cc26709d187ec8f6019",
+    "archived_records": 246,
+    "context_records": 536,
+    "created_at": "2026-12-15T08:48:18.874014+00:00"
+  },
+  "archive_bytes_and_mtimes_unchanged": true,
+  "pdfs_verified": 31,
+  "protected_artifacts": {
+    "verified": 100,
+    "private_artifacts_unavailable": 0
+  },
+  "review": [
+    {
+      "id": 1,
+      "title": "SSC Combined Graduate Level Examination (CGL) 2026",
+      "source": "SSC",
+      "url": "https://ssc.gov.in/api/attachment/uploads/cgl_notification_latest.pdf",
+      "domain": "ssc.gov.in",
+      "published_on": "2026-10-15",
+      "deadline": "2026-11-14",
+      "age_cutoff": "2026-10-27",
+      "stored_status": "reviewed",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 1,
+          "name": "Assistant Section Officer (CSS)",
+          "ages": [
+            20,
+            30
+          ],
+          "qualification": "Bachelor's Degree from a recognised University or equivalent.",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 2,
+          "name": "Inspector (Central Excise)",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "Bachelor's Degree from a recognised University.",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 3,
+          "name": "Junior Statistical Officer (JSO)",
+          "ages": [
+            18,
+            32
+          ],
+          "qualification": "Bachelor's Degree with at least 60% in Mathematics at 12th standard, or Bachelor's Degree with Statistics as a subject.",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Stored deadline expired; verify any official extension, do not advertise as open",
+        "No retained PDF for independent document comparison",
+        "Incomplete/low-confidence age or qualification evidence in posts [2]",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 2,
+      "title": "RRB Centralized Employment Notice (CEN 03/2026) - Junior Engineer",
+      "source": "RRB",
+      "url": "https://www.rrcb.gov.in/cen03_latest.pdf",
+      "domain": "www.rrcb.gov.in",
+      "published_on": "2026-10-07",
+      "deadline": "2026-10-31",
+      "age_cutoff": "2026-10-27",
+      "stored_status": "reviewed",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 4,
+          "name": "Junior Engineer (Information Technology)",
+          "ages": [
+            18,
+            36
+          ],
+          "qualification": "Three-year Diploma in Computer Science / IT or B.Tech / B.Sc / BCA in Computer Science / Information Technology.",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 5,
+          "name": "Junior Engineer (Electrical)",
+          "ages": [
+            18,
+            36
+          ],
+          "qualification": "Three years Diploma in Electrical / Electronics Engineering or Bachelor's Degree in Electrical Engineering.",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Stored deadline expired; verify any official extension, do not advertise as open",
+        "No retained PDF for independent document comparison",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 3,
+      "title": "RRB CEN 05/2026 - Non-Technical Popular Categories (Graduate)",
+      "source": "RRB",
+      "url": "https://www.rrcb.gov.in/cen05_latest.pdf",
+      "domain": "www.rrcb.gov.in",
+      "published_on": "2026-10-13",
+      "deadline": "2026-11-22",
+      "age_cutoff": "2026-10-27",
+      "stored_status": "reviewed",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 6,
+          "name": "Station Master",
+          "ages": [
+            18,
+            36
+          ],
+          "qualification": "Degree from a recognized University or its equivalent.",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 7,
+          "name": "Goods Train Manager",
+          "ages": [
+            18,
+            36
+          ],
+          "qualification": "Degree from a recognized University or its equivalent.",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Stored deadline expired; verify any official extension, do not advertise as open",
+        "No retained PDF for independent document comparison",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 4,
+      "title": "RRB CEN 07/2026 - Non-Technical Popular Categories (Under Graduate)",
+      "source": "RRB",
+      "url": "https://www.rrcb.gov.in/cen07_latest.pdf",
+      "domain": "www.rrcb.gov.in",
+      "published_on": "2026-10-17",
+      "deadline": "2026-11-16",
+      "age_cutoff": "2026-10-27",
+      "stored_status": "reviewed",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 8,
+          "name": "Commercial cum Ticket Clerk",
+          "ages": [
+            18,
+            33
+          ],
+          "qualification": "12th (+2 Stage) or its equivalent with not less than 50% marks in the aggregate. 50% marks not required for SC/ST/Ex-Servicemen.",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 9,
+          "name": "Accounts Clerk cum Typist",
+          "ages": [
+            18,
+            33
+          ],
+          "qualification": "12th (+2 Stage) or its equivalent with not less than 50% marks in the aggregate. Typing proficiency in English/Hindi.",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 10,
+          "name": "Junior Clerk cum Typist",
+          "ages": [
+            18,
+            33
+          ],
+          "qualification": "12th (+2 Stage) or its equivalent with not less than 50% marks in the aggregate.",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 11,
+          "name": "Trains Clerk",
+          "ages": [
+            18,
+            33
+          ],
+          "qualification": "12th (+2 Stage) or its equivalent with not less than 50% marks in the aggregate.",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Stored deadline expired; verify any official extension, do not advertise as open",
+        "No retained PDF for independent document comparison",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 5,
+      "title": "IBPS CRP PO/MT XVI - Probationary Officers Recruitment 2026-2027",
+      "source": "IBPS",
+      "url": "https://www.ibps.in/wp-content/uploads/Notification_CRP_PO_Latest.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2026-10-17",
+      "deadline": "2026-11-11",
+      "age_cutoff": "2026-10-27",
+      "stored_status": "reviewed",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 12,
+          "name": "Probationary Officer / Management Trainee",
+          "ages": [
+            20,
+            30
+          ],
+          "qualification": "A Degree (Graduation) in any discipline from a University recognized by the Govt. Of India.",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Stored deadline expired; verify any official extension, do not advertise as open",
+        "No retained PDF for independent document comparison",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 6,
+      "title": "IBPS CRP SPL XVI - Specialist Officers (Scale I) 2026",
+      "source": "IBPS",
+      "url": "https://www.ibps.in/wp-content/uploads/Notification_CRP_SPL_Latest.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2026-10-11",
+      "deadline": "2026-11-02",
+      "age_cutoff": "2026-10-27",
+      "stored_status": "reviewed",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 13,
+          "name": "I.T. Officer (Scale I)",
+          "ages": [
+            20,
+            30
+          ],
+          "qualification": "4-year Engineering / Technology Degree in Computer Science / Computer Applications / Information Technology / Electronics.",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Stored deadline expired; verify any official extension, do not advertise as open",
+        "No retained PDF for independent document comparison",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 7,
+      "title": "TNPSC Notification No. 12/2026 - Combined Civil Services Examination II (Group 2 & 2A)",
+      "source": "TNPSC",
+      "url": "https://www.tnpsc.gov.in/Document/photoview/latest_eng.pdf",
+      "domain": "www.tnpsc.gov.in",
+      "published_on": "2026-10-16",
+      "deadline": "2026-12-01",
+      "age_cutoff": "2026-10-27",
+      "stored_status": "reviewed",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 14,
+          "name": "Sub-Registrar Grade-II",
+          "ages": [
+            20,
+            32
+          ],
+          "qualification": "Bachelor's Degree of any University recognized by UGC with Tamil as one of the languages.",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 15,
+          "name": "Assistant in Secretariat / Revenue Department",
+          "ages": [
+            18,
+            32
+          ],
+          "qualification": "Must possess a Degree of any University recognized by UGC.",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Stored deadline expired; verify any official extension, do not advertise as open",
+        "No retained PDF for independent document comparison",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 8,
+      "title": "SSC Combined Higher Secondary Level (CHSL 10+2) 2026",
+      "source": "SSC",
+      "url": "https://ssc.gov.in/api/attachment/uploads/chsl_latest.pdf",
+      "domain": "ssc.gov.in",
+      "published_on": "2026-10-19",
+      "deadline": "2026-11-18",
+      "age_cutoff": "2026-10-27",
+      "stored_status": "reviewed",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 16,
+          "name": "Lower Division Clerk (LDC) / Junior Secretariat Assistant",
+          "ages": [
+            18,
+            27
+          ],
+          "qualification": "Must have passed 12th Standard or equivalent examination from a recognized Board or University.",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Stored deadline expired; verify any official extension, do not advertise as open",
+        "No retained PDF for independent document comparison",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 9,
+      "title": "SSC Multi-Tasking (Non-Technical) Staff & Havaldar Examination 2026",
+      "source": "SSC",
+      "url": "https://ssc.gov.in/api/attachment/uploads/mts_latest.pdf",
+      "domain": "ssc.gov.in",
+      "published_on": "2026-10-21",
+      "deadline": "2026-11-24",
+      "age_cutoff": "2026-10-27",
+      "stored_status": "reviewed",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 17,
+          "name": "Multi-Tasking Staff (MTS)",
+          "ages": [
+            18,
+            25
+          ],
+          "qualification": "Must have passed Matriculation (10th Standard) examination or equivalent from a recognized Board.",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 18,
+          "name": "Havaldar (CBIC & CBN)",
+          "ages": [
+            18,
+            27
+          ],
+          "qualification": "Must have passed Matriculation (10th Class) Examination from a recognized Board.",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Stored deadline expired; verify any official extension, do not advertise as open",
+        "No retained PDF for independent document comparison",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 10,
+      "title": "RRB CEN RRC-01/2026 - Level 1 Posts (Track Maintainer & Assistant Pointsman)",
+      "source": "RRB",
+      "url": "https://www.rrcb.gov.in/cen_rrc01_latest.pdf",
+      "domain": "www.rrcb.gov.in",
+      "published_on": "2026-10-12",
+      "deadline": "2026-11-10",
+      "age_cutoff": "2026-10-27",
+      "stored_status": "reviewed",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 19,
+          "name": "Assistant Pointsman",
+          "ages": [
+            18,
+            33
+          ],
+          "qualification": "10th pass from recognized Board / NCVT or National Apprenticeship Certificate (NAC).",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Stored deadline expired; verify any official extension, do not advertise as open",
+        "No retained PDF for independent document comparison",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 11,
+      "title": "UPSC Special Advertisement 08/2026 - Senior Research & Economic Officers",
+      "source": "UPSC",
+      "url": "https://upsc.gov.in/recruitment/special-advt-08-latest.pdf",
+      "domain": "upsc.gov.in",
+      "published_on": "2026-10-22",
+      "deadline": "2026-11-21",
+      "age_cutoff": "2026-10-27",
+      "stored_status": "reviewed",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 20,
+          "name": "Senior Research Officer (Economics / Data Analytics)",
+          "ages": [
+            21,
+            35
+          ],
+          "qualification": "Master's Degree (Postgraduate) in Economics, Econometrics, Statistics, or Master in Data Science from a recognized University.",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Stored deadline expired; verify any official extension, do not advertise as open",
+        "No retained PDF for independent document comparison",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 12,
+      "title": "CRP RRBs",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/index.php/regional-rural-bank/",
+      "domain": "www.ibps.in",
+      "published_on": "2026-10-27",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 21,
+          "name": "Recruitment Post",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No retained PDF for independent document comparison",
+        "Incomplete/low-confidence age or qualification evidence in posts [21]",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification",
+        "Normalized URL duplicate candidates; verify document identity before choosing canonical record"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": [
+        12,
+        19
+      ]
+    },
+    {
+      "id": 13,
+      "title": "CRP CSA(Customer Service Associates)",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/index.php/clerical-cadre/",
+      "domain": "www.ibps.in",
+      "published_on": "2026-10-27",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 22,
+          "name": "Recruitment Post",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No retained PDF for independent document comparison",
+        "Incomplete/low-confidence age or qualification evidence in posts [22]",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification",
+        "Normalized URL duplicate candidates; verify document identity before choosing canonical record"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": [
+        13,
+        20
+      ]
+    },
+    {
+      "id": 14,
+      "title": "CRP PO/MTs",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/index.php/management-trainees/",
+      "domain": "www.ibps.in",
+      "published_on": "2026-10-27",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 23,
+          "name": "Recruitment Post",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No retained PDF for independent document comparison",
+        "Incomplete/low-confidence age or qualification evidence in posts [23]",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification",
+        "Normalized URL duplicate candidates; verify document identity before choosing canonical record"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": [
+        14,
+        21
+      ]
+    },
+    {
+      "id": 15,
+      "title": "CRP Specialist Officers",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/index.php/specialist-officers/",
+      "domain": "www.ibps.in",
+      "published_on": "2026-10-27",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 24,
+          "name": "Recruitment Post",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No retained PDF for independent document comparison",
+        "Incomplete/low-confidence age or qualification evidence in posts [24]",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification",
+        "Normalized URL duplicate candidates; verify document identity before choosing canonical record"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": [
+        15,
+        22
+      ]
+    },
+    {
+      "id": 16,
+      "title": "CRP-SPL-XVI",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/index.php/specialist-officers-xvi/",
+      "domain": "www.ibps.in",
+      "published_on": "2026-10-27",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 25,
+          "name": "Recruitment Post",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No retained PDF for independent document comparison",
+        "Incomplete/low-confidence age or qualification evidence in posts [25]",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 19,
+      "title": "CRP - RRBs",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/index.php/regional-rural-bank",
+      "domain": "www.ibps.in",
+      "published_on": "2026-10-27",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 28,
+          "name": "Recruitment Post",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No retained PDF for independent document comparison",
+        "Incomplete/low-confidence age or qualification evidence in posts [28]",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification",
+        "Normalized URL duplicate candidates; verify document identity before choosing canonical record"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": [
+        12,
+        19
+      ]
+    },
+    {
+      "id": 20,
+      "title": "CRP - CLERKS",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/index.php/clerical-cadre",
+      "domain": "www.ibps.in",
+      "published_on": "2026-10-27",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 29,
+          "name": "Recruitment Post",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No retained PDF for independent document comparison",
+        "Incomplete/low-confidence age or qualification evidence in posts [29]",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification",
+        "Normalized URL duplicate candidates; verify document identity before choosing canonical record"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": [
+        13,
+        20
+      ]
+    },
+    {
+      "id": 21,
+      "title": "CRP - PO/MTs",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/index.php/management-trainees",
+      "domain": "www.ibps.in",
+      "published_on": "2026-10-27",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 30,
+          "name": "Recruitment Post",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No retained PDF for independent document comparison",
+        "Incomplete/low-confidence age or qualification evidence in posts [30]",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification",
+        "Normalized URL duplicate candidates; verify document identity before choosing canonical record"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": [
+        14,
+        21
+      ]
+    },
+    {
+      "id": 22,
+      "title": "CRP - SPECIALIST OFFICERS",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/index.php/specialist-officers",
+      "domain": "www.ibps.in",
+      "published_on": "2026-10-27",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 31,
+          "name": "Recruitment Post",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No retained PDF for independent document comparison",
+        "Incomplete/low-confidence age or qualification evidence in posts [31]",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification",
+        "Normalized URL duplicate candidates; verify document identity before choosing canonical record"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": [
+        15,
+        22
+      ]
+    },
+    {
+      "id": 23,
+      "title": "Corrigendum dated 25.09.2026 in connection with CRP-RRBs-XV",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/Corrigendum-CRP-RRBs-XV_25.09.2026.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2026-09-25",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "corrigendum",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": true,
+      "post_evidence": [
+        {
+          "id": 32,
+          "name": "Recruitment of Officers (Scale-I, II & III) and Office Assistants (Multipurpose) in",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 33,
+          "name": "Group \u201cA\u201d- Officers (Scale- I, II & III) and Group \u201cB\u201d-Office Assistants (Multipurpose) under",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 34,
+          "name": "Director",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "Incomplete/low-confidence age or qualification evidence in posts [32, 33, 34]",
+        "Amendment/vacancy update lacks verified parent/version linkage",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 24,
+      "title": "Updated Vacancies as on 25.09.2026 for Common Recruitment Process for CRP-RRBs-XV",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/Annexure-I_updated_25.09.2026.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2026-09-25",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": true,
+      "post_evidence": [
+        {
+          "id": 35,
+          "name": "OFFICE ASSISTANTS (MULTIPURPOSE)",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "Incomplete/low-confidence age or qualification evidence in posts [35]",
+        "Amendment/vacancy update lacks verified parent/version linkage",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 25,
+      "title": "Corrigendum Regarding CRP-RRBs-XV",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/Approved_Corrigendum-for-Extension_CRP-RRBs-XV-002.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2026-09-21",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "corrigendum",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": true,
+      "post_evidence": [
+        {
+          "id": 36,
+          "name": "Officers (Scale-I, II & III) and Office Assistants (Multipurpose) in",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 37,
+          "name": "RRBs XV: Common Recruitment Process for Recruitment of Officers (Scale-I, II & III)",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 38,
+          "name": "and Office Assistants (Multipurpose) in Regional Rural Banks (RRBs)",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 39,
+          "name": "DIRECTOR",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "Incomplete/low-confidence age or qualification evidence in posts [36, 37, 38, 39]",
+        "Amendment/vacancy update lacks verified parent/version linkage",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 26,
+      "title": "Corrigendum dated 15.09.2026 in connection with CRP-RRBs-XV",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/Corrigendum-CRP-RRBs-XV-1.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2026-09-15",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "corrigendum",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": true,
+      "post_evidence": [
+        {
+          "id": 40,
+          "name": "Recruitment of Officers (Scale-I, II & III) and Office Assistants (Multipurpose) in",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 41,
+          "name": "Group \u201cA\u201d- Officers (Scale- I, II & III) and Group \u201cB\u201d-Office Assistants (Multipurpose) under",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 42,
+          "name": "Director",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "Incomplete/low-confidence age or qualification evidence in posts [40, 41, 42]",
+        "Amendment/vacancy update lacks verified parent/version linkage",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 27,
+      "title": "Updated Vacancies as on 15.09.2026 for Common Recruitment Process for CRP-RRBs-XV",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/Annexure-I_updated_15.09.2026.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2026-09-15",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": true,
+      "post_evidence": [
+        {
+          "id": 43,
+          "name": "OFFICE ASSISTANTS (MULTIPURPOSE)",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "Incomplete/low-confidence age or qualification evidence in posts [43]",
+        "Amendment/vacancy update lacks verified parent/version linkage",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 28,
+      "title": "Corrigendum dated 09.09.2026 in connection with CRP-RRBs-XV",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/Corrigendum-CRP-RRBs-XV.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2026-09-09",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "corrigendum",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": true,
+      "post_evidence": [
+        {
+          "id": 44,
+          "name": "Recruitment of Officers (Scale-I, II & III) and Office Assistants (Multipurpose) in",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 45,
+          "name": "Group \u201cA\u201d- Officers (Scale- I, II & III) and Group \u201cB\u201d-Office Assistants (Multipurpose) under",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 46,
+          "name": "Director",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "Incomplete/low-confidence age or qualification evidence in posts [44, 45, 46]",
+        "Amendment/vacancy update lacks verified parent/version linkage",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 29,
+      "title": "Updated Vacancies as on 09.09.2026 for Common Recruitment Process for CRP-RRBs-XV",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/Annexure-I_updated09.09.2026.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2026-09-09",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": true,
+      "post_evidence": [
+        {
+          "id": 47,
+          "name": "OFFICE ASSISTANTS (MULTIPURPOSE)",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "Incomplete/low-confidence age or qualification evidence in posts [47]",
+        "Amendment/vacancy update lacks verified parent/version linkage",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 30,
+      "title": "Window Notification for CRP-RRB-XV",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/Window-Notification_CRP-RRBs-XV.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2026-08-31",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 48,
+          "name": "Officers (Scale-I, II & III) and Office Assistants (Multipurpose) in",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 49,
+          "name": "RRBs XV) for recruitment of Group \u201cA\u201d- Officers (Scale-I, II & III) and Group \u201cB\u201d-",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 50,
+          "name": "Office Assistants (Multipurpose) will be conducted by the Institute of Banking Personnel",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 51,
+          "name": "recruitment of Group \u201cA\u201d- Officers (Scale-I, II & III) under the same process will be",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 52,
+          "name": "Online Examination \u2013 Preliminary (Officers/OA)",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "Incomplete/low-confidence age or qualification evidence in posts [48, 49, 50, 51, 52]",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 31,
+      "title": "Notification for Common Recruitment Process for CRP-RRB-XV",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/CRP-RRBs-XV-notification_Revised.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2026-09-01",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No active posts; archived invalid criteria must not be republished",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 32,
+      "title": "Notification (updated Vacancies as on 27.09.2025) for Common Recruitment Process for CRP-RRB-XIV",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/CRP-RRBs-XIV_Final_AD-27.09.25.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2025-09-27",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": true,
+      "post_evidence": [
+        {
+          "id": 58,
+          "name": "Recruitment Post",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No retained PDF for independent document comparison",
+        "Incomplete/low-confidence age or qualification evidence in posts [58]",
+        "Amendment/vacancy update lacks verified parent/version linkage",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 33,
+      "title": "Corrigendum dated 26.09.2025 regarding CRP-RRBs-XIV",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/Corrigendum-CRP-RRB-XIV.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2025-09-26",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "corrigendum",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": true,
+      "post_evidence": [],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No active posts; archived invalid criteria must not be republished",
+        "Amendment/vacancy update lacks verified parent/version linkage",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 34,
+      "title": "Corrigendum Regarding CRP-RRBs-XIV",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/Corrigendum-for-Extension_CRP-RRBs-XIV.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2025-09-21",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "corrigendum",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": true,
+      "post_evidence": [
+        {
+          "id": 63,
+          "name": "Officers (Scale-I, II & III) and Office Assistants (Multipurpose) in",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 64,
+          "name": "RRBs XIV: Common Recruitment Process for Recruitment of Officers (Scale-I, II & III)",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 65,
+          "name": "and Office Assistants (Multipurpose) in Regional Rural Banks (RRBs)",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 66,
+          "name": "DIRECTOR",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "Incomplete/low-confidence age or qualification evidence in posts [63, 64, 65, 66]",
+        "Amendment/vacancy update lacks verified parent/version linkage",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 35,
+      "title": "Notification for Common Recruitment Process for CRP-RRB-XIV",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/CRP-RRBs-XIV_Final_AD_1.9.25.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2025-09-01",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No active posts; archived invalid criteria must not be republished",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 36,
+      "title": "Window Notification for CRP-RRB-XIV",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/Window-Notification_CRP-RRBs-XIV_for_Website.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2025-08-31",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 72,
+          "name": "Recruitment Post",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No retained PDF for independent document comparison",
+        "Incomplete/low-confidence age or qualification evidence in posts [72]",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 37,
+      "title": "Corrigendum Regarding CRP-RRBs-XIII",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/Corrigendum-for-Extension.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2024-06-27",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "corrigendum",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": true,
+      "post_evidence": [
+        {
+          "id": 73,
+          "name": "Recruitment Post",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No retained PDF for independent document comparison",
+        "Incomplete/low-confidence age or qualification evidence in posts [73]",
+        "Amendment/vacancy update lacks verified parent/version linkage",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 38,
+      "title": "Notification for Common Recruitment Process for CRP-RRBs-XIII",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/CRP-RRBs-XIII_notification_26.6.24-1.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2024-06-07",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No active posts; archived invalid criteria must not be republished",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 39,
+      "title": "Window Notification for CRP-RRBs-XIII",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/Window_Notification_CRP_RRBs_XIII.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2024-06-06",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 83,
+          "name": "Director",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 79,
+          "name": "Officers (Scale-I, II & III) and Office Assistants (Multipurpose) in",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 80,
+          "name": "RRBs XIII) for recruitment of Group \u201cA\u201d- Officers (Scale-I, II & III) and Group \u201cB\u201d-",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 81,
+          "name": "Office Assistant (Multipurpose) will be conducted by the Institute of Banking",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 82,
+          "name": "interviews for recruitment of Group \u201cA\u201d- Officers (Scale-I, II & III) under the",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "Incomplete/low-confidence age or qualification evidence in posts [83, 79, 80, 81, 82]",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 40,
+      "title": "Advertisement for Common Recruitment Process for CRP-RRBs-XII",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/2024/01/Final_ad_CRP-RRB-XII_updated_vacancies__20.6.23.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2023-06-01",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No active posts; archived invalid criteria must not be republished",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 41,
+      "title": "Advertisement for Common Recruitment Process for CRP-RRBs-XI",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/2024/01/Advt-_CRP-RRB-XI_21.06.22.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2022-06-06",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No active posts; archived invalid criteria must not be republished",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 42,
+      "title": "Click here to View Advertisement for CRP RRBs-X for Recruitment of Officers (Scale I,II & III) & Office Assistants (Multipurpose)",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/2024/01/Advt-_CRP-RRB-X_final_2206.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2021-06-07",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 88,
+          "name": "Recruitment Post",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No retained PDF for independent document comparison",
+        "Incomplete/low-confidence age or qualification evidence in posts [88]",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 43,
+      "title": "Click here to View Supplementary Advertisement for CRP RRB- IX",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/2024/01/SupplementaryAdvt6102020.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2020-10-21",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": true,
+      "post_evidence": [
+        {
+          "id": 89,
+          "name": "Preliminary Examinations under CRP-RRBs-IX for the post of Officers Scale-I and Office",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 90,
+          "name": "Assistant (Multipurpose) by releasing this Supplementary Advertisement in",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 91,
+          "name": "Officers Scale-I- 31.12.2020",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 92,
+          "name": "Office Assistant (Multipurpose)-",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 93,
+          "name": "September 2020 for a particular post should NOT apply for that post",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "Incomplete/low-confidence age or qualification evidence in posts [89, 90, 91, 92, 93]",
+        "Amendment/vacancy update lacks verified parent/version linkage",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 44,
+      "title": "Click here to View Advertisement for CRP-RRBs Recruitment of Officers (Scale I,II & III) & Office Assistant (Multipurpose) - CRP RRBs-IX",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/2024/01/AdvtCRPRRBIX161020.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2020-07-01",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No active posts; archived invalid criteria must not be republished",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 45,
+      "title": "Corrigendum dated 29.09.2026 in connection with CRP-CSA-XVI",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/Corrigendum-CRP-CSA_XVI_29.09.2026.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2026-09-29",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "corrigendum",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": true,
+      "post_evidence": [
+        {
+          "id": 99,
+          "name": "Service Associate (CSA) Post in the Participating Public Sector Banks. The indicative",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 100,
+          "name": "Director",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "Incomplete/low-confidence age or qualification evidence in posts [99, 100]",
+        "Amendment/vacancy update lacks verified parent/version linkage",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 46,
+      "title": "Updated Vacancies as on 29.09.2026 for Common Recruitment Process for CRP-CSA-XVI",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/Annexure_Corrigendum_29.09.2026.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2026-09-29",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": true,
+      "post_evidence": [
+        {
+          "id": 101,
+          "name": "Go to Index",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "Incomplete/low-confidence age or qualification evidence in posts [101]",
+        "Amendment/vacancy update lacks verified parent/version linkage",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 47,
+      "title": "Window Notification for CRP-CSA-XVI",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/Window-Advt_CRP_CSA_XVI_for_Website.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2026-07-31",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 102,
+          "name": "(CRP CSA-XVI) for Recruitment and Selection of Customer Service Associate (CSA) Post",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 103,
+          "name": "DIRECTOR",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "Incomplete/low-confidence age or qualification evidence in posts [102, 103]",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 48,
+      "title": "Notification for Common Recruitment Process for CRP-CSA-XVI",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/Notification_CRP_CSA_XVI-Final.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2026-08-01",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No active posts; archived invalid criteria must not be republished",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 49,
+      "title": "Corrigendum dated 14.11.2025 in connection with CRP-CSA-XV",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/Corrigendum-CRP-CSA-XV_Vacancy_update2_14.11.25.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2025-11-15",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "corrigendum",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": true,
+      "post_evidence": [
+        {
+          "id": 105,
+          "name": "Recruitment Post",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No retained PDF for independent document comparison",
+        "Incomplete/low-confidence age or qualification evidence in posts [105]",
+        "Stored publication date differs from explicit title date",
+        "Amendment/vacancy update lacks verified parent/version linkage",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 50,
+      "title": "Updated Vacancies as on 14.11.2025 for Common Recruitment Process for CRP-CSA-XV",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/CRP-CSA_XV_BANKWISE_STATEWISE_VACANCY_14.11.2025.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2025-11-15",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": true,
+      "post_evidence": [
+        {
+          "id": 106,
+          "name": "Recruitment Post",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No retained PDF for independent document comparison",
+        "Incomplete/low-confidence age or qualification evidence in posts [106]",
+        "Amendment/vacancy update lacks verified parent/version linkage",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 51,
+      "title": "Corrigendum dated 27.10.2025 in connection with CRP-CSA-XV",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/Corrigendum-CRP-CSA-XV_Vacancy_27.10.2025.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2025-10-28",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "corrigendum",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": true,
+      "post_evidence": [
+        {
+          "id": 107,
+          "name": "Director",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "Incomplete/low-confidence age or qualification evidence in posts [107]",
+        "Stored publication date differs from explicit title date",
+        "Amendment/vacancy update lacks verified parent/version linkage",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 52,
+      "title": "Updated Vacancies as on 27.10.2025 for Common Recruitment Process for CRP-CSA-XV",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/CRP-CSA_XV_BANKWISE_STATEWISE_VACANCY_27.10.25.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2025-10-28",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": true,
+      "post_evidence": [
+        {
+          "id": 108,
+          "name": "Recruitment Post",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No retained PDF for independent document comparison",
+        "Incomplete/low-confidence age or qualification evidence in posts [108]",
+        "Amendment/vacancy update lacks verified parent/version linkage",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 53,
+      "title": "Notice for withdrawal of corrigendum dated 26.08.2025",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/Notice-for-Corrigendum-withdrawal-CRP-CSA-XV_after-changes_26.09.2025.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2025-09-25",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "corrigendum",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": true,
+      "post_evidence": [
+        {
+          "id": 109,
+          "name": "Recruitment Post",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No retained PDF for independent document comparison",
+        "Incomplete/low-confidence age or qualification evidence in posts [109]",
+        "Stored publication date differs from explicit title date",
+        "Amendment/vacancy update lacks verified parent/version linkage",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 54,
+      "title": "Corrigendum for CRP CSA XV regarding Guidelines for Persons with Disabilities",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/Approved-Corrigendum-CRP-CSA-XV_1.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2025-08-26",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "corrigendum",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": true,
+      "post_evidence": [
+        {
+          "id": 110,
+          "name": "of Persons with Disabilities (Divyangjan) by the Chief Medical Officer/ Civil Surgeon/ Medical",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 111,
+          "name": "Superintendent of a Government Healthcare Institution as per the proforma at APPENDIX- I",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 112,
+          "name": "\uf0d8 Chief Medical Officer/ Civil Surgeon/ Chief District Medical Officer\u2026\u2026\u2026",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 113,
+          "name": "\uf0d8 Orthopaedic/ PMR specialist\u2026\u2026\u2026\u2026\u2026\u2026\u2026\u2026Member",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 114,
+          "name": "that examination. (E.g. if the minimum qualification for appearing for the post is Graduate",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "Incomplete/low-confidence age or qualification evidence in posts [110, 111, 112, 113, 114]",
+        "Amendment/vacancy update lacks verified parent/version linkage",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 55,
+      "title": "Notification for Common Recruitment Process for CRP-CSA-XV",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/DetailedNotification_CRP_CSA_XV_Final_for_Website_12.9.2025.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2025-08-01",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 115,
+          "name": "Recruitment Post",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No retained PDF for independent document comparison",
+        "Incomplete/low-confidence age or qualification evidence in posts [115]",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 56,
+      "title": "Window Notification for CRP-CSA-XV",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/Window-Advt_CRP_CSA_XV_for_Website.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2025-07-31",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 116,
+          "name": "DIRECTOR",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "Incomplete/low-confidence age or qualification evidence in posts [116]",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 57,
+      "title": "Notice dated 02.03.2026 in connection with CRP-CSA-XIV",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/CSA-XIV-Notice-2.3.2026.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2026-03-02",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 117,
+          "name": "DIRECTOR",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "Incomplete/low-confidence age or qualification evidence in posts [117]",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 58,
+      "title": "Corrigendum Regarding CRP-Clerks-XIV",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/Corrigendum-CRP-Clerks-XIV-28-10-2024.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2024-11-04",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "corrigendum",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": true,
+      "post_evidence": [
+        {
+          "id": 118,
+          "name": "CRP CLERKS \u2013XIV",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 119,
+          "name": "RECRUITMENT OF CLERKS",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 120,
+          "name": "A Detailed Notification dated 01.07.2024 was issued for recruitment of Clerks under CRP",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 121,
+          "name": "CLERKS \u2013XIV and the process is in progress",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 122,
+          "name": "As per the decision of the Competent Authority, there is a change in the designation",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "Incomplete/low-confidence age or qualification evidence in posts [118, 119, 120, 121, 122]",
+        "Amendment/vacancy update lacks verified parent/version linkage",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 59,
+      "title": "Notification for Common Recruitment Process for CRP- Clerks -XIV",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/CRP_Clerks_XIV_Final_Notification_28.6.24.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2024-07-01",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No active posts; archived invalid criteria must not be republished",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 60,
+      "title": "Window Notification for CRP- Clerks -XIV",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/Window_Advt_CRP_CLERKS_XIV.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2024-06-30",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 126,
+          "name": "CRP CLERKS \u2013XIV",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 127,
+          "name": "RECRUITMENT OF CLERKS",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 128,
+          "name": "Process for Recruitment and Selection of personnel for Clerical cadre Posts in the",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 129,
+          "name": "Candidates intending to apply for CRP Clerks XIV should ensure that they fulfil the",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 130,
+          "name": "Director",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "Incomplete/low-confidence age or qualification evidence in posts [126, 127, 128, 129, 130]",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 61,
+      "title": "Advertisement for Common Recruitment Process for CRP-CSA(Customer Service Associates) -XIII",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/Final-Notification_-CRP-CLERKS-XIII_updated_3.7.23.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2023-07-01",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 131,
+          "name": "Recruitment Post",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No retained PDF for independent document comparison",
+        "Incomplete/low-confidence age or qualification evidence in posts [131]",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 62,
+      "title": "Advertisement for Common Recruitment Process for CRP- Clerks -XII",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/2024/01/Final-Advt.-CRP-CLERKS-XII.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2022-06-30",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 132,
+          "name": "Recruitment Post",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No retained PDF for independent document comparison",
+        "Incomplete/low-confidence age or qualification evidence in posts [132]",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 63,
+      "title": "Click here to View Advertisement for Common Recruitment Process for Clerks -XI (CRP- Clerks\u2013XI)",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/2024/01/CRP_CLERKS_XI_1232.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2021-10-06",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 133,
+          "name": "Recruitment Post",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No retained PDF for independent document comparison",
+        "Incomplete/low-confidence age or qualification evidence in posts [133]",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 64,
+      "title": "Click here to View Window Advertisement for CRP-Clerks\u2013XI",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/2024/01/clr_cl_adv_w.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2021-10-06",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": false,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 134,
+          "name": "Recruitment Post",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "No retained PDF for independent document comparison",
+        "Incomplete/low-confidence age or qualification evidence in posts [134]",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 65,
+      "title": "Click here to View Supplementary Advertisement for Common Recruitment Process for Clerks -X (CRP- Clerks\u2013X)",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/2024/01/CRP_Clerks_Supplementary_Advt.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2020-10-19",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": true,
+      "post_evidence": [
+        {
+          "id": 135,
+          "name": "applications for online examination (Preliminary and Main) for Clerical cadre Posts in the",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 136,
+          "name": "CRP CLERKS-X dated 01.09.2020",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 137,
+          "name": "Director",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 138,
+          "name": "RECRUITMENT OF CLERKS",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 139,
+          "name": "IN PARTICIPATING ORGANISATIONS (CRP CLERKS-X for Vacancies of 2021-22 )",
+          "ages": [
+            null,
+            null
+          ],
+          "qualification": null,
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "Incomplete/low-confidence age or qualification evidence in posts [135, 136, 137, 138, 139]",
+        "Amendment/vacancy update lacks verified parent/version linkage",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    },
+    {
+      "id": 66,
+      "title": "Click Here To View Advertisement for Common Recruitment Process for Clerks-X (CRP Clerks-X)",
+      "source": "Institute of Banking Personnel Selection",
+      "url": "https://www.ibps.in/wp-content/uploads/2024/01/DetailedAdvtCRPClerkX29102020.pdf",
+      "domain": "www.ibps.in",
+      "published_on": "2020-09-01",
+      "deadline": null,
+      "age_cutoff": null,
+      "stored_status": "new",
+      "pending": true,
+      "pdf_verified": true,
+      "supersedes": null,
+      "revision_requires_parent_review": false,
+      "post_evidence": [
+        {
+          "id": 140,
+          "name": "RECRUITMENT OF CLERKS",
+          "ages": [
+            15,
+            30
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        },
+        {
+          "id": 141,
+          "name": "IN PARTICIPATING ORGANISATIONS (CRP CLERKS-X for Vacancies of 2021-22 )",
+          "ages": [
+            15,
+            30
+          ],
+          "qualification": "B.E./B.Tech",
+          "source_page": null,
+          "source_clause_present": false
+        }
+      ],
+      "issues": [
+        "Application deadline unknown; do not infer open status",
+        "Age cutoff date absent",
+        "Title, organization, dates and every criterion require signed official-document confirmation; URL validation is not factual verification"
+      ],
+      "verification": "Local structure verified; official factual accuracy unverified",
+      "recommended_action": "Request correction",
+      "duplicate_url_candidates": []
+    }
+  ]
+}

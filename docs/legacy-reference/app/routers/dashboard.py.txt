@@ -1,0 +1,596 @@
+"""Dashboard router for GovMatch — My Jobs recruitment dashboard."""
+
+from datetime import datetime, timezone
+
+from fastapi import APIRouter, Depends, Form, Request
+from fastapi.responses import HTMLResponse, RedirectResponse
+from sqlmodel import Session, select
+
+from app.database import get_session
+from app.engine.eligibility import EligibilityEngine
+from app.models.eligibility_result import EligibilityResult
+from app.models.notification import Notification
+from app.models.post import Post
+from app.models.profile import Profile
+from app.models.source import Source
+from app.security import get_current_user_from_request, require_user
+from app.timezone import today_ist
+
+router = APIRouter(prefix="/dashboard", tags=["dashboard"], default_response_class=HTMLResponse)
+
+
+def _get_profile(request: Request, session: Session = Depends(get_session)) -> Profile | None:
+    """Return the active profile strictly for the logged-in user without orphan adoption (A5 isolation)."""
+    user = get_current_user_from_request(request, session)
+    if not user:
+        return None
+    result = session.exec(select(Profile).where(Profile.user_id == user.id, Profile.is_active)).first()
+    if not result:
+        result = session.exec(select(Profile).where(Profile.user_id == user.id)).first()
+    return result
+
+
+def classify_education(post: Post) -> str:
+    """Classify post into 10th Pass, 12th Pass, Undergraduate (UG), or Postgraduate (PG)."""
+    text = f"{post.required_degree or ''} {post.qualification_text or ''}".lower()
+    if any(k in text for k in ("post graduate", "postgraduate", "master", "m.tech", "mtech", "m.sc", "msc", "mca", "me", "ph.d", "m.com")):
+        return "Postgraduate (PG)"
+    if any(k in text for k in ("10th", "matric", "secondary school", "sslc")):
+        return "10th Pass"
+    if any(k in text for k in ("12th", "10+2", "higher secondary", "intermediate", "senior secondary")):
+        return "12th Pass"
+    return "Undergraduate (UG)"
+
+
+def classify_sector(source_name: str, notification_title: str) -> str:
+    """Classify post into sector: Railways, Banking, SSC, State PSC, UPSC, etc."""
+    s_upper = (source_name or "").upper()
+    title_lower = (notification_title or "").lower()
+    if "RRB" in s_upper or "RAILWAY" in s_upper or "railway" in title_lower or "rrc" in title_lower:
+        return "Railways"
+    if "IBPS" in s_upper or "BANK" in s_upper or "SBI" in s_upper or "bank" in title_lower:
+        return "Banking & Finance"
+    if "SSC" in s_upper or "cgl" in title_lower or "chsl" in title_lower or "mts" in title_lower:
+        return "Staff Selection (SSC)"
+    if "TNPSC" in s_upper or "PSC" in s_upper or "state" in title_lower:
+        return "State PSC"
+    if "UPSC" in s_upper or "civil service" in title_lower:
+        return "Civil Services (UPSC)"
+    return "Other Commissions"
+
+
+def classify_job_type(post: Post) -> str:
+    """Classify post into: Officer / Executive, Clerk / Assistant, Technical / Specialist, or General / Other."""
+    text = f"{post.post_name or ''} {post.description or ''} {post.salary or ''}".lower()
+    if any(k in text for k in ("engineer", "technical", "technician", "it officer", "i.t.", "specialist", "medical", "research officer", "data analytics")):
+        return "Technical / Specialist"
+    if any(k in text for k in ("clerk", "typist", "assistant", "mts", "multi-tasking", "office assistant", "csa", "associate", "pointsman", "commercial cum ticket")):
+        return "Clerk / Assistant"
+    if any(k in text for k in ("officer", "manager", "inspector", "station master", "superintendent", "director", "scale-i", "scale-ii", "scale-iii", "executive", "jso")):
+        return "Officer / Executive"
+    return "General / Other"
+
+
+def classify_location(post: Post) -> str:
+    """Normalize state restriction to clean readable location."""
+    raw = (post.state_restriction or "").strip()
+    if not raw or raw.lower() in ("all india", "pan india", "any", "none"):
+        return "All India"
+    if "andhra" in raw.lower():
+        return "Andhra Pradesh"
+    if "tamil" in raw.lower():
+        return "Tamil Nadu"
+    if "delhi" in raw.lower():
+        return "Delhi"
+    return raw.title()
+
+
+@router.get("/")
+async def dashboard_view(
+    request: Request,
+    session: Session = Depends(get_session),
+    _user=Depends(require_user),
+    profile: Profile | None = Depends(_get_profile),
+    verdict_filter: str = "",
+    source_filter: str = "",
+    status_filter: str = "",
+    education_filter: str = "",
+    sector_filter: str = "",
+    job_type_filter: str = "",
+    location_filter: str = "",
+    deadline_filter: str = "",
+    search: str = "",
+    group_by: str = "none",
+    sort_by: str = "deadline_asc",
+):
+    """Render the unified My Jobs dashboard."""
+    # Default verdict filter to 'eligible' if not provided
+    if not verdict_filter:
+        verdict_filter = "eligible"
+
+    if not profile:
+        return request.app.template_env.get_template("dashboard.html").render(
+            profile=None,
+            results=[],
+            sections=[],
+            group_by=group_by,
+            verdict_filter=verdict_filter,
+            source_filter=source_filter,
+            status_filter=status_filter,
+            education_filter=education_filter,
+            sector_filter=sector_filter,
+            job_type_filter=job_type_filter,
+            location_filter=location_filter,
+            deadline_filter=deadline_filter,
+            search=search,
+            sort_by=sort_by,
+            sources=[],
+            counts={"eligible": 0, "not_eligible": 0, "check": 0, "total": 0, "closing_soon": 0, "saved": 0, "applied": 0},
+            edu_counts={"10th": 0, "12th": 0, "ug": 0, "pg": 0},
+            sector_counts={"railway": 0, "ssc": 0, "banking": 0, "state_psc": 0, "upsc": 0, "other": 0},
+            current_user=request.session.get("user"),
+        )
+
+    sources = list(session.exec(select(Source).order_by(Source.name)).all())
+    source_lookup = {s.id: s.name for s in sources}
+
+    # Ensure all posts have been evaluated for this candidate
+    existing_result_post_ids = set(
+        session.exec(
+            select(EligibilityResult.post_id).where(EligibilityResult.profile_id == profile.id)
+        ).all()
+    )
+    all_post_ids = set(session.exec(select(Post.id)).all())
+    missing_post_ids = all_post_ids - existing_result_post_ids
+    if missing_post_ids:
+        engine = EligibilityEngine(session)
+        posts_to_check = session.exec(select(Post).where(Post.id.in_(missing_post_ids))).all()
+        for p in posts_to_check:
+            engine.check_post(profile, p)
+
+    # Base query for all results of this candidate
+    all_rows_query = (
+        select(EligibilityResult, Post, Notification)
+        .join(Post, EligibilityResult.post_id == Post.id)
+        .join(Notification, Post.notification_id == Notification.id)
+        .where(EligibilityResult.profile_id == profile.id)
+    )
+    all_rows = list(session.exec(all_rows_query).all())
+
+    today = today_ist()
+    counts = {
+        "eligible": 0,
+        "not_eligible": 0,
+        "check": 0,
+        "total": len(all_rows),
+        "closing_soon": 0,
+        "saved": 0,
+        "applied": 0,
+    }
+
+    edu_counts = {"10th": 0, "12th": 0, "ug": 0, "pg": 0}
+    sector_counts = {"railway": 0, "ssc": 0, "banking": 0, "state_psc": 0, "upsc": 0, "other": 0}
+
+    for res, pst, notif in all_rows:
+        if res.verdict in counts:
+            counts[res.verdict] += 1
+        if res.result_status in counts:
+            counts[res.result_status] += 1
+        if notif.last_date:
+            d_left = (notif.last_date - today).days
+            if 0 <= d_left <= 7:
+                counts["closing_soon"] += 1
+
+        e_cat = classify_education(pst)
+        if e_cat == "10th Pass":
+            edu_counts["10th"] += 1
+        elif e_cat == "12th Pass":
+            edu_counts["12th"] += 1
+        elif e_cat == "Postgraduate (PG)":
+            edu_counts["pg"] += 1
+        else:
+            edu_counts["ug"] += 1
+
+        s_name = source_lookup.get(notif.source_id, "")
+        s_cat = classify_sector(s_name, notif.title)
+        if s_cat == "Railways":
+            sector_counts["railway"] += 1
+        elif s_cat == "Staff Selection (SSC)":
+            sector_counts["ssc"] += 1
+        elif s_cat == "Banking & Finance":
+            sector_counts["banking"] += 1
+        elif s_cat == "State PSC":
+            sector_counts["state_psc"] += 1
+        elif s_cat == "Civil Services (UPSC)":
+            sector_counts["upsc"] += 1
+        else:
+            sector_counts["other"] += 1
+
+    # Filtered query
+    query = (
+        select(EligibilityResult, Post, Notification)
+        .join(Post, EligibilityResult.post_id == Post.id)
+        .join(Notification, Post.notification_id == Notification.id)
+        .where(EligibilityResult.profile_id == profile.id)
+    )
+
+    if verdict_filter and verdict_filter != "all":
+        query = query.where(EligibilityResult.verdict == verdict_filter)
+
+    if status_filter and status_filter != "all":
+        query = query.where(EligibilityResult.result_status == status_filter)
+
+    if source_filter and source_filter != "all":
+        try:
+            src_id = int(source_filter)
+            query = query.where(Notification.source_id == src_id)
+        except ValueError:
+            pass
+
+    # Sorting
+    if sort_by == "deadline_desc":
+        query = query.order_by(Notification.last_date.desc().nullslast())
+    elif sort_by == "post_name":
+        query = query.order_by(Post.post_name.asc())
+    elif sort_by == "verdict":
+        query = query.order_by(EligibilityResult.verdict.asc())
+    else:  # default deadline_asc
+        query = query.order_by(Notification.last_date.asc().nullslast())
+
+    filtered_rows = list(session.exec(query).all())
+
+    # Build structured list for template with combined secondary filtering
+    results = []
+    search_term = search.strip().lower()
+
+    for result, post, notification in filtered_rows:
+        days_left = None
+        is_closing_soon = False
+        is_expired = False
+        if notification.last_date:
+            days_left = (notification.last_date - today).days
+            is_closing_soon = 0 <= days_left <= 7
+            is_expired = days_left < 0
+
+        source_name = source_lookup.get(notification.source_id, "Official")
+        edu_cat = classify_education(post)
+        sec_cat = classify_sector(source_name, notification.title)
+        job_cat = classify_job_type(post)
+        loc_name = classify_location(post)
+
+        # 1. Search filter
+        if search_term:
+            combined_search_text = f"{post.post_name} {notification.title} {source_name} {post.description or ''} {post.required_degree or ''} {loc_name}".lower()
+            if search_term not in combined_search_text:
+                continue
+
+        # 2. Education filter
+        if education_filter and education_filter != "all":
+            ef = education_filter.lower()
+            if "ug" in ef or "undergraduate" in ef:
+                if edu_cat != "Undergraduate (UG)":
+                    continue
+            elif "12th" in ef:
+                if edu_cat != "12th Pass":
+                    continue
+            elif "10th" in ef:
+                if edu_cat != "10th Pass":
+                    continue
+            elif "pg" in ef or "postgraduate" in ef:
+                if edu_cat != "Postgraduate (PG)":
+                    continue
+            elif education_filter != edu_cat:
+                continue
+
+        # 3. Sector filter
+        if sector_filter and sector_filter != "all":
+            sf = sector_filter.lower()
+            if "bank" in sf:
+                if sec_cat != "Banking & Finance":
+                    continue
+            elif "railway" in sf:
+                if sec_cat != "Railways":
+                    continue
+            elif "ssc" in sf:
+                if sec_cat != "Staff Selection (SSC)":
+                    continue
+            elif "state" in sf or "psc" in sf:
+                if sec_cat != "State PSC":
+                    continue
+            elif "upsc" in sf or "civil" in sf:
+                if sec_cat != "Civil Services (UPSC)":
+                    continue
+            elif sector_filter != sec_cat:
+                continue
+
+        # 4. Job type filter
+        if job_type_filter and job_type_filter != "all":
+            jf = job_type_filter.lower()
+            if "officer" in jf or "executive" in jf:
+                if job_cat != "Officer / Executive":
+                    continue
+            elif "clerk" in jf or "assistant" in jf:
+                if job_cat != "Clerk / Assistant":
+                    continue
+            elif "technical" in jf or "specialist" in jf:
+                if job_cat != "Technical / Specialist":
+                    continue
+            elif job_type_filter != job_cat:
+                continue
+
+        # 5. Location filter
+        if location_filter and location_filter != "all":
+            lf = location_filter.lower()
+            post_state_raw = (post.state_restriction or "").lower()
+            if "andhra" in lf:
+                if "andhra" not in post_state_raw and "andhra" not in (post.description or "").lower() and "andhra" not in (post.post_name or "").lower():
+                    continue
+            elif "tamil" in lf:
+                if "tamil" not in post_state_raw:
+                    continue
+            elif "delhi" in lf:
+                if "delhi" not in post_state_raw:
+                    continue
+            elif "all india" in lf:
+                if loc_name != "All India":
+                    continue
+            else:
+                if lf not in loc_name.lower() and lf not in post_state_raw:
+                    continue
+
+        # 6. Deadline filter
+        if deadline_filter and deadline_filter != "all":
+            if deadline_filter == "closing_soon":
+                if not (days_left is not None and 0 <= days_left <= 7):
+                    continue
+            elif deadline_filter == "this_month":
+                if not (days_left is not None and 0 <= days_left <= 30):
+                    continue
+            elif deadline_filter == "active":
+                if is_expired:
+                    continue
+
+        results.append({
+            "result": result,
+            "post": post,
+            "notification": notification,
+            "source_name": source_name,
+            "verdict": result.verdict,
+            "days_left": days_left,
+            "closing_soon": is_closing_soon,
+            "is_expired": is_expired,
+            "education_category": edu_cat,
+            "sector_category": sec_cat,
+            "job_type_category": job_cat,
+            "location_name": loc_name,
+            "formatted_deadline": notification.last_date.strftime("%d %b %Y") if notification.last_date else "Rolling",
+        })
+
+    # Build Sections (unified flat list by default, or grouped if explicitly requested)
+    sections = []
+    if group_by == "sector":
+        sector_defs = [
+            ("Railways", "Indian Railways (RRB / RRC)", "NTPC, Junior Engineers, Technicians & Level-1 Cadres", "🚆", "badge-railway"),
+            ("Staff Selection (SSC)", "Staff Selection Commission (SSC)", "CGL, CHSL, MTS & Central Ministerial Cadres", "🏛️", "badge-ssc"),
+            ("Banking & Finance", "Banking & Financial Services (IBPS / SBI)", "Probationary Officers, Specialist Officers & Clerk Cadres", "🏦", "badge-banking"),
+            ("State PSC", "State Public Service Commissions (TNPSC, etc.)", "State Civil Services, Executive & Revenue Cadres", "📍", "badge-state"),
+            ("Civil Services (UPSC)", "Union Public Service Commission (UPSC)", "All India Civil Services, Central Group A & Research Officers", "⚖️", "badge-upsc"),
+            ("Other Commissions", "Other Official Commissions & PSUs", "Autonomous Bodies & Public Sector Enterprises", "🏢", "badge-other"),
+        ]
+        for key, title, subtitle, icon, badge_cls in sector_defs:
+            group_items = [r for r in results if r["sector_category"] == key]
+            if group_items or not (verdict_filter or education_filter or sector_filter):
+                sections.append({
+                    "id": key.lower().replace(" ", "-").replace("&", "and"),
+                    "key": key,
+                    "title": title,
+                    "subtitle": subtitle,
+                    "icon": icon,
+                    "badge_class": badge_cls,
+                    "total": len(group_items),
+                    "eligible": sum(1 for x in group_items if x["verdict"] == "eligible"),
+                    "items": group_items,
+                    "section_items": group_items,
+                })
+    elif group_by == "education":
+        edu_defs = [
+            ("Undergraduate (UG)", "Undergraduate / Graduate (UG)", "B.Tech, B.E, B.Sc, B.Com, B.A & Bachelor's Degree Cadres", "🎓", "badge-ug"),
+            ("12th Pass", "12th Pass (Higher Secondary)", "10+2, Intermediate, Clerical & Junior Cadres", "📘", "badge-12th"),
+            ("10th Pass", "10th Pass (Matriculation)", "Matric, Level-1, MTS, Track Staff & Entry Roles", "🏫", "badge-10th"),
+            ("Postgraduate (PG)", "Postgraduate (PG / Master's)", "Master's, Specialist Officers, Economists & Research Cadres", "📜", "badge-pg"),
+        ]
+        for key, title, subtitle, icon, badge_cls in edu_defs:
+            group_items = [r for r in results if r["education_category"] == key]
+            if group_items or not (verdict_filter or education_filter or sector_filter):
+                sections.append({
+                    "id": key.lower().replace(" ", "-").replace("(", "").replace(")", ""),
+                    "key": key,
+                    "title": title,
+                    "subtitle": subtitle,
+                    "icon": icon,
+                    "badge_class": badge_cls,
+                    "total": len(group_items),
+                    "eligible": sum(1 for x in group_items if x["verdict"] == "eligible"),
+                    "items": group_items,
+                    "section_items": group_items,
+                })
+    else:
+        # Unified flat list
+        sections = [{
+            "id": "my-jobs",
+            "key": "All",
+            "title": "My Jobs",
+            "subtitle": "",
+            "icon": "📋",
+            "badge_class": "badge-source",
+            "total": len(results),
+            "eligible": sum(1 for x in results if x["verdict"] == "eligible"),
+            "items": results,
+            "section_items": results,
+        }]
+
+    return request.app.template_env.get_template("dashboard.html").render(
+        profile=profile,
+        results=results,
+        sections=sections,
+        group_by=group_by,
+        verdict_filter=verdict_filter,
+        source_filter=source_filter,
+        status_filter=status_filter,
+        education_filter=education_filter,
+        sector_filter=sector_filter,
+        job_type_filter=job_type_filter,
+        location_filter=location_filter,
+        deadline_filter=deadline_filter,
+        search=search,
+        sort_by=sort_by,
+        sources=sources,
+        counts=counts,
+        edu_counts=edu_counts,
+        sector_counts=sector_counts,
+        today=today,
+        current_user=request.session.get("user"),
+    )
+
+
+@router.post("/recheck")
+async def recheck_dashboard(
+    request: Request,
+    session: Session = Depends(get_session),
+    _user=Depends(require_user),
+    profile: Profile | None = Depends(_get_profile),
+    notification_id: str = Form(""),
+):
+    """Re-check eligibility for all posts (optionally filtered by notification)."""
+    if not profile:
+        return RedirectResponse(url="/dashboard/", status_code=303)
+
+    nid = int(notification_id) if notification_id else None
+
+    engine = EligibilityEngine(session)
+    engine.check_all_posts(profile, notification_id=nid)
+
+    return RedirectResponse(url="/dashboard/", status_code=303)
+
+
+@router.post("/update-status")
+async def update_result_status(
+    request: Request,
+    session: Session = Depends(get_session),
+    profile: Profile | None = Depends(_get_profile),
+    result_id: int = Form(...),
+    status: str = Form(...),
+    application_ref: str = Form(""),
+    application_notes: str = Form(""),
+    next_url: str = Form(""),
+):
+    """Update the status of an eligibility result (saved / applied / ignored / pending)."""
+    # Validate next_url to prevent open redirect vulnerabilities (A11)
+    redirect_target = "/dashboard/"
+    if next_url and next_url.strip().startswith("/") and not next_url.strip().startswith("//"):
+        redirect_target = next_url.strip()
+
+    if not profile:
+        return RedirectResponse(url=redirect_target, status_code=303)
+
+    result = session.get(EligibilityResult, result_id)
+    if result and result.profile_id == profile.id:
+        result.result_status = status
+        if status == "applied":
+            if not result.applied_on:
+                result.applied_on = datetime.now(timezone.utc)
+            if application_ref.strip():
+                result.application_ref = application_ref.strip()
+            if application_notes.strip():
+                result.application_notes = application_notes.strip()
+
+        session.add(result)
+        session.commit()
+
+    # Validate next_url to prevent open redirect vulnerabilities (A11)
+    redirect_target = "/dashboard/"
+    if next_url and next_url.strip().startswith("/") and not next_url.strip().startswith("//"):
+        redirect_target = next_url.strip()
+
+    return RedirectResponse(url=redirect_target, status_code=303)
+
+
+@router.get("/applied")
+async def applied_jobs_view(
+    request: Request,
+    session: Session = Depends(get_session),
+    _user=Depends(require_user),
+    profile: Profile | None = Depends(_get_profile),
+):
+    """Dashboard showing recruitment jobs marked as applied."""
+    if not profile:
+        return request.app.template_env.get_template("applied.html").render(
+            profile=None,
+            applied_jobs=[],
+            counts={"total_applied": 0, "closing_soon": 0, "organizations": 0},
+            today=today_ist(),
+            updated=False,
+            current_user=request.session.get("user"),
+        )
+
+    sources = list(session.exec(select(Source)).all())
+    source_lookup = {s.id: s.name for s in sources}
+    today = today_ist()
+
+    query = (
+        select(EligibilityResult, Post, Notification)
+        .join(Post, EligibilityResult.post_id == Post.id)
+        .join(Notification, Post.notification_id == Notification.id)
+        .where(
+            EligibilityResult.profile_id == profile.id,
+            EligibilityResult.result_status == "applied",
+        )
+        .order_by(Notification.last_date.asc().nullslast())
+    )
+    rows = list(session.exec(query).all())
+
+    applied_jobs = []
+    closing_soon_count = 0
+    org_set = set()
+
+    for res, pst, notif in rows:
+        days_left = None
+        is_closing_soon = False
+        is_expired = False
+        if notif.last_date:
+            days_left = (notif.last_date - today).days
+            is_closing_soon = 0 <= days_left <= 7
+            is_expired = days_left < 0
+            if is_closing_soon:
+                closing_soon_count += 1
+
+        source_name = source_lookup.get(notif.source_id, "Official")
+        org_set.add(source_name)
+
+        applied_jobs.append({
+            "result": res,
+            "post": pst,
+            "notification": notif,
+            "source_name": source_name,
+            "days_left": days_left,
+            "closing_soon": is_closing_soon,
+            "is_expired": is_expired,
+            "applied_date": res.applied_on.strftime("%d %b %Y") if res.applied_on else res.checked_on.strftime("%d %b %Y"),
+        })
+
+    updated = request.query_params.get("updated") == "1"
+
+    counts = {
+        "total_applied": len(applied_jobs),
+        "closing_soon": closing_soon_count,
+        "organizations": len(org_set),
+    }
+
+    return request.app.template_env.get_template("applied.html").render(
+        profile=profile,
+        applied_jobs=applied_jobs,
+        counts=counts,
+        today=today,
+        updated=updated,
+        current_user=request.session.get("user"),
+    )

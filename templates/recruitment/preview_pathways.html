@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Review qualification routes — GovMatch{% endblock %}
+{% block content %}
+<header class="page-header"><div>
+  <h1 class="page-title">{{ post.post_name }}</h1>
+  <p>{{ post.notification.title }} · {{ post.notification.deadline_label }}</p>
+  {% if post.notification.official_link %}<a href="{{ post.notification.official_link }}" rel="noreferrer">Compare with the official notice</a>{% endif %}
+</div><a class="btn btn-secondary" href="{% url 'recruitment:review' %}">Review queue</a></header>
+<div class="candidate-grid">
+  <section class="panel">
+    <h2 class="panel-title">Test a sample profile</h2>
+    <p>Use fictional details. This preview saves no profile or decision and does not publish the post.</p>
+    <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">Check routes</button></form>
+  </section>
+  {% if decision %}
+  <section class="panel">
+    <h2 class="panel-title">Review findings</h2>
+    {% if age_comparisons %}
+        <h3>Age dates differ</h3>
+        <p>Both comparisons use completed years and the stated 25–42 range before concessions. Confirm which date controls eligibility with the issuer.</p>
+        <ul>{% for item in age_comparisons %}
+            <li><a href="{{ item.url }}" rel="noreferrer">{{ item.label }}</a> · {{ item.cutoff|date:"j M Y" }} · Age {{ item.age }} · {{ item.within|yesno:"Within range,Outside range" }}</li>
+        {% endfor %}</ul>
+    {% endif %}
+    <p>{{ decision.quoted_clause }}</p>
+    {% if decision.verdict == "not_eligible" %}<p>{{ decision.reasons.0 }}</p>{% endif %}
+    <dl>{% for check in decision.checks %}
+      <dt><strong>{{ check.criterion|capfirst }}</strong></dt><dd>{{ check.reason }}</dd>
+    {% endfor %}</dl>
+  </section>
+  {% else %}{% include "recruitment/pathways.html" %}{% endif %}
+</div>
+{% if comparisons %}
+<section class="panel">
+  <h2 class="panel-title">Other posts in this notice</h2>
+  <p>The same sample is checked separately for each post. Duration alone cannot establish qualifying service.</p>
+  {% for other, outcome in comparisons %}
+    <details>
+      <summary>{{ other.post_name }} · {{ other.vacancies|default_if_none:"Unconfirmed" }} position{{ other.vacancies|pluralize }}</summary>
+      <dl>{% for check in outcome.checks %}
+        <dt><strong>{{ check.criterion|capfirst }}</strong></dt><dd>{{ check.reason }}</dd>
+      {% endfor %}</dl>
+      <a href="{% url 'recruitment:post' other.pk %}">Review post</a>
+    </details>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

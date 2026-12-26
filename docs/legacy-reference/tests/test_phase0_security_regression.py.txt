@@ -1,0 +1,270 @@
+"""Phase 0 Security & Reliability Regression Test Suite.
+
+Covers Audit Findings: A1, A2, A3, A4, A6, A11, B1, D1.
+"""
+
+from datetime import date, datetime, timedelta, timezone
+import hashlib
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.pool import StaticPool
+from sqlmodel import Session, SQLModel, create_engine, select
+
+from app.database import get_session
+from app.main import app
+from app.models.notification import Notification
+from app.models.post import Post
+from app.models.profile import Profile
+from app.models.source import Source
+from app.models.user import User
+from app.security import hash_password
+
+
+@pytest.fixture(name="client")
+def client_fixture():
+    test_engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    SQLModel.metadata.create_all(test_engine)
+
+    def get_test_session():
+        with Session(test_engine) as session:
+            yield session
+
+    app.dependency_overrides[get_session] = get_test_session
+
+    with Session(test_engine) as session:
+        candidate = User(
+            email="candidate@example.com",
+            full_name="Verified Candidate",
+            hashed_password=hash_password("SecurePassword2026!"),
+            role="candidate",
+            is_verified=True,
+        )
+        session.add(candidate)
+
+        admin = User(
+            email="admin@example.com",
+            full_name="Admin Officer",
+            hashed_password=hash_password("AdminSecure2026!"),
+            role="admin",
+            is_verified=True,
+        )
+        session.add(admin)
+
+        src = Source(name="SSC", base_url="https://ssc.gov.in", notifications_url="https://ssc.gov.in/notices")
+        session.add(src)
+        session.flush()
+
+        notif = Notification(
+            source_id=src.id,
+            title="SSC Examination",
+            url="https://ssc.gov.in/notice.pdf",
+            published_on=date(2026, 1, 1),
+            status="reviewed",
+        )
+        session.add(notif)
+        session.flush()
+
+        post = Post(
+            notification_id=notif.id,
+            post_name="Officer Post",
+            vacancies=100,
+            required_degree="Bachelor's Degree",
+        )
+        session.add(post)
+
+        profile = Profile(
+            dob=date(2000, 1, 1),
+            full_name="Verified Candidate",
+            category="General",
+            degree="Bachelor's Degree",
+            is_active=True,
+        )
+        session.add(profile)
+        session.commit()
+
+    with TestClient(app) as test_client:
+        yield test_client
+
+    app.dependency_overrides.clear()
+
+
+def test_A1_gmail_signin_shortcut_removed(client: TestClient):
+    """A1: /auth/gmail-signin demo shortcut must be removed (404/405)."""
+    resp = client.post("/auth/gmail-signin", data={"email": "hacker@example.com"})
+    assert resp.status_code in (404, 405), "Demo /auth/gmail-signin shortcut must be completely removed"
+
+
+def test_A2_anonymous_access_redirects_to_login(client: TestClient):
+    """A2: Anonymous requests to protected candidate routes must redirect to /auth/login."""
+    protected_paths = ["/dashboard/", "/profiles/", "/settings/", "/alerts/"]
+    for path in protected_paths:
+        resp = client.get(path, follow_redirects=False)
+        assert resp.status_code == 303, f"Path {path} must redirect anonymous users with 303"
+        assert "/auth/login" in resp.headers["location"], f"Path {path} must redirect to /auth/login"
+
+
+def test_A3_reset_token_stored_hashed_and_single_use(client: TestClient):
+    """A3: Password reset tokens must only have their SHA-256 hash stored in DB and be single-use."""
+    # 1. Request reset link
+    resp = client.post("/auth/forgot-password", data={"email": "candidate@example.com"}, follow_redirects=False)
+    assert resp.status_code == 303
+
+    # Inspect DB session: raw token must NOT be stored in DB, hash must be 64-char hex
+    for session in client.app.dependency_overrides[get_session]():
+        user = session.exec(select(User).where(User.email == "candidate@example.com")).first()
+        assert user.reset_token is not None
+        assert len(user.reset_token) == 64
+
+    # 2. Test resetting password using valid raw token whose hash is stored
+    raw_token = "my_secure_random_reset_token_12345"
+    token_hash = hashlib.sha256(raw_token.encode()).hexdigest()
+
+    for session in client.app.dependency_overrides[get_session]():
+        user = session.exec(select(User).where(User.email == "candidate@example.com")).first()
+        user.reset_token = token_hash
+        user.reset_token_expires_at = datetime.now(timezone.utc) + timedelta(hours=1)
+        session.add(user)
+        session.commit()
+
+    reset_resp = client.post(
+        "/auth/reset-password",
+        data={
+            "token": raw_token,
+            "new_password": "NewValidPassword123!",
+            "confirm_password": "NewValidPassword123!",
+        },
+        follow_redirects=False,
+    )
+    assert reset_resp.status_code == 303
+    assert "password_reset_confirmed" in reset_resp.headers.get("location", "")
+
+    # Token must be invalidated / cleared in DB
+    for session in client.app.dependency_overrides[get_session]():
+        user = session.exec(select(User).where(User.email == "candidate@example.com")).first()
+        assert user.reset_token is None
+
+    # 3. Token cannot be reused (single use)
+    reuse_resp = client.post(
+        "/auth/reset-password",
+        data={
+            "token": raw_token,
+            "new_password": "AnotherPassword123!",
+            "confirm_password": "AnotherPassword123!",
+        },
+        follow_redirects=False,
+    )
+    assert "invalid" in reuse_resp.headers.get("location", "") or reuse_resp.status_code in (400, 303)
+
+
+def test_A6_require_admin_on_notification_add(client: TestClient):
+    """A6: Only users with role='admin' can add notifications; candidate is blocked."""
+    # Login as candidate
+    client.post(
+        "/auth/login",
+        data={"email": "candidate@example.com", "password": "SecurePassword2026!"},
+        follow_redirects=True,
+    )
+
+    resp = client.get("/notifications/add")
+    assert resp.status_code == 403, "Non-admin candidate must receive 403 on /notifications/add"
+
+    post_resp = client.post(
+        "/notifications/add",
+        data={
+            "title": "Unauthorized Notification",
+            "url": "https://ssc.gov.in/test.pdf",
+            "source_id": "1",
+            "published_on": "2026-01-01",
+            "status": "reviewed",
+            "post_name": "Test Post",
+        },
+    )
+    assert post_resp.status_code == 403
+
+
+def test_A6_reject_unsafe_urls(client: TestClient):
+    """A6: Reject unsafe URL schemes like javascript: or data: in notifications."""
+    # Login as admin
+    client.post(
+        "/auth/login",
+        data={"email": "admin@example.com", "password": "AdminSecure2026!"},
+        follow_redirects=True,
+    )
+
+    unsafe_resp = client.post(
+        "/notifications/add",
+        data={
+            "title": "XSS Notification",
+            "url": "javascript:alert(1)",
+            "source_id": "1",
+            "published_on": "2026-01-01",
+            "status": "reviewed",
+            "post_name": "Test Post",
+        },
+    )
+    assert unsafe_resp.status_code == 400
+
+
+def test_A11_open_redirect_rejected(client: TestClient):
+    """A11: Next URL must be local relative path starting with single /, not external URL."""
+    # Login as candidate
+    client.post(
+        "/auth/login",
+        data={"email": "candidate@example.com", "password": "SecurePassword2026!"},
+        follow_redirects=True,
+    )
+
+    resp = client.post(
+        "/dashboard/update-status",
+        data={
+            "result_id": 1,
+            "status": "saved",
+            "next_url": "https://evil.example.com/steal-creds",
+        },
+        follow_redirects=False,
+    )
+    # Location must NOT redirect to evil.example.com
+    redirect_target = resp.headers.get("location", "")
+    assert not redirect_target.startswith("https://evil.example.com")
+    assert redirect_target.startswith("/") and not redirect_target.startswith("//")
+
+
+def test_B1_jinja2_autoescape_escapes_html(client: TestClient):
+    """B1: Jinja2 autoescape must escape raw HTML in templates to prevent XSS."""
+    # Login as candidate
+    client.post(
+        "/auth/login",
+        data={"email": "candidate@example.com", "password": "SecurePassword2026!"},
+        follow_redirects=True,
+    )
+
+    # Update profile with script injection payload
+    resp = client.post(
+        "/profiles/",
+        data={
+            "full_name": "<script>alert('xss')</script>",
+            "dob": "2000-01-01",
+            "category": "General",
+        },
+        follow_redirects=True,
+    )
+    assert resp.status_code == 200
+    # Must be escaped, not rendered as executable HTML
+    assert "<script>alert('xss')</script>" not in resp.text
+    assert "&lt;script&gt;alert(&#39;xss&#39;)&lt;/script&gt;" in resp.text or "&lt;script&gt;" in resp.text
+
+
+def test_D1_extractor_no_invented_age_or_salary_defaults():
+    """D1: Extractor must not invent min_age 18, max_age 30, or 'Standard Govt Scale' when absent."""
+    from app.ingestion.llm_extractor import extract_posts_fallback
+
+    text_without_age = "Recruitment of Officers. Qualification required: Bachelor's Degree. Last date: 31-12-2026."
+    posts = extract_posts_fallback(text_without_age)
+    for post in posts:
+        assert post.age_min is None, f"age_min was invented as {post.age_min} when absent from text"
+        assert post.age_max is None, f"age_max was invented as {post.age_max} when absent from text"
+        assert post.salary != "Standard Govt Scale", "salary was invented as 'Standard Govt Scale'"

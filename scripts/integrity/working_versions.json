@@ -1,0 +1,18 @@
+{
+  "docs/django-ingestion-operations.md": {
+    "sha256": "06a41ebec9573bfa46459eac181a9cb92a19e9390b25bcc4a7bc50b4e6261d74",
+    "portable": "06a41ebec9573bfa46459eac181a9cb92a19e9390b25bcc4a7bc50b4e6261d74"
+  },
+  "scripts/evaluate_eligibility_parity.py": {
+    "sha256": "5097cc7cccad7328bc27d235383d90b0d46031ba9faed2d9ed2414ee81aefb70",
+    "portable": "560887832049dd877fff1cbbab6d8c93128f569a46d46f4da3942f8c2dd0155e"
+  },
+  "eligibility/parity.py": {
+    "sha256": "b354201ff0aceba69a649e3374ceed8e8c46c7834c75e0a0ce17f13ba0230945",
+    "portable": "33afd73afd3afc1defa5acd95dac6cb876caa9e933a01b71d5aa439823df31e5"
+  },
+  "eligibility/evaluator.py": {
+    "sha256": "22e4f44b9951549a41caa5655e7e5904fd8225d573f2d84b032d3a772c9f9144",
+    "portable": "1e2af370e69d5cfdf8a66194c4784afbda5a6f4e32eaeb1559fa959184983940"
+  }
+}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ post.post_name }} — GovMatch{% endblock %}
+{% block content %}
+<div class="page-header recruitment-header"><div><h1 class="page-title">{{ post.post_name }}</h1><p class="page-description"><a href="{% url 'recruitment:detail' notification.pk %}">{{ notification.title }}</a></p></div><a class="btn btn-secondary" href="{% url 'recruitment:detail' notification.pk %}">Back to notification</a></div>
+{% include "recruitment/notification_summary.html" %}
+{% include 'recruitment/pathways.html' %}
+{% if role_details %}<section class="panel">{% include "recruitment/role_details.html" %}</section>{% endif %}
+{% if notification.is_current and notification.review_state == 'approved' %}<div class="panel"><a class="btn btn-secondary" href="{% url 'eligibility:track_post' post.pk %}">Save or track this post</a></div>{% endif %}
+{% if notification.is_current and notification.review_state == 'approved' %}<div class="panel"><a class="btn btn-primary" href="{% url 'eligibility:evaluate' post.pk %}">Check my eligibility</a><p>Evaluate your saved profile and see an explanation for each recruitment criterion.</p></div>{% else %}<div class="alert alert-info">This record is awaiting review, rejected or superseded. It is unavailable for new eligibility evaluations.</div>{% endif %}
+<div class="panel">
+    <h2 class="panel-title">Vacancy details</h2>
+    {% if post.needs_review or post.confidence != 'high' %}<div class="alert alert-info">These criteria require verification. Confirm the requirements in the official notification.</div>{% endif %}
+    <dl class="recruitment-details">
+        <dt>Description</dt><dd>{{ post.description|default:"Not specified"|linebreaksbr }}</dd>
+        <dt>Vacancies</dt><dd>{{ post.vacancies|default_if_none:"Not specified" }}</dd>
+        <dt>Salary</dt><dd>{{ post.salary|default:"Not specified" }}</dd>
+        <dt>Minimum age</dt><dd>{{ post.age_min|default_if_none:"Not specified" }}</dd>
+        <dt>Maximum age</dt><dd>{{ post.age_max|default_if_none:"Not specified" }}</dd>
+        <dt>Qualification</dt><dd>{{ post.qualification_text|default:"Not specified" }}</dd>
+        <dt>Required degree</dt><dd>{{ post.required_degree|default:"Not specified" }}</dd>
+        <dt>Required branch</dt><dd>{{ post.required_branch|default:"Not specified" }}</dd>
+        <dt>Minimum percentage</dt><dd>{{ post.min_percentage|default_if_none:"Not specified" }}</dd>
+        <dt>Experience</dt><dd>{{ post.experience|default:"Not specified" }}</dd>
+        <dt>Gender restriction</dt><dd>{{ post.gender_restriction|default:"Not specified" }}</dd>
+        <dt>State restriction</dt><dd>{{ post.state_restriction|default:"Not specified" }}</dd>
+        <dt>Source clause</dt><dd>{{ post.source_clause|default:"Not specified"|linebreaksbr }}</dd>
+        <dt>Source page</dt><dd>{{ post.source_page|default_if_none:"Not specified" }}</dd>
+    </dl>
+</div>
+{% endblock %}

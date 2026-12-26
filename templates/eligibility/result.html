@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Eligibility result — GovMatch{% endblock %}
+{% block content %}
+<div class="panel"><a class="btn btn-secondary" href="{% url 'eligibility:tracking' result.pk %}">Manage saved / application status</a></div>
+<div class="page-header recruitment-header"><div><h1 class="page-title">{{ result.get_verdict_display }}</h1><p class="page-description">{{ result.post.post_name }} · {{ result.profile.profile_name|default:"Candidate profile" }}</p></div><a class="btn btn-secondary" href="{% url 'eligibility:history' %}">Evaluation history</a></div>
+{% if stale %}<div class="alert alert-info" role="status">This saved evaluation needs re-evaluation. Profile details, recruitment criteria, verification data or the evaluation date have changed. The explanations below describe the saved evaluation.</div>{% endif %}
+{% if result.post.notification.status == 'error' %}<div class="alert alert-info" role="status">This notification is marked as an error. Verify the official announcement before acting on the recorded verdict.</div>{% endif %}
+<div class="panel">
+    <p>Evaluated: <strong>{{ result.checked_on|date:"d M Y H:i" }}</strong> (Asia/Kolkata)</p>
+    <p>Notification: <a href="{% url 'recruitment:detail' result.post.notification_id %}">{{ result.post.notification.title }}</a></p>
+    <p>{{ result.reasons|default:"No recorded explanation." }}</p>
+    {% if result.post.notification.is_current and result.post.notification.review_state == 'approved' %}<form method="post" action="{% url 'eligibility:evaluate' result.post_id %}">{% csrf_token %}<input type="hidden" name="profile" value="{{ result.profile_id }}"><button class="btn btn-primary" type="submit">Re-evaluate this profile</button></form>{% else %}<div class="alert alert-info">This saved evaluation is historical. The notification is no longer current and approved. <a href="{% url 'recruitment:list' %}">Browse current approved recruitment</a>.</div>{% endif %}
+    <div class="recruitment-actions"><a href="{% url 'accounts:profile' %}">Edit profile</a><a href="{% url 'recruitment:post' result.post_id %}">View vacancy details</a></div>
+</div>
+<div class="panel"><h2 class="panel-title">Rule-by-rule explanations</h2>
+    <div class="eligibility-scroll"><table class="eligibility-table"><thead><tr><th>Rule</th><th>Outcome</th><th>Explanation</th></tr></thead><tbody>
+    {% for check in result.checks %}<tr><td>{{ check.criterion|title }}</td><td>{% if check.passed is None %}Check Required{% elif check.passed %}Pass{% else %}Fail{% endif %}</td><td>{{ check.reason }}</td></tr>{% empty %}<tr><td colspan="3">This older evaluation has no stored individual checks. Re-evaluate to record them.</td></tr>{% endfor %}
+    </tbody></table></div>
+</div>
+<div class="panel"><h2 class="panel-title">Recruitment evidence</h2><p>{{ result.quoted_clause|default:"No criteria clause provided in notification."|linebreaksbr }}</p><p class="text-muted">Compare this recorded evidence with the official notification. Administrative or deadline checks may override otherwise passing rules.</p></div>
+{% if decision_page %}
+<div class="panel">
+    <h2 class="panel-title">Recorded decisions</h2>
+    {% for decision in decision_page %}
+    <details>
+        <summary>{{ decision.checked_on|date:"d M Y H:i" }} · {{ decision.evidence.verdict|cut:"_"|title }}</summary>
+        {% if decision.rule_version %}<p>Rule version {{ decision.rule_version }} · Effective date {{ decision.effective_date|date:"d M Y" }}</p>{% else %}<p>Original record with no recorded rule version or effective date.</p>{% endif %}
+        <p>{{ decision.evidence.reasons|default:"No recorded explanation." }}</p>
+        {% if decision.evidence.quoted_clause %}<p>{{ decision.evidence.quoted_clause|linebreaksbr }}</p>{% endif %}
+        <ul>{% for check in decision.evidence.checks %}<li>{{ check.criterion|title }} · {{ check.reason }}</li>{% endfor %}</ul>
+    </details>
+    {% endfor %}
+    {% if decision_page.has_previous %}<a href="?decision_page={{ decision_page.previous_page_number }}">Newer decisions</a>{% endif %}
+    {% if decision_page.has_next %}<a href="?decision_page={{ decision_page.next_page_number }}">Older decisions</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ notification.title }} — GovMatch{% endblock %}
+{% block content %}
+<div class="page-header recruitment-header"><div><h1 class="page-title">{{ notification.title }}</h1><p class="page-description">Official announcement and associated vacancies.</p></div><a class="btn btn-secondary" href="{% url 'recruitment:list' %}">Back to notifications</a></div>
+{% include "recruitment/notification_summary.html" %}
+<h2 class="panel-title">Posts and vacancies</h2>
+{% include "recruitment/posts_table.html" with posts=notification.posts.all %}
+{% endblock %}

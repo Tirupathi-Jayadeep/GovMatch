@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Eligibility unavailable — GovMatch{% endblock %}
+{% block content %}
+<div class="page-header recruitment-header"><h1 class="page-title">{% if temporary %}Evaluation temporarily unavailable{% else %}Recruitment record unavailable{% endif %}</h1></div>
+<div class="panel"><div class="alert alert-info" role="alert">{% if temporary %}Eligibility could not be saved. Please try again.{% else %}This post or evaluation is unavailable. Choose a record from your history or browse recruitment.{% endif %}</div><div class="recruitment-actions"><a class="btn btn-secondary" href="{% url 'eligibility:history' %}">Evaluation history</a><a class="btn btn-primary" href="{% url 'recruitment:list' %}">Browse recruitment</a></div></div>
+{% endblock %}

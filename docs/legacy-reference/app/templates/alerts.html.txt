@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% set active_page = "alerts" %}
+
+{% block title %}Recruitment Alerts &amp; Application Reminders — GovMatch{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Recruitment Alerts &amp; Direct Application Links</h1>
+        <p class="page-description">Instant alerts when you become eligible for official government posts, deadline reminders, and corrigendum updates.</p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; align-items: center;">
+        {% if show_all %}
+            <a href="/alerts/" class="btn btn-secondary">Show Active Only</a>
+        {% else %}
+            <a href="/alerts/?show_all=true" class="btn btn-secondary">View Dismissed History</a>
+        {% endif %}
+        {% if active_count > 0 %}
+        <form method="post" action="/alerts/dismiss-all" style="display: inline;">
+            <button type="submit" class="btn btn-secondary">Dismiss All ({{ active_count }})</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+{% if alerts %}
+<div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
+    {% for item in alerts %}
+    <div class="card" style="padding: 1.25rem; border-left: 4px solid {% if item.alert.type == 'new_eligible' %}var(--success, #16a34a){% elif item.alert.type == 'deadline_reminder' %}var(--warning, #d97706){% else %}var(--primary, #1d4ed8){% endif %}; background: #ffffff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); {% if item.alert.dismissed %}opacity: 0.65;{% endif %}">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;">
+            <div style="flex: 1;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
+                    {% if item.alert.type == 'new_eligible' %}
+                        <span class="badge badge-eligible">Eligible Match</span>
+                    {% elif item.alert.type == 'deadline_reminder' %}
+                        <span class="badge badge-closing-soon">Deadline Closing Soon</span>
+                    {% elif item.alert.type == 'corrigendum' %}
+                        <span class="badge badge-check">Corrigendum</span>
+                    {% else %}
+                        <span class="badge badge-source">{{ item.alert.type }}</span>
+                    {% endif %}
+
+                    <span style="font-size: 0.78rem; color: var(--slate-500);">
+                        {{ item.alert.created_at.strftime('%b %d, %Y %H:%M UTC') }}
+                    </span>
+                    {% if item.alert.dismissed %}
+                        <span class="badge" style="background: #e2e8f0; color: #64748b; font-size: 0.7rem;">Dismissed</span>
+                    {% endif %}
+                </div>
+
+                <div style="font-size: 1rem; font-weight: 600; color: var(--slate-900); margin-bottom: 0.25rem;">
+                    {{ item.alert.message }}
+                </div>
+
+                {% if item.notification %}
+                <div style="font-size: 0.85rem; color: var(--slate-600); margin-top: 0.25rem;">
+                    <strong>Official Notice:</strong> {{ item.notification.title }}
+                    {% if item.notification.last_date %}
+                        &bull; <strong>Deadline:</strong> {{ item.notification.last_date }}
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+
+            <div style="display: flex; gap: 0.5rem; align-items: center; flex-shrink: 0;">
+                {% if item.apply_url %}
+                <a href="{{ item.apply_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.85rem; font-size: 0.85rem;">
+                    Apply Now
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                </a>
+                {% endif %}
+
+                {% if not item.alert.dismissed %}
+                <form method="post" action="/alerts/{{ item.alert.id }}/dismiss" style="display: inline;">
+                    <button type="submit" class="btn btn-secondary" style="padding: 0.45rem 0.75rem; font-size: 0.85rem;" title="Dismiss alert">
+                        Dismiss
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info" style="margin-top: 1.5rem;">
+    No {% if not show_all %}active{% endif %} alerts found. When recruitment notices are ingested and match your profile as <strong>Eligible</strong>, direct application alerts will be pushed here.
+</div>
+{% endif %}
+{% endblock %}

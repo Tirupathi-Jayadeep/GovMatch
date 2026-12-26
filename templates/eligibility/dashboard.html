@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ collection|title }} — GovMatch{% endblock %}
+{% block content %}
+<div class="page-header recruitment-header"><div><h1 class="page-title">{% if collection == 'dashboard' %}My Jobs Dashboard{% elif collection == 'applied' %}Applied Jobs{% else %}Saved Jobs{% endif %}</h1><p class="page-description">Track your recorded evaluations and applications. Display categories are browsing aids; read the evidence before applying.</p></div><a class="btn btn-primary" href="{% url 'recruitment:list' %}">Browse recruitment</a></div>
+<div class="stats-strip">
+<div class="stat-box"><div class="stat-label">Recorded Eligible</div><div class="stat-value">{{ counts.eligible }}</div></div>
+<div class="stat-box"><div class="stat-label">Not Eligible</div><div class="stat-value">{{ counts.not_eligible }}</div></div>
+<div class="stat-box"><div class="stat-label">Check Required</div><div class="stat-value">{{ counts.check }}</div></div>
+<div class="stat-box"><div class="stat-label">Saved</div><div class="stat-value">{{ counts.saved }}</div></div>
+<div class="stat-box"><div class="stat-label">Applied</div><div class="stat-value">{{ counts.applied }}</div></div>
+<div class="stat-box"><div class="stat-label">Closing within 7 days</div><div class="stat-value">{{ counts.closing_soon }}</div></div>
+</div>
+<div class="panel"><h2 class="panel-title">Candidate profile</h2>
+{% if profile %}<a class="btn btn-primary" href="{% url 'eligibility:discover' %}?profile={{ profile.pk }}">Find jobs for this profile</a>{% endif %}
+{% if profile %}<p>{{ profile.full_name|default:profile.profile_name }} · {{ profile.degree|default:"Education not specified" }} · {{ profile.category|default:"Category not specified" }} · {{ profile.state|default:"State not specified" }}</p><p class="text-muted">Statistics cover this profile's stored results, including history. Verdicts can be stale or refer to closed recruitment. No evaluation runs when opening this page.</p><form method="post" action="{% url 'eligibility:recheck' %}">{% csrf_token %}<input type="hidden" name="profile" value="{{ profile.pk }}"><button class="btn btn-secondary" type="submit">Recheck published recruitment</button></form>
+{% else %}<p>No candidate profile yet. <a href="{% url 'accounts:profile' %}">Create your profile</a>, then evaluate or save a recruitment post.</p>{% endif %}
+</div>
+<details class="panel" open><summary>Search, filter and group your opportunities</summary><form method="get" class="candidate-filters">{{ form.as_p }}<div><button class="btn btn-primary" type="submit">Apply filters</button><a class="btn btn-secondary" href="{% if collection == 'applied' %}{% url 'eligibility:applied' %}{% elif collection == 'saved' %}{% url 'eligibility:saved' %}{% else %}{% url 'eligibility:dashboard' %}{% endif %}">Reset</a></div></form><p class="text-muted">Display categories help organize your recorded opportunities; they do not determine eligibility.</p></details>
+{% if grouped %}{% for title, records in grouped %}<div class="panel"><h2 class="panel-title">{{ title }}</h2>{% include "eligibility/tracking_table.html" with records=records %}</div>{% endfor %}{% else %}<div class="panel">{% include "eligibility/tracking_table.html" with records=page_obj %}</div>{% endif %}
+{% include "recruitment/pagination.html" %}
+<div class="candidate-grid">
+<section class="panel"><h2 class="panel-title">Upcoming deadlines</h2>{% for result in upcoming %}<p><a href="{% url 'eligibility:tracking' result.pk %}">{{ result.post.post_name }}</a> — {{ result.post.notification.deadline_label }}</p>{% empty %}<p>No upcoming deadlines in your recorded opportunities.</p>{% endfor %}</section>
+<section class="panel"><h2 class="panel-title">Recent evaluations</h2>{% for result in recent_results %}<p><a href="{% url 'eligibility:result' result.pk %}">{{ result.post.post_name }}</a> — {{ result.get_verdict_display }} <span class="text-muted">{{ result.checked_on|date:"d M Y H:i" }}</span></p>{% empty %}<p>No evaluations yet.</p>{% endfor %}</section>
+<section class="panel"><h2 class="panel-title">Recent alerts ({{ unread_count }} unread)</h2>{% for alert in recent_alerts %}<p>{{ alert.message }}{% if not alert.read_at %} <strong>Unread</strong>{% endif %}</p>{% empty %}<p>No active alerts.</p>{% endfor %}<a href="{% url 'notifications:list' %}">Manage alerts and history</a></section>
+</div>
+{% endblock %}

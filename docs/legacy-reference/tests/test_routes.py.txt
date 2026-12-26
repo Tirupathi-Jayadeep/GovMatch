@@ -1,0 +1,258 @@
+"""Integration tests for GovMatch FastAPI application routes."""
+
+from datetime import date
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.pool import StaticPool
+from sqlmodel import Session, create_engine, SQLModel
+
+from app.database import get_session
+from app.main import app
+from app.models.notification import Notification
+from app.models.post import Post
+from app.models.profile import Profile
+from app.models.source import Source
+from app.models.user import User
+from app.security import hash_password
+
+
+@pytest.fixture(name="client")
+def client_fixture():
+    test_engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    SQLModel.metadata.create_all(test_engine)
+
+    def get_test_session():
+        with Session(test_engine) as session:
+            yield session
+
+    app.dependency_overrides[get_session] = get_test_session
+
+    # Seed minimal test data in the test database
+    with Session(test_engine) as session:
+        # Create candidate user for authentication
+        candidate = User(
+            email="candidate@example.com",
+            full_name="Test Candidate",
+            hashed_password=hash_password("Password123!"),
+            role="candidate",
+            is_verified=True,
+        )
+        session.add(candidate)
+
+        # Create admin user
+        admin = User(
+            email="admin@example.com",
+            full_name="Admin Officer",
+            hashed_password=hash_password("AdminPass123!"),
+            role="admin",
+            is_verified=True,
+        )
+        session.add(admin)
+
+        src = Source(name="SSC", base_url="https://ssc.gov.in", notifications_url="https://ssc.gov.in/notices")
+        session.add(src)
+        session.flush()
+
+        notif = Notification(
+            source_id=src.id,
+            title="SSC CGL Test",
+            url="https://ssc.gov.in/cgl.pdf",
+            published_on=date(2024, 6, 24),
+            last_date=date(2026, 12, 31),
+            age_cutoff_date=date(2024, 8, 1),
+            status="reviewed",
+        )
+        session.add(notif)
+        session.flush()
+
+        post = Post(
+            notification_id=notif.id,
+            post_name="Assistant Section Officer",
+            vacancies=500,
+            salary="Level-7",
+            age_min=20,
+            age_max=30,
+            required_degree="Bachelor's Degree",
+            required_branch="Any",
+            state_restriction="All India",
+            confidence="high",
+        )
+        session.add(post)
+
+        profile = Profile(
+            user_id=candidate.id,
+            dob=date(1998, 5, 15),
+            gender="Male",
+            category="OBC",
+            pwd=False,
+            ex_serviceman=False,
+            state="Delhi",
+            education_level="Graduate",
+            degree="B.Tech",
+            branch="Computer Science",
+            percentage=75.0,
+        )
+        session.add(profile)
+        session.commit()
+
+    with TestClient(app) as client:
+        yield client
+
+    app.dependency_overrides.clear()
+
+
+def _login_as_candidate(client: TestClient):
+    """Helper to log in as a candidate user."""
+    client.post(
+        "/auth/login",
+        data={"email": "candidate@example.com", "password": "Password123!"},
+        follow_redirects=True,
+    )
+
+
+def _login_as_admin(client: TestClient):
+    """Helper to log in as an admin user."""
+    client.post(
+        "/auth/login",
+        data={"email": "admin@example.com", "password": "AdminPass123!"},
+        follow_redirects=True,
+    )
+
+
+def test_home_page(client: TestClient):
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "GovMatch" in response.text
+    assert "Recruitment Eligibility Overview" in response.text
+
+
+def test_dashboard_page(client: TestClient):
+    _login_as_candidate(client)
+    response = client.get("/dashboard/")
+    assert response.status_code == 200
+    assert "My Jobs" in response.text
+    assert "Assistant Section Officer" in response.text
+    assert "Eligible" in response.text
+
+
+def test_dashboard_filters(client: TestClient):
+    _login_as_candidate(client)
+    # Filter by eligible
+    r_eligible = client.get("/dashboard/?verdict_filter=eligible")
+    assert r_eligible.status_code == 200
+    assert "Assistant Section Officer" in r_eligible.text
+
+    # Filter by not_eligible (none in seeded test)
+    r_not = client.get("/dashboard/?verdict_filter=not_eligible")
+    assert r_not.status_code == 200
+
+
+def test_update_status(client: TestClient):
+    _login_as_candidate(client)
+    # Get initial dashboard to find result id
+    r = client.get("/dashboard/")
+    assert r.status_code == 200
+
+    # Update result status to saved
+    update_res = client.post(
+        "/dashboard/update-status",
+        data={"result_id": 1, "status": "saved"},
+        follow_redirects=True,
+    )
+    assert update_res.status_code == 200
+
+
+def test_profile_get_and_post(client: TestClient):
+    _login_as_candidate(client)
+    r_get = client.get("/profiles/")
+    assert r_get.status_code == 200
+    assert "Profile" in r_get.text
+
+    # Update profile
+    r_post = client.post(
+        "/profiles/",
+        data={
+            "dob": "1997-06-20",
+            "gender": "Male",
+            "category": "SC",
+            "pwd": "false",
+            "ex_serviceman": "false",
+            "state": "Tamil Nadu",
+            "education_level": "Post Graduate",
+            "degree": "M.Tech",
+            "branch": "Computer Science",
+            "specialization": "AI",
+            "percentage": "82.0",
+            "cgpa": "8.5",
+            "experience": "2 years",
+            "preferred_sectors": "Railways",
+        },
+        follow_redirects=True,
+    )
+    assert r_post.status_code == 200
+
+
+def test_notifications_list_and_add(client: TestClient):
+    _login_as_candidate(client)
+    r_list = client.get("/notifications/")
+    assert r_list.status_code == 200
+    assert "SSC CGL Test" in r_list.text
+
+    # Notifications/add requires admin — candidate should get 403
+    r_add_page = client.get("/notifications/add")
+    assert r_add_page.status_code == 403
+
+    # Log in as admin and add
+    _login_as_admin(client)
+    r_add_page = client.get("/notifications/add")
+    assert r_add_page.status_code == 200
+
+    # Add a new notification
+    r_add_post = client.post(
+        "/notifications/add",
+        data={
+            "title": "IBPS PO Test Notification",
+            "url": "https://ibps.in/po_test.pdf",
+            "source_id": "1",
+            "published_on": "2024-08-01",
+            "last_date": "2024-08-28",
+            "age_cutoff_date": "2024-08-01",
+            "status": "reviewed",
+            "post_name": "Probationary Officer Test",
+            "vacancies": "1200",
+            "salary": "Level-7",
+            "age_min": "20",
+            "age_max": "30",
+            "qualification_text": "Bachelor's Degree",
+            "required_degree": "Bachelor's Degree",
+            "required_branch": "Any",
+            "min_percentage": "",
+            "experience": "No experience",
+            "gender_restriction": "Any Gender",
+            "state_restriction": "All India",
+        },
+        follow_redirects=True,
+    )
+    assert r_add_post.status_code == 200
+    assert "IBPS PO Test Notification" in r_add_post.text
+
+
+def test_dashboard_split_by_education(client: TestClient):
+    """Verify dashboard organizes into education tiers like UG, 12th, 10th."""
+    _login_as_candidate(client)
+    response = client.get("/dashboard/?group_by=education")
+    assert response.status_code == 200
+    assert "Assistant Section Officer" in response.text
+
+
+def test_dashboard_split_by_sector(client: TestClient):
+    """Verify dashboard organizes into agency/sector categories like SSC, Railways."""
+    _login_as_candidate(client)
+    response = client.get("/dashboard/?group_by=sector")
+    assert response.status_code == 200
+    assert "Assistant Section Officer" in response.text
+

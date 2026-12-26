@@ -1,0 +1,77 @@
+name: GovMatch Django CI
+
+on:
+  push:
+    branches: [main, master, django-migration]
+  pull_request:
+    branches: [main, master, django-migration]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: govmatch_ci
+          POSTGRES_USER: govmatch_ci
+          POSTGRES_PASSWORD: ci-only-postgres-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U govmatch_ci -d govmatch_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DJANGO_SECRET_KEY: ci-only-django-key-for-isolated-test-processes-1234567890
+      DJANGO_DEBUG: "false"
+      ENVIRONMENT: testing
+      ALLOWED_HOSTS: localhost,127.0.0.1,testserver
+      DB_NAME: govmatch_ci
+      DB_USER: govmatch_ci
+      DB_PASSWORD: ci-only-postgres-password
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install Django and verification dependencies
+        run: |
+          python -m pip install -r requirements-test.txt
+          python -m pip check
+      - name: Django checks and PostgreSQL migrations
+        run: |
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+          python manage.py migrate --noinput
+          python manage.py migrate --check
+      - name: Complete Django suite including extraction parity
+        run: python scripts/verify_postgres.py
+      - name: Synthetic production deployment configuration check
+        env:
+          ENVIRONMENT: production
+          ALLOWED_HOSTS: govmatch.example.invalid
+          SMTP_HOST: smtp.example.invalid
+          SMTP_USE_TLS: "true"
+          SMTP_USE_SSL: "false"
+          DJANGO_HSTS_SECONDS: "31536000"
+          DJANGO_HSTS_INCLUDE_SUBDOMAINS: "true"
+          DJANGO_HSTS_PRELOAD: "true"
+        run: python manage.py check --deploy --fail-level WARNING
+      - name: Reminder and match command smoke checks without email
+        run: |
+          python manage.py process_reminders
+          python manage.py process_alerts
+      - name: Eligibility differential parity and retained verification
+        run: |
+          python scripts/evaluate_eligibility_parity.py
+          python scripts/evaluate_golden_set.py
+          python -m pytest tests/ -v
+          python scripts/verify_legacy_integrity.py
+      - name: Lint maintained code
+        run: python -m ruff check manage.py config/ accounts/ recruitment/ eligibility/ notifications/ scripts/package_release.py scripts/verify_postgres.py scripts/verify_legacy_integrity.py tests/test_cleanup.py tests/test_backend_boundary.py tests/test_reference_contracts.py
+      - name: Build and inspect Django source release
+        run: |
+          python scripts/package_release.py
+          python scripts/package_release.py --inspect dist/govmatch_release.zip

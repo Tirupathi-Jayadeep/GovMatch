@@ -1,0 +1,51 @@
+[
+  {
+    "notification_id": 23,
+    "title": "IBPS PO / Management Trainee XIV",
+    "pdf_file": "data/pdfs/ibps/notification_23.pdf",
+    "expected_posts": [
+      {
+        "post_name": "Probationary Officer / Management Trainee",
+        "age_min": 20,
+        "age_max": 30,
+        "required_degree": "Graduation",
+        "education_level": "Bachelor",
+        "experience": null,
+        "state_restriction": null
+      }
+    ]
+  },
+  {
+    "notification_id": 24,
+    "title": "IBPS Clerk XIV",
+    "pdf_file": "data/pdfs/ibps/notification_24.pdf",
+    "expected_posts": [
+      {
+        "post_name": "Customer Support Associate / Clerk",
+        "age_min": 20,
+        "age_max": 28,
+        "required_degree": "Degree (Graduation) in any discipline",
+        "education_level": "Bachelor",
+        "experience": null,
+        "state_restriction": null
+      }
+    ]
+  },
+  {
+    "notification_id": 25,
+    "title": "IBPS Specialist Officer XIV",
+    "pdf_file": "data/pdfs/ibps/notification_25.pdf",
+    "expected_posts": [
+      {
+        "post_name": "IT Officer (Scale-I)",
+        "age_min": 20,
+        "age_max": 30,
+        "required_degree": "B.Tech in Computer Science / IT / Electronics",
+        "education_level": "Bachelor",
+        "experience": null,
+        "state_restriction": null
+      }
+    ]
+  }
+]
+

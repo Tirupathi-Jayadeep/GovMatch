@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Track {{ post.post_name }} — GovMatch{% endblock %}
+{% block content %}
+<div class="page-header"><h1 class="page-title">Track {{ post.post_name }}</h1><p class="page-description">{{ post.notification.title }} · {{ post.notification.availability }}</p></div>
+{% if result.result_status == "applied" %}
+<section class="panel" id="preparation">
+  <h2 class="panel-title">Preparation for {{ post.post_name }}</h2>
+  {% if selection.steps %}
+    <h3>GovMatch preparation checklist</h3>
+    {% if selection.form %}<p><a href="{{ selection.form }}" rel="noreferrer">Check your district application form</a></p>{% endif %}
+    <ul>
+      {% for page, step in selection.steps %}
+        <li>{{ step }} <a href="{{ selection.pdf }}#page={{ page }}" rel="noreferrer">Page {{ page }}</a></li>
+      {% endfor %}
+    </ul>
+  {% elif selection.stages %}
+    <h3>Selection stages · {{ selection.total }} marks</h3>
+    <ol>
+      {% for stage, marks in selection.stages %}
+        <li>{{ stage }} · <strong>{{ marks }} marks</strong></li>
+      {% endfor %}
+    </ol>
+    <p>The practical uses synthetic data only.
+      <a href="{{ selection.pdf }}#page=1" rel="noreferrer">Selection process, page 1</a>
+    </p>
+    <h3>GovMatch practice suggestion</h3>
+    <p>{{ selection.exercise }}</p>
+    <p>Based on <a href="{{ selection.pdf }}#page={{ selection.page }}" rel="noreferrer">section {{ selection.section }}, page {{ selection.page }}</a>.
+      The actual exercise may differ.</p>
+  {% endif %}
+  {% if post.notification.status == "cancelled" or not post.notification.is_current %}
+    <p class="alert alert-info">This recruitment was cancelled or replaced. Check the latest notice before preparing.</p>
+  {% endif %}
+  {% for resource in resources %}
+    <p>{{ resource.get_kind_display }} · <a href="{{ resource.url }}" rel="noreferrer">{{ resource.title }}</a>
+    · {{ resource.section }} · Verified {{ resource.verified_at|date:"d M Y" }}</p>
+  {% empty %}
+    <p>No verified preparation resources are available for this post and notice version.</p>
+  {% endfor %}
+  {% if resources and missing_materials %}
+    <p class="text-muted">Still awaiting verified material for {{ missing_materials|join:", "|lower }}.</p>
+  {% endif %}
+  {% if request.user.notification_pref_profile_updates %}
+    <p class="text-muted">New materials appear in <a href="{% url 'notifications:list' %}?type=preparation">preparation alerts</a> after the next alert check.</p>
+  {% endif %}
+</section>
+{% endif %}
+<div class="panel"><p>Saving or applying records your tracking choice; it does not certify eligibility or submit an application to the agency.</p>
+{% if result %}<p>Profile: {{ result.profile }}. Recorded verdict: <a href="{% url 'eligibility:result' result.pk %}">{{ result.get_verdict_display }}</a>.</p><p>First recorded application: {{ result.applied_on|date:"d M Y H:i"|default:"Not yet recorded" }} (Asia/Kolkata).</p><p>Set status to Pending to remove this record from Saved or Applied. The evaluation, original application date and application information remain in your history.</p>{% else %}<p>Select your own profile. A saved evaluation is created or refreshed before tracking this post.</p>{% if not has_profiles %}<p><a href="{% url 'accounts:profile' %}">Create your candidate profile first.</a></p>{% endif %}{% endif %}
+{% if post.notification.availability != 'Open' %}<div class="alert alert-info">{{ post.notification.availability }}. You can maintain your historical tracking information; verify dates and requirements before applying.</div>{% endif %}
+<form method="post" class="candidate-form">{% csrf_token %}{{ form.as_p }}<p class="text-muted">Application reference and notes are edited when status is Applied. Blank values clear those fields. Other status transitions retain the information.</p><button class="btn btn-primary" type="submit">Save tracking information</button></form>
+<div class="recruitment-actions"><a href="{% url 'eligibility:dashboard' %}">Dashboard</a><a href="{% url 'eligibility:applied' %}">Applied jobs</a><a href="{% url 'eligibility:saved' %}">Saved jobs</a></div></div>
+{% endblock %}

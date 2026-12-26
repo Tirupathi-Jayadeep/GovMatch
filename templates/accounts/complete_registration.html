@@ -1,0 +1,31 @@
+{% extends "accounts/register.html" %}
+
+{% block enrollment_form %}
+<p>If you received a verification code at <strong>{{ email }}</strong>, enter it below to create your account.</p>
+{{ form.errors }}
+<form method="post" action="{% url 'accounts:complete_registration' %}" class="login-form">
+    {% csrf_token %}
+    <div class="login-field">
+        <label for="otp">Verification code</label>
+        <input type="text" name="otp" id="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code">
+    </div>
+    <div class="login-field">
+        <label for="full_name">Full name</label>
+        <input type="text" name="full_name" id="full_name" minlength="2" maxlength="100" required autocomplete="name" value="{{ form.full_name.value|default_if_none:'' }}">
+    </div>
+    <div class="login-field">
+        <label for="password">Create password</label>
+        <input type="password" name="password" id="password" minlength="8" maxlength="128" required autocomplete="new-password">
+    </div>
+    <div class="login-field">
+        <label for="confirm_password">Confirm password</label>
+        <input type="password" name="confirm_password" id="confirm_password" minlength="8" maxlength="128" required autocomplete="new-password">
+    </div>
+    <button type="submit" class="login-submit-btn">Verify and create account</button>
+</form>
+<form method="post" action="{% url 'accounts:resend_registration' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-sm btn-ghost">Request a new code</button>
+</form>
+<p><a href="{% url 'accounts:register' %}">Use a different email address</a></p>
+{% endblock %}

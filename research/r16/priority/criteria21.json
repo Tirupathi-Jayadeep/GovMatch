@@ -1,0 +1,3213 @@
+{
+  "ssc": {
+    "public_page": "https://ssc.gov.in/rhq-selection-post/rhq-post-details",
+    "original": {
+      "name": "annex",
+      "utc": "2026-12-21T10:48:23.693370+00:00",
+      "path": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_RHQ_2026_phase_xiv.pdf",
+      "sha256": "a0adf611d4f34b37286b91f36ebf5b45064b68d96129f6151f05b9c961781414",
+      "size": 7043941,
+      "status": 200
+    },
+    "directory": {
+      "name": "candidate-posts",
+      "utc": "2026-12-21T12:28:09.372048+00:00",
+      "path": "https://ssc.gov.in/api/ro-nodal/15.1/fetchAllCandidateCreatedPosts",
+      "sha256": "e6ce74dc24f9f74db6114fec563ab5e75a1e1e409b6a5c059eedc1415612cb7e",
+      "size": 149502,
+      "status": 200
+    },
+    "levels": {
+      "name": "levels",
+      "utc": "2026-12-21T15:47:29.386915+00:00",
+      "path": "https://ssc.gov.in/api/admin/5.1/getAllCandiateRhqQualifications",
+      "sha256": "61c65d859b62210e9ff290122170a3daceb1c285973473ba6a7eb9c7e3d2e19d",
+      "size": 304,
+      "status": 200
+    },
+    "matched": 349,
+    "april": {
+      "receipts": {
+        "additional": {
+          "name": "additional",
+          "utc": "2026-12-21T15:51:44.617768+00:00",
+          "path": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Addendum%20to%20Notice%20of%20Phase-XIV_2026-20.04.2026-updated.pdf",
+          "sha256": "6e132257b7b21036ef3544e032e5eae3abbcb47949ab437b91d6570c663214ad",
+          "size": 587101,
+          "status": 200
+        },
+        "withdrawal": {
+          "name": "withdrawal",
+          "utc": "2026-12-21T15:51:46.994898+00:00",
+          "path": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Cancellation%20Notice%2020.04.2026..pdf",
+          "sha256": "e46c590efbb3ae652016a6f61f2f5a7f2b2093a35e0ded47849b879bff07d57f",
+          "size": 267033,
+          "status": 200
+        }
+      },
+      "withdrawn": {
+        "CR11926": {
+          "parent_page": 77,
+          "withdrawal_page": 1,
+          "seats": 2
+        },
+        "CR12026": {
+          "parent_page": 77,
+          "withdrawal_page": 1,
+          "seats": 1
+        },
+        "CR12126": {
+          "parent_page": 77,
+          "withdrawal_page": 1,
+          "seats": 4
+        },
+        "CR12226": {
+          "parent_page": 77,
+          "withdrawal_page": 1,
+          "seats": 2
+        },
+        "CR12326": {
+          "parent_page": 78,
+          "withdrawal_page": 1,
+          "seats": 3
+        },
+        "ER11926": {
+          "parent_page": 82,
+          "withdrawal_page": 1,
+          "seats": 2
+        },
+        "ER12026": {
+          "parent_page": 82,
+          "withdrawal_page": 1,
+          "seats": 13
+        },
+        "ER12126": {
+          "parent_page": 82,
+          "withdrawal_page": 1,
+          "seats": 1
+        },
+        "ER12226": {
+          "parent_page": 82,
+          "withdrawal_page": 1,
+          "seats": 1
+        },
+        "ER12326": {
+          "parent_page": 82,
+          "withdrawal_page": 1,
+          "seats": 1
+        },
+        "ER12426": {
+          "parent_page": 82,
+          "withdrawal_page": 1,
+          "seats": 1
+        },
+        "ER12526": {
+          "parent_page": 82,
+          "withdrawal_page": 1,
+          "seats": 1
+        },
+        "ER12626": {
+          "parent_page": 82,
+          "withdrawal_page": 1,
+          "seats": 3
+        },
+        "ER12826": {
+          "parent_page": 82,
+          "withdrawal_page": 1,
+          "seats": 51
+        },
+        "NE10626": {
+          "parent_page": 97,
+          "withdrawal_page": 1,
+          "seats": 3
+        },
+        "NE10726": {
+          "parent_page": 97,
+          "withdrawal_page": 1,
+          "seats": 3
+        },
+        "NE10826": {
+          "parent_page": 97,
+          "withdrawal_page": 2,
+          "seats": 2
+        },
+        "NE10926": {
+          "parent_page": 97,
+          "withdrawal_page": 2,
+          "seats": 5
+        },
+        "NE11026": {
+          "parent_page": 98,
+          "withdrawal_page": 2,
+          "seats": 2
+        },
+        "NE11126": {
+          "parent_page": 98,
+          "withdrawal_page": 2,
+          "seats": 1
+        },
+        "NE11226": {
+          "parent_page": 98,
+          "withdrawal_page": 2,
+          "seats": 2
+        },
+        "NE11426": {
+          "parent_page": 98,
+          "withdrawal_page": 2,
+          "seats": 6
+        },
+        "NE14526": {
+          "parent_page": 102,
+          "withdrawal_page": 2,
+          "seats": 18
+        },
+        "SR11826": {
+          "parent_page": 117,
+          "withdrawal_page": 2,
+          "seats": 7
+        },
+        "SR11926": {
+          "parent_page": 117,
+          "withdrawal_page": 2,
+          "seats": 3
+        },
+        "SR12026": {
+          "parent_page": 117,
+          "withdrawal_page": 2,
+          "seats": 4
+        },
+        "SR12126": {
+          "parent_page": 117,
+          "withdrawal_page": 2,
+          "seats": 4
+        },
+        "SR12226": {
+          "parent_page": 117,
+          "withdrawal_page": 2,
+          "seats": 5
+        },
+        "SR12326": {
+          "parent_page": 117,
+          "withdrawal_page": 2,
+          "seats": 8
+        },
+        "SR12426": {
+          "parent_page": 117,
+          "withdrawal_page": 2,
+          "seats": 1
+        },
+        "SR12526": {
+          "parent_page": 118,
+          "withdrawal_page": 2,
+          "seats": 1
+        },
+        "SR13326": {
+          "parent_page": 119,
+          "withdrawal_page": 2,
+          "seats": 2
+        },
+        "WR12326": {
+          "parent_page": 127,
+          "withdrawal_page": 2,
+          "seats": 25
+        }
+      },
+      "additional": {
+        "NR21226": {
+          "page": 2,
+          "name": "Fire Engine Driver \u2018A\u2019",
+          "department": "CEPTAM, DRDO",
+          "age": [
+            18,
+            27
+          ],
+          "exam_level": "Matriculation (10th)",
+          "counts": [
+            0,
+            0,
+            0,
+            3,
+            1,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "NR21326": {
+          "page": 2,
+          "name": "Firefighter",
+          "department": "CEPTAM, DRDO",
+          "age": [
+            18,
+            27
+          ],
+          "exam_level": "Matriculation (10th)",
+          "counts": [
+            1,
+            0,
+            0,
+            7,
+            0,
+            8,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "NR21426": {
+          "page": 2,
+          "name": "Security Assistant \u2018A\u2019",
+          "department": "CEPTAM, DRDO",
+          "age": [
+            18,
+            27
+          ],
+          "exam_level": "Higher Secondary (10+2)",
+          "counts": [
+            1,
+            0,
+            2,
+            14,
+            0,
+            17,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "NR21526": {
+          "page": 2,
+          "name": "Vehicle Operator \u2018A\u2019",
+          "department": "CEPTAM, DRDO",
+          "age": [
+            18,
+            27
+          ],
+          "exam_level": "Matriculation (10th)",
+          "counts": [
+            5,
+            4,
+            8,
+            51,
+            7,
+            75,
+            4,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "withdrawn_seats": 188,
+      "additional_seats": 104
+    },
+    "missing": [
+      "CR11926",
+      "CR12026",
+      "CR12126",
+      "CR12226",
+      "CR12326",
+      "ER11926",
+      "ER12026",
+      "ER12126",
+      "ER12226",
+      "ER12326",
+      "ER12426",
+      "ER12526",
+      "ER12626",
+      "ER12826",
+      "NE10626",
+      "NE10726",
+      "NE10826",
+      "NE10926",
+      "NE11026",
+      "NE11126",
+      "NE11226",
+      "NE11426",
+      "NE14526",
+      "SR11826",
+      "SR11926",
+      "SR12026",
+      "SR12126",
+      "SR12226",
+      "SR12326",
+      "SR12426",
+      "SR12526",
+      "SR13326",
+      "WR12326"
+    ],
+    "extra": [
+      "NR21226",
+      "NR21326",
+      "NR21426",
+      "NR21526"
+    ],
+    "details": [
+      {
+        "code": "CR10126",
+        "title": "Stenographer Grade - II",
+        "department": "National Seed Research & Training, Centre, Varanasi, Uttar Pradesh",
+        "age": [
+          18,
+          27
+        ],
+        "exam_level": "Higher Secondary (10+2)",
+        "skill_test": true,
+        "portal_active": true,
+        "comparison": "review criteria",
+        "disposition": "review only",
+        "paths": [
+          {
+            "start": 0,
+            "end": 272,
+            "experience_years": null,
+            "review_summary": "Class XII or equivalent plus dictation and transcription standards"
+          }
+        ],
+        "subject_text_sha256": "f569d9b8bbfe5a7cf05e570f18723e6bdd2cc4a09ee609b7a20cc1027051ee55",
+        "common_note_offset": null,
+        "detail_sha256": "a4a9d7d9280d497e5ef28b1d7f46dc5b837deb163388dc106c534c8e573a6675",
+        "utc": "2026-12-21T15:46:15.680533+00:00",
+        "subject_receipt": {
+          "name": "subject-cr10126",
+          "utc": "2026-12-21T15:47:30.715179+00:00",
+          "path": "https://ssc.gov.in/api/admin/5.1/getSubjectById",
+          "sha256": "b848d6a9e686f0dc3677b6cf840e7c7edc60e4580656fce7cff25c7cc6e4d7f0",
+          "size": 588,
+          "status": 200
+        }
+      },
+      {
+        "code": "SR10126",
+        "title": "Navigational Assistant Grade-II",
+        "department": "Directorate of Lighthouses & Lightships, Directorate General of Lighthouses & Lightships, Ministry of Ports, Shipping and Waterways, Chennai",
+        "age": [
+          18,
+          27
+        ],
+        "exam_level": "Higher Secondary (10+2)",
+        "skill_test": false,
+        "portal_active": true,
+        "comparison": "review criteria",
+        "disposition": "review only",
+        "paths": [
+          {
+            "start": 0,
+            "end": 460,
+            "experience_years": 1,
+            "review_summary": "Recognized diploma in specified electronics or telecom fields with qualifying practical experience"
+          }
+        ],
+        "subject_text_sha256": "49d6278026c21b118fbf729fcaec9a701c4f7603bfcc5d9fb17581fb5f50307c",
+        "common_note_offset": null,
+        "detail_sha256": "fa75267a2591b8f9c827260dd4bd6203f6efeba2688c8562b6564f204d120be6",
+        "utc": "2026-12-21T15:46:47.471048+00:00",
+        "subject_receipt": {
+          "name": "subject-sr10126",
+          "utc": "2026-12-21T15:47:31.799852+00:00",
+          "path": "https://ssc.gov.in/api/admin/5.1/getSubjectById",
+          "sha256": "1358b1fdc96dec20dc6e32a1b786c4ef2e8a4119d5bcb4e7aa76e7cac5a87383",
+          "size": 777,
+          "status": 200
+        }
+      },
+      {
+        "code": "SR10226",
+        "title": "Textile Designer",
+        "department": "O/o the Development Commissioner for Handlooms, Weavers' Service Centre, Ministry of Textiles, Chennai",
+        "age": [
+          18,
+          30
+        ],
+        "exam_level": "Higher Secondary (10+2)",
+        "skill_test": false,
+        "portal_active": true,
+        "comparison": "review criteria",
+        "disposition": "review only",
+        "paths": [
+          {
+            "start": 0,
+            "end": 346,
+            "experience_years": 2,
+            "review_summary": "Textile Design degree or specified Fine Arts degree plus relevant design work"
+          },
+          {
+            "start": 350,
+            "end": 683,
+            "experience_years": 3,
+            "review_summary": "Three-year Fine Arts diploma with textile design plus relevant design work"
+          }
+        ],
+        "subject_text_sha256": "f48b2164ef0038077bef5d8a52b05720b86a9e4a2451dbb1dca9dc19a46a1b02",
+        "common_note_offset": null,
+        "detail_sha256": "5727ffbd4413ef4640fd7b2e049c4a52a882895f514594ea05f011f81a47f455",
+        "utc": "2026-12-21T15:46:49.618864+00:00",
+        "subject_receipt": {
+          "name": "subject-sr10226",
+          "utc": "2026-12-21T15:47:32.789132+00:00",
+          "path": "https://ssc.gov.in/api/admin/5.1/getSubjectById",
+          "sha256": "b15998d1621e53e53d53c558fae687558dab5d1a73aa6ce74ddccadd3514d9fa",
+          "size": 1008,
+          "status": 200
+        }
+      },
+      {
+        "code": "SR10326",
+        "title": "Farm Assistant",
+        "department": "Regional Fodder Station, Department of Animal Husbandry and Dairying, Ministry of Fisheries, Animal Husbandry and Dairying, Chennai",
+        "age": [
+          18,
+          25
+        ],
+        "exam_level": "Higher Secondary (10+2)",
+        "skill_test": false,
+        "portal_active": true,
+        "comparison": "review criteria",
+        "disposition": "review only",
+        "paths": [
+          {
+            "start": 0,
+            "end": 232,
+            "experience_years": 1,
+            "review_summary": "Class XII or equivalent, agriculture training or certificate, and farm experience"
+          },
+          {
+            "start": 237,
+            "end": 257,
+            "experience_years": null,
+            "review_summary": "B.Sc Agriculture"
+          }
+        ],
+        "subject_text_sha256": "8263d75e4296dc589bf7c4fced7aa60fd3b7fa0d896c3c4173e6d3656f9650e4",
+        "common_note_offset": null,
+        "detail_sha256": "f3c0dc011ae54f96561153f9190954791f1906d03b9142c99a85d8da4ac11da7",
+        "utc": "2026-12-21T15:46:51.769290+00:00",
+        "subject_receipt": {
+          "name": "subject-sr10326",
+          "utc": "2026-12-21T15:47:33.602378+00:00",
+          "path": "https://ssc.gov.in/api/admin/5.1/getSubjectById",
+          "sha256": "5e348cdc945895414cc819dddea77c135e99d59023bfce8ba68e658ef8f47833",
+          "size": 573,
+          "status": 200
+        }
+      },
+      {
+        "code": "KK11426",
+        "title": "AGRICULTURE ASSISTANT",
+        "department": "",
+        "age": [
+          18,
+          28
+        ],
+        "exam_level": "Higher Secondary (10+2)",
+        "skill_test": false,
+        "portal_active": true,
+        "comparison": "review criteria",
+        "disposition": "cancelled",
+        "paths": [
+          {
+            "start": 0,
+            "end": 34,
+            "experience_years": null,
+            "review_summary": "Agriculture degree or diploma"
+          }
+        ],
+        "subject_text_sha256": "436604875b61b88e9d33d149d7b1654fbd143c652bbde02420365d95c77b7b75",
+        "common_note_offset": null,
+        "detail_sha256": "f83d967a70979b68e0460a5b1a7c78ed5da2368e860f10401d8b25ec360f4a17",
+        "utc": "2026-12-21T15:46:53.905944+00:00",
+        "subject_receipt": {
+          "name": "subject-kk11426",
+          "utc": "2026-12-21T15:47:34.594823+00:00",
+          "path": "https://ssc.gov.in/api/admin/5.1/getSubjectById",
+          "sha256": "8cbdef12bc65795d5b932910cabecb87c6ffefd6318159be3278622208d8d2b6",
+          "size": 350,
+          "status": 200
+        }
+      },
+      {
+        "code": "KK13526",
+        "title": "JUNIOR TECHNICAL OFFICER",
+        "department": "NATIONAL CRIME RECORDS BUREAU",
+        "age": [
+          18,
+          30
+        ],
+        "exam_level": "Higher Secondary (10+2)",
+        "skill_test": false,
+        "portal_active": true,
+        "comparison": "review criteria",
+        "disposition": "cancelled",
+        "paths": [
+          {
+            "start": 0,
+            "end": 210,
+            "experience_years": null,
+            "review_summary": "Specified postgraduate computing or engineering degree"
+          },
+          {
+            "start": 214,
+            "end": 420,
+            "experience_years": 2,
+            "review_summary": "Electronics engineering with programming experience"
+          },
+          {
+            "start": 424,
+            "end": 661,
+            "experience_years": 2,
+            "review_summary": "Specified computing or electronics degree with programming experience"
+          },
+          {
+            "start": 665,
+            "end": 1186,
+            "experience_years": null,
+            "review_summary": "Specified diploma alternatives"
+          },
+          {
+            "start": 1190,
+            "end": 1531,
+            "experience_years": 2,
+            "review_summary": "Electronics diploma with programming experience"
+          }
+        ],
+        "subject_text_sha256": "586dafa2f11d0a6aae4e2f77227225d4610de5fb2e402af7881ee2867757de20",
+        "common_note_offset": 1531,
+        "detail_sha256": "350a77d6e2be6bc3e4e0687dd74e1abf0fefc4c029e13a081da6a00c16255141",
+        "utc": "2026-12-21T15:46:56.059400+00:00",
+        "subject_receipt": {
+          "name": "subject-kk13526",
+          "utc": "2026-12-21T15:47:35.576157+00:00",
+          "path": "https://ssc.gov.in/api/admin/5.1/getSubjectById",
+          "sha256": "7add11cf6abbd9ebc126cdf1de24fbecf0830efdbf84d33147a52dd50669fdc5",
+          "size": 1987,
+          "status": 200
+        }
+      },
+      {
+        "code": "NR21226",
+        "title": "Fire Engine Driver \u2018A\u2019",
+        "department": "CEPTAM, DRDO",
+        "age": [
+          18,
+          27
+        ],
+        "exam_level": "Matriculation (10th)",
+        "skill_test": true,
+        "portal_active": true,
+        "comparison": "missing original",
+        "disposition": "review only",
+        "paths": [
+          {
+            "start": 0,
+            "end": 1922,
+            "experience_years": null,
+            "review_summary": "Class X, driving licence, traffic knowledge, physical standards and driving test"
+          }
+        ],
+        "subject_text_sha256": "b143a81233c5462ee5dfe61652ec7a43d5a327a8a647eb797feaa8f799c2288e",
+        "common_note_offset": null,
+        "detail_sha256": "244b1f1430c4b2929dc11ec84967858ba0f12fc75b017ba34fbfbdf7c1a2f82b",
+        "utc": "2026-12-21T15:46:58.226795+00:00",
+        "subject_receipt": {
+          "name": "subject-nr21226",
+          "utc": "2026-12-21T15:47:36.565684+00:00",
+          "path": "https://ssc.gov.in/api/admin/5.1/getSubjectById",
+          "sha256": "ebcc49c663eb8c2f526556d6a351ff07ce80844928a92d3e277c6b71720f6d5e",
+          "size": 2285,
+          "status": 200
+        },
+        "addendum_comparison": "review criteria"
+      }
+    ],
+    "base_fields": {
+      "CR10126": [
+        75,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "CR10226": [
+        75,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "CR10426": [
+        75,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "CR10526": [
+        75,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "CR10626": [
+        75,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "CR10726": [
+        75,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "CR10826": [
+        76,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "CR10926": [
+        76,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "CR11026": [
+        76,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "CR11126": [
+        76,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "CR11226": [
+        76,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "CR11326": [
+        76,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "CR11426": [
+        76,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "CR11526": [
+        77,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "CR11626": [
+        77,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "CR11726": [
+        77,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "CR11826": [
+        77,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "CR11926": [
+        77,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "CR12026": [
+        77,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "CR12126": [
+        77,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "CR12226": [
+        77,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "CR12326": [
+        78,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "CR12426": [
+        78,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "CR12526": [
+        78,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "CR12626": [
+        78,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "CR12726": [
+        78,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "CR12826": [
+        78,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "CR12926": [
+        78,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "CR13026": [
+        78,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "CR13126": [
+        79,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "CR13226": [
+        79,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "CR13326": [
+        79,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "CR13426": [
+        79,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "CR13526": [
+        79,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "CR13626": [
+        79,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "CR13726": [
+        80,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "CR13826": [
+        80,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "CR13926": [
+        80,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "ER10126": [
+        80,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "ER10226": [
+        80,
+        18,
+        27,
+        "Graduation & Above"
+      ],
+      "ER10326": [
+        80,
+        18,
+        27,
+        "Graduation & Above"
+      ],
+      "ER10426": [
+        80,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "ER10526": [
+        80,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "ER10626": [
+        80,
+        18,
+        27,
+        "Graduation & Above"
+      ],
+      "ER10726": [
+        81,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "ER10826": [
+        81,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "ER10926": [
+        81,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "ER11126": [
+        81,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "ER11326": [
+        81,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "ER11426": [
+        81,
+        22,
+        28,
+        "Graduation & Above"
+      ],
+      "ER11526": [
+        81,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "ER11626": [
+        81,
+        18,
+        28,
+        "Higher Secondary (10+2)"
+      ],
+      "ER11726": [
+        81,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "ER11826": [
+        82,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "ER11926": [
+        82,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "ER12026": [
+        82,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "ER12126": [
+        82,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "ER12226": [
+        82,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "ER12326": [
+        82,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "ER12426": [
+        82,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "ER12526": [
+        82,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "ER12626": [
+        82,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "ER12726": [
+        82,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "ER12826": [
+        82,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "ER12926": [
+        82,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "ER13026": [
+        83,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "ER13126": [
+        83,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "ER13226": [
+        83,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "ER13326": [
+        83,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "ER13426": [
+        83,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "ER13526": [
+        83,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "ER13626": [
+        83,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "ER13726": [
+        83,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "ER13826": [
+        83,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "ER13926": [
+        83,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "ER14026": [
+        84,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "ER14126": [
+        84,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "ER14226": [
+        84,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "ER14326": [
+        84,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "ER14426": [
+        84,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "ER14526": [
+        84,
+        18,
+        27,
+        "Graduation & Above"
+      ],
+      "KK10126": [
+        84,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "KK10226": [
+        85,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "KK10326": [
+        85,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "KK10426": [
+        85,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "KK10526": [
+        85,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "KK10626": [
+        85,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "KK10726": [
+        85,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "KK10826": [
+        85,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "KK10926": [
+        85,
+        18,
+        25,
+        "Graduation & Above"
+      ],
+      "KK11026": [
+        86,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "KK11226": [
+        86,
+        18,
+        27,
+        "Graduation & Above"
+      ],
+      "KK11326": [
+        86,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "KK11426": [
+        86,
+        18,
+        28,
+        "Higher Secondary (10+2)"
+      ],
+      "KK11526": [
+        86,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "KK11626": [
+        86,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "KK11726": [
+        86,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "KK11826": [
+        87,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "KK11926": [
+        87,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "KK12026": [
+        87,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "KK12126": [
+        87,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "KK12226": [
+        87,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "KK12326": [
+        88,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "KK12426": [
+        88,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "KK12526": [
+        88,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "KK12626": [
+        88,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "KK12726": [
+        88,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "KK12826": [
+        89,
+        18,
+        27,
+        "Graduation & Above"
+      ],
+      "KK12926": [
+        89,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "KK13026": [
+        89,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "KK13126": [
+        89,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "KK13226": [
+        89,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "KK13326": [
+        89,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "KK13426": [
+        89,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "KK13526": [
+        89,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "KK13626": [
+        89,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "KK13726": [
+        89,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "KK13826": [
+        90,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "KK13926": [
+        90,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "KK14026": [
+        90,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "KK14126": [
+        90,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "KK14226": [
+        90,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "KK14326": [
+        90,
+        18,
+        25,
+        "Graduation & Above"
+      ],
+      "MP10126": [
+        91,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "MP10226": [
+        91,
+        21,
+        28,
+        "Higher Secondary (10+2)"
+      ],
+      "MP10326": [
+        91,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "MP10426": [
+        91,
+        20,
+        25,
+        "Matriculation (10th)"
+      ],
+      "MP10526": [
+        91,
+        18,
+        27,
+        "Graduation & Above"
+      ],
+      "MP10626": [
+        91,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "MP10726": [
+        92,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "MP10826": [
+        92,
+        20,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "MP10926": [
+        92,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "MP11026": [
+        92,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "MP11126": [
+        92,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "MP11226": [
+        92,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "MP11326": [
+        93,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "MP11426": [
+        93,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "MP11526": [
+        93,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "MP11626": [
+        93,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "MP11726": [
+        93,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "MP11826": [
+        93,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "MP11926": [
+        94,
+        18,
+        35,
+        "Graduation & Above"
+      ],
+      "MP12026": [
+        94,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "MP12126": [
+        94,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "MP12226": [
+        94,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "MP12326": [
+        94,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "MP12426": [
+        94,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "MP12526": [
+        94,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "MP12626": [
+        95,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "MP12726": [
+        95,
+        21,
+        28,
+        "Higher Secondary (10+2)"
+      ],
+      "MP12826": [
+        95,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "MP12926": [
+        95,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "MP13026": [
+        95,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "MP13126": [
+        95,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "MP13226": [
+        95,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "MP13326": [
+        96,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "MP13426": [
+        96,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "MP13526": [
+        96,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "MP13626": [
+        96,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "MP13726": [
+        96,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "MP13826": [
+        96,
+        18,
+        25,
+        "Graduation & Above"
+      ],
+      "MP13926": [
+        96,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "MP14026": [
+        97,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "NE10126": [
+        97,
+        18,
+        27,
+        "Graduation & Above"
+      ],
+      "NE10226": [
+        97,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "NE10326": [
+        97,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "NE10426": [
+        97,
+        21,
+        28,
+        "Higher Secondary (10+2)"
+      ],
+      "NE10526": [
+        97,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "NE10626": [
+        97,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "NE10726": [
+        97,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "NE10826": [
+        97,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE10926": [
+        97,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE11026": [
+        98,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "NE11126": [
+        98,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "NE11226": [
+        98,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "NE11326": [
+        98,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "NE11426": [
+        98,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "NE11526": [
+        98,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE11626": [
+        98,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE11726": [
+        98,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE11826": [
+        98,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE11926": [
+        99,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE12026": [
+        99,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE12126": [
+        99,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE12226": [
+        99,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE12326": [
+        99,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE12426": [
+        99,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE12526": [
+        99,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE12626": [
+        99,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE12726": [
+        100,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE12826": [
+        100,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE12926": [
+        100,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE13026": [
+        100,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE13126": [
+        100,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE13226": [
+        100,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE13326": [
+        100,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE13426": [
+        101,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE13526": [
+        101,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE13626": [
+        101,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE13726": [
+        101,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE13826": [
+        101,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE13926": [
+        101,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE14026": [
+        101,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE14126": [
+        102,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE14226": [
+        102,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE14326": [
+        102,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE14426": [
+        102,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NE14526": [
+        102,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "NR10126": [
+        102,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NR10226": [
+        102,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "NR10326": [
+        103,
+        18,
+        25,
+        "Graduation & Above"
+      ],
+      "NR10426": [
+        103,
+        18,
+        25,
+        "Graduation & Above"
+      ],
+      "NR10526": [
+        103,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "NR10626": [
+        103,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "NR10726": [
+        103,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "NR10826": [
+        104,
+        18,
+        27,
+        "Graduation & Above"
+      ],
+      "NR10926": [
+        104,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "NR11026": [
+        104,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "NR11126": [
+        104,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "NR11226": [
+        104,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "NR11326": [
+        104,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NR11426": [
+        104,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NR11526": [
+        104,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NR11626": [
+        105,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "NR11726": [
+        105,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "NR11826": [
+        105,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NR11926": [
+        105,
+        18,
+        25,
+        "Graduation & Above"
+      ],
+      "NR12126": [
+        105,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "NR12226": [
+        105,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "NR12326": [
+        105,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NR12426": [
+        105,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NR12526": [
+        106,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "NR12626": [
+        106,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NR12726": [
+        106,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NR12826": [
+        106,
+        18,
+        27,
+        "Graduation & Above"
+      ],
+      "NR12926": [
+        106,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "NR13026": [
+        106,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "NR13626": [
+        106,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "NR13726": [
+        107,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "NR14726": [
+        107,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NR14826": [
+        107,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NR14926": [
+        107,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NR15026": [
+        107,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NR15126": [
+        108,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NR15226": [
+        108,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NR15326": [
+        108,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NR15426": [
+        108,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NR15526": [
+        108,
+        18,
+        27,
+        "Graduation & Above"
+      ],
+      "NR15626": [
+        108,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "NR18726": [
+        108,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NR18826": [
+        109,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "NR18926": [
+        109,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NR19026": [
+        109,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "NR19226": [
+        109,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "NR19326": [
+        109,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "NR19426": [
+        109,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NR19826": [
+        109,
+        20,
+        25,
+        "Graduation & Above"
+      ],
+      "NW10126": [
+        109,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NW10226": [
+        110,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NW10326": [
+        110,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NW10426": [
+        110,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NW10526": [
+        110,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NW10626": [
+        110,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "NW10726": [
+        110,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "NW10826": [
+        110,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "NW10926": [
+        111,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "NW11026": [
+        111,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NW11126": [
+        111,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NW11226": [
+        111,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NW11326": [
+        111,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NW11426": [
+        111,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NW11526": [
+        111,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "NW11626": [
+        111,
+        18,
+        28,
+        "Graduation & Above"
+      ],
+      "NW11726": [
+        111,
+        18,
+        28,
+        "Graduation & Above"
+      ],
+      "NW11826": [
+        111,
+        18,
+        28,
+        "Graduation & Above"
+      ],
+      "NW11926": [
+        112,
+        18,
+        28,
+        "Graduation & Above"
+      ],
+      "NW12026": [
+        112,
+        18,
+        28,
+        "Graduation & Above"
+      ],
+      "NW12126": [
+        112,
+        18,
+        28,
+        "Graduation & Above"
+      ],
+      "NW12226": [
+        112,
+        18,
+        28,
+        "Graduation & Above"
+      ],
+      "NW12326": [
+        112,
+        18,
+        28,
+        "Graduation & Above"
+      ],
+      "NW12426": [
+        112,
+        18,
+        28,
+        "Graduation & Above"
+      ],
+      "NW12526": [
+        112,
+        18,
+        28,
+        "Graduation & Above"
+      ],
+      "NW12626": [
+        112,
+        18,
+        28,
+        "Graduation & Above"
+      ],
+      "NW12726": [
+        112,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "NW12826": [
+        112,
+        18,
+        25,
+        "Graduation & Above"
+      ],
+      "NW12926": [
+        113,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "NW13026": [
+        113,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NW13126": [
+        113,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NW13226": [
+        113,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "NW13326": [
+        113,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "SR10126": [
+        114,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "SR10226": [
+        114,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "SR10326": [
+        114,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "SR10426": [
+        114,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "SR10526": [
+        114,
+        21,
+        28,
+        "Higher Secondary (10+2)"
+      ],
+      "SR10626": [
+        115,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "SR10726": [
+        115,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "SR10826": [
+        115,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "SR10926": [
+        115,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "SR11026": [
+        115,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "SR11126": [
+        115,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "SR11226": [
+        115,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "SR11326": [
+        115,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "SR11426": [
+        116,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "SR11526": [
+        116,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "SR11626": [
+        116,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "SR11726": [
+        116,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "SR11826": [
+        117,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "SR11926": [
+        117,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "SR12026": [
+        117,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "SR12126": [
+        117,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "SR12226": [
+        117,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "SR12326": [
+        117,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "SR12426": [
+        117,
+        18,
+        27,
+        "Graduation & Above"
+      ],
+      "SR12526": [
+        118,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "SR12626": [
+        118,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "SR12726": [
+        118,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "SR12826": [
+        118,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "SR12926": [
+        118,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "SR13026": [
+        119,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "SR13126": [
+        119,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "SR13226": [
+        119,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "SR13326": [
+        119,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "SR13426": [
+        119,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "SR13526": [
+        119,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "SR13626": [
+        120,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "SR13726": [
+        120,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "SR13826": [
+        120,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "SR13926": [
+        120,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "SR14026": [
+        120,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "SR14126": [
+        121,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "SR14226": [
+        121,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "SR14326": [
+        121,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "SR14426": [
+        121,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "SR14526": [
+        122,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "SR14626": [
+        122,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "SR14726": [
+        122,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "WR10126": [
+        122,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "WR10226": [
+        122,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "WR10326": [
+        123,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "WR10426": [
+        123,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "WR10526": [
+        123,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "WR10626": [
+        123,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "WR10726": [
+        123,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "WR10826": [
+        124,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "WR10926": [
+        124,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "WR11026": [
+        124,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "WR11126": [
+        124,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "WR11226": [
+        124,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "WR11326": [
+        125,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "WR11426": [
+        125,
+        21,
+        27,
+        "Graduation & Above"
+      ],
+      "WR11526": [
+        125,
+        21,
+        27,
+        "Graduation & Above"
+      ],
+      "WR11626": [
+        125,
+        21,
+        27,
+        "Graduation & Above"
+      ],
+      "WR11726": [
+        125,
+        21,
+        27,
+        "Graduation & Above"
+      ],
+      "WR11826": [
+        126,
+        21,
+        27,
+        "Graduation & Above"
+      ],
+      "WR11926": [
+        126,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "WR12026": [
+        126,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "WR12126": [
+        126,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "WR12226": [
+        127,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "WR12326": [
+        127,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "WR12426": [
+        127,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "WR12526": [
+        127,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "WR12726": [
+        127,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "WR12826": [
+        127,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "WR12926": [
+        128,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "WR13026": [
+        128,
+        18,
+        27,
+        "Graduation & Above"
+      ],
+      "WR13126": [
+        128,
+        18,
+        27,
+        "Graduation & Above"
+      ],
+      "WR13226": [
+        128,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "WR13326": [
+        128,
+        18,
+        30,
+        "Higher Secondary (10+2)"
+      ],
+      "WR13426": [
+        128,
+        18,
+        25,
+        "Matriculation (10th)"
+      ],
+      "WR13526": [
+        128,
+        21,
+        28,
+        "Higher Secondary (10+2)"
+      ],
+      "WR13626": [
+        128,
+        23,
+        28,
+        "Graduation & Above"
+      ],
+      "WR13726": [
+        128,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "WR13826": [
+        129,
+        18,
+        27,
+        "Matriculation (10th)"
+      ],
+      "WR13926": [
+        129,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "WR14026": [
+        129,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ],
+      "WR14126": [
+        129,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "WR14226": [
+        129,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "WR14326": [
+        129,
+        18,
+        27,
+        "Graduation & Above"
+      ],
+      "WR14426": [
+        129,
+        18,
+        25,
+        "Higher Secondary (10+2)"
+      ],
+      "WR14526": [
+        129,
+        18,
+        30,
+        "Graduation & Above"
+      ],
+      "WR14626": [
+        129,
+        18,
+        27,
+        "Higher Secondary (10+2)"
+      ]
+    }
+  },
+  "anakapalli": {
+    "queries": [
+      {
+        "url": "https://anakapalli.ap.gov.in/?s=recruitment",
+        "receipt": {
+          "name": "anak-search",
+          "utc": "2026-12-21T12:24:16.577137+00:00",
+          "path": "https://anakapalli.ap.gov.in/",
+          "sha256": "e1c517e83d5664dd4769b33e4b3b86498644b4840766cf85ac3b29fb836136e6",
+          "size": 127800,
+          "status": 200
+        }
+      },
+      {
+        "url": "https://anakapalli.ap.gov.in/?s=DCHS",
+        "receipt": {
+          "name": "anak-office",
+          "utc": "2026-12-21T12:24:18.717837+00:00",
+          "path": "https://anakapalli.ap.gov.in/",
+          "sha256": "f3727f8fb792381016d22a2d189a630577ef3dd8715bbd99492013d6036b46c5",
+          "size": 127764,
+          "status": 200
+        }
+      },
+      {
+        "url": "https://anakapalli.ap.gov.in/page/2/?s=recruitment",
+        "receipt": {
+          "name": "anak-search-2",
+          "utc": "2026-12-21T12:26:09.034134+00:00",
+          "path": "https://anakapalli.ap.gov.in/page/2/",
+          "sha256": "0f7ad006803a21171f39c1b8f86cdcf4e0a911cfe0c7a9f347399c803f71ce62",
+          "size": 127912,
+          "status": 200
+        }
+      },
+      {
+        "url": "https://anakapalli.ap.gov.in/page/2/?s=DCHS",
+        "receipt": {
+          "name": "anak-office-2",
+          "utc": "2026-12-21T12:26:14.112387+00:00",
+          "path": "https://anakapalli.ap.gov.in/page/2/",
+          "sha256": "eb56b2fb903022d6a3e7424d3ac7dd0b7e5cf21f435902f761f153128923ea37",
+          "size": 128855,
+          "status": 200
+        }
+      },
+      {
+        "url": "https://anakapalli.ap.gov.in/page/3/?s=recruitment",
+        "receipt": {
+          "name": "anak-search-3",
+          "utc": "2026-12-21T12:27:20.324955+00:00",
+          "path": "https://anakapalli.ap.gov.in/page/3/",
+          "sha256": "e53f66e708b6fa82ef5b710f95f14ae84b0c86c6d9b01761aed91a113f93e205",
+          "size": 127774,
+          "status": 200
+        }
+      },
+      {
+        "url": "https://anakapalli.ap.gov.in/page/3/?s=DCHS",
+        "receipt": {
+          "name": "anak-office-3",
+          "utc": "2026-12-21T12:27:23.544586+00:00",
+          "path": "https://anakapalli.ap.gov.in/page/3/",
+          "sha256": "748582fb6db1a52941ebbd1eef2d7b1a05aaed5422cac75d0dfad060b0194425",
+          "size": 127948,
+          "status": 200
+        }
+      },
+      {
+        "url": "https://anakapalli.ap.gov.in/page/4/?s=recruitment",
+        "receipt": {
+          "name": "anak-search-4",
+          "utc": "2026-12-21T12:28:11.763585+00:00",
+          "path": "https://anakapalli.ap.gov.in/page/4/",
+          "sha256": "895fd6f333b7790d6e33195ae6478c5362f9ba1e89ffa905c6538e6d925dca00",
+          "size": 127869,
+          "status": 200
+        }
+      }
+    ],
+    "hits": {
+      "https://anakapalli.ap.gov.in/document/dmho-notification-for-ashas-recruitment/": {
+        "title": "DM&HO Notification for ASHAs Recruitment",
+        "queries": [
+          "https://anakapalli.ap.gov.in/?s=recruitment"
+        ],
+        "kind": "lead"
+      },
+      "https://anakapalli.ap.gov.in/document/dchs-district-outsourcing-basis-recruitment/": {
+        "title": "DCHS \u2013 Recruitment on Contract Basis Posts in Alcohol and Drug De-Addiction Center",
+        "queries": [
+          "https://anakapalli.ap.gov.in/?s=recruitment",
+          "https://anakapalli.ap.gov.in/?s=DCHS"
+        ],
+        "kind": "lead"
+      },
+      "https://anakapalli.ap.gov.in/document/short-tender-on-medical-equipment-dchs-anakapalli/": {
+        "title": "SHORT TENDER ON MEDICAL EQUIPMENT \u2013 DCHS ANAKAPALLI",
+        "queries": [
+          "https://anakapalli.ap.gov.in/?s=DCHS"
+        ],
+        "kind": "procurement"
+      },
+      "https://anakapalli.ap.gov.in/document/recruitment-notification-for-state-gst/": {
+        "title": "Recruitment Notification For State GST",
+        "queries": [
+          "https://anakapalli.ap.gov.in/page/2/?s=recruitment"
+        ],
+        "kind": "lead"
+      },
+      "https://anakapalli.ap.gov.in/document/notification-for-recruitment-of-following-posts-in-specilized-adoption-agency-children-homes-kasimkota-narsipatnam-anakapalli-district/": {
+        "title": "NOTIFICATION FOR RECRUITMENT OF FOLLOWING POSTS IN SPECILIZED ADOPTION AGENCY & CHILDREN HOMES (KASIMKOTA & NARSIPATNAM ) ANAKAPALLI DISTRICT",
+        "queries": [
+          "https://anakapalli.ap.gov.in/page/2/?s=recruitment"
+        ],
+        "kind": "lead"
+      },
+      "https://anakapalli.ap.gov.in/document/dchs-short-tender-notification/": {
+        "title": "Dchs Short Tender Notification",
+        "queries": [
+          "https://anakapalli.ap.gov.in/page/2/?s=DCHS"
+        ],
+        "kind": "procurement"
+      },
+      "https://anakapalli.ap.gov.in/district-officers/": {
+        "title": "District Officers",
+        "queries": [
+          "https://anakapalli.ap.gov.in/page/2/?s=DCHS"
+        ],
+        "kind": "review"
+      },
+      "https://anakapalli.ap.gov.in/document/govt-medical-collegepaderu-recruitment-notification/": {
+        "title": "Govt Medical College,Paderu: Recruitment Notification",
+        "queries": [
+          "https://anakapalli.ap.gov.in/page/3/?s=recruitment"
+        ],
+        "kind": "lead"
+      },
+      "https://anakapalli.ap.gov.in/document/recruitment-notification-of-women-development-and-child-welfare-department/": {
+        "title": "RECRUITMENT NOTIFICATION OF WOMEN DEVELOPMENT AND CHILD WELFARE DEPARTMENT",
+        "queries": [
+          "https://anakapalli.ap.gov.in/page/3/?s=recruitment"
+        ],
+        "kind": "lead"
+      },
+      "https://anakapalli.ap.gov.in/health/": {
+        "title": "Health",
+        "queries": [
+          "https://anakapalli.ap.gov.in/page/3/?s=DCHS"
+        ],
+        "kind": "review"
+      },
+      "https://anakapalli.ap.gov.in/document/recruitment-notification-for-ddrc-indian-red-cross-society-anakapalli/": {
+        "title": "Recruitment Notification for DDRC Indian Red Cross Society Anakapalli",
+        "queries": [
+          "https://anakapalli.ap.gov.in/page/4/?s=recruitment"
+        ],
+        "kind": "lead"
+      },
+      "https://anakapalli.ap.gov.in/document/recruitment-notification-to-fillup-vacant-posts-under-mission-vatsalya-scheme/": {
+        "title": "RECRUITMENT NOTIFICATION TO FILLUP VACANT POSTS UNDER MISSION VATSALYA SCHEME",
+        "queries": [
+          "https://anakapalli.ap.gov.in/page/4/?s=recruitment"
+        ],
+        "kind": "lead"
+      }
+    },
+    "example": {
+      "name": "district-pdf-1",
+      "utc": "2026-12-21T12:28:12.387420+00:00",
+      "path": "https://cdn.s3waas.gov.in/s392fb0c6d1758261f10d052e6e2c1123c/uploads/2025/01/2025010366.pdf",
+      "sha256": "22d88b5c8318f427c45b1e83fd009353fb5737592c9a7940b490e9b048a1e011",
+      "size": 235037,
+      "status": 200
+    },
+    "notified": {
+      "SAA": 6,
+      "Kasimkota": 5,
+      "Narsipatnam": 5
+    },
+    "allocations": [
+      {
+        "role": "Manager",
+        "site": "SAA",
+        "seats": 1,
+        "mode": "contract",
+        "page": 1,
+        "disposition": "verify employer"
+      },
+      {
+        "role": "Doctor",
+        "site": "SAA",
+        "seats": 1,
+        "mode": "part time",
+        "page": 2,
+        "disposition": "verify employer"
+      },
+      {
+        "role": "Ayah",
+        "site": "SAA",
+        "seats": 3,
+        "mode": "contract",
+        "page": 2,
+        "disposition": "verify employer"
+      },
+      {
+        "role": "Chowkidar",
+        "site": "SAA",
+        "seats": 1,
+        "mode": "contract",
+        "page": 2,
+        "disposition": "verify employer"
+      },
+      {
+        "role": "Cook",
+        "site": "Kasimkota",
+        "seats": 2,
+        "mode": "outsourced",
+        "page": 5,
+        "disposition": "exclude"
+      },
+      {
+        "role": "Helper cum Night Watchmen",
+        "site": "Kasimkota",
+        "seats": 1,
+        "mode": "outsourced",
+        "page": 5,
+        "disposition": "exclude"
+      },
+      {
+        "role": "House Keeper",
+        "site": "Kasimkota",
+        "seats": 1,
+        "mode": "outsourced",
+        "page": 6,
+        "disposition": "exclude"
+      },
+      {
+        "role": "Music Teacher",
+        "site": "Kasimkota",
+        "seats": 1,
+        "mode": "part time",
+        "page": 6,
+        "disposition": "verify employer"
+      },
+      {
+        "role": "Cook",
+        "site": "Narsipatnam",
+        "seats": 1,
+        "mode": "outsourced",
+        "page": 5,
+        "disposition": "exclude"
+      },
+      {
+        "role": "Helper cum Night Watchmen",
+        "site": "Narsipatnam",
+        "seats": 1,
+        "mode": "outsourced",
+        "page": 5,
+        "disposition": "exclude"
+      },
+      {
+        "role": "Helper",
+        "site": "Narsipatnam",
+        "seats": 1,
+        "mode": "outsourced",
+        "page": 5,
+        "disposition": "exclude"
+      },
+      {
+        "role": "House Keeper",
+        "site": "Narsipatnam",
+        "seats": 1,
+        "mode": "outsourced",
+        "page": 6,
+        "disposition": "exclude"
+      },
+      {
+        "role": "Music Teacher",
+        "site": "Narsipatnam",
+        "seats": 1,
+        "mode": "part time",
+        "page": 6,
+        "disposition": "verify employer"
+      }
+    ],
+    "limitations": "Historical visual annotations. Verify appointing entity. See p8 female-only condition except Doctor. Music Teacher experience threshold and scoring need review."
+  }
+}

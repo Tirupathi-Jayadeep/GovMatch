@@ -1,0 +1,15 @@
+{% extends "admin/change_form.html" %}
+{% block content %}
+{{ block.super }}
+{% if original and perms.recruitment.publish_notification %}
+<div class="module aligned">
+    <h2>Ingestion review</h2>
+    <p>Current decision: <strong>{{ original.get_review_state_display }}</strong>. Save any criteria corrections before reviewing. Every post must be verified before publication.</p>
+    <form method="post" action="{% url 'recruitment:review_notification' original.pk %}">{% csrf_token %}
+        <input type="hidden" name="review_fingerprint" value="{{ original.review_fingerprint }}">
+        <button type="submit" name="decision" value="approve">Approve and publish notification</button>
+        <button type="submit" name="decision" value="reject">Reject notification</button>
+    </form>
+</div>
+{% endif %}
+{% endblock %}
