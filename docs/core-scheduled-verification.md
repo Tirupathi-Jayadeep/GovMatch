@@ -20,7 +20,14 @@ There were 12,197 definite availability answers and 18 unresolved checks. Missin
 
 ## How to check a run
 
-From 26 December 2026 the existing Windows task `GovMatch-Local-Daily-Ingestion` runs `scripts/daily_ingestion.py` daily at 21:00 IST using the signed-in user's limited account. Wake-to-run and start-when-available are enabled. The first follow-up is at 21:15 IST. Wait for completion before verifying the receipt.
+The Windows task `GovMatch-Local-Daily-Ingestion` runs `scripts/daily_ingestion.py` daily at 21:00 IST using the signed-in user's limited account. Wake-to-run and start-when-available are enabled. The 26 December follow-up was a one-time check. Wait for completion before verifying the receipt.
+
+New receipts record the Python launch before Django setup and the start of database
+preflight separately. The scheduler check still requires launch within two minutes
+of the Windows start. A matching time alone cannot establish the trigger type.
+After resume, the monitor allows up to five minutes for a configured core listing
+host to resolve. A timeout still leads to normal source checks and explicit errors.
+This probe neither fetches documents nor changes source access rules.
 
 ```powershell
 $info = Get-ScheduledTaskInfo -TaskName GovMatch-Local-Daily-Ingestion

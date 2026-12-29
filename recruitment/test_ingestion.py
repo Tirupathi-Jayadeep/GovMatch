@@ -129,6 +129,36 @@ class IngestionFixtures(TestCase):
 
 
 class SourceScraperTests(IngestionFixtures):
+    def test_ssc_large_first_page_keeps_ingestion_bounded_and_monitor_offsets_consistent(self):
+        from recruitment.management.commands import monitor_ssc
+
+        requests = []
+
+        def handler(request):
+            response = self.response(request)
+            if request.url.path.endswith("/robots.txt"):
+                return response
+            page = int(request.url.params["page"])
+            requests.append((page, int(request.url.params["limit"])))
+            payload = response.json()
+            payload["paginate"] = {"currentPage": page, "totalRecords": 101, "totalPerpage": "100"}
+            template = payload["data"][0]
+            payload["data"] = [
+                dict(template, id=str(i), attachments=[dict(
+                    template["attachments"][0], attIdtyfrId=str(i),
+                    path=f"uploads/masterData/NoticeBoards/job{i}.pdf",
+                )]) for i in (range(100) if page == 1 else [100])
+            ]
+            return httpx.Response(200, json=payload)
+
+        scraper = SCRAPERS["SSC"](client=self.http_client(handler))
+        self.assertEqual(len(scraper.scrape()), 30)
+        self.assertEqual(scraper.window, {"rows": 30, "total": 101})
+        with patch.object(monitor_ssc, "BASELINE", "0"):
+            report = monitor_ssc.scan(self.http_client(handler), None, full=True)
+        self.assertEqual(report["summary"]["rows"], 101)
+        self.assertEqual(requests, [(1, 15), (1, 15), (2, 100), (1, 100)])
+
     def test_board_rejects_overlaps_and_unbound_attachments(self):
         def handler(request):
             response = self.response(request)

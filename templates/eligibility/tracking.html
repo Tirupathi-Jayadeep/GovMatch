@@ -2,9 +2,28 @@
 {% block title %}Track {{ post.post_name }} — GovMatch{% endblock %}
 {% block content %}
 <div class="page-header"><h1 class="page-title">Track {{ post.post_name }}</h1><p class="page-description">{{ post.notification.title }} · {{ post.notification.availability }}</p></div>
+{% if result.result_status != "applied" and post.notification.review_state == "approved" and post.notification.availability == "Open" %}
+<div class="match-meta"><strong>Apply by {{ post.notification.deadline_label }}</strong>
+{% if post.notification.application_link %}<a href="{{ post.notification.application_link }}" rel="noreferrer">Official application portal</a>{% endif %}
+</div>
+{% include "recruitment/deadline_calendar.html" with notice=post.notification only %}
+{% endif %}
 {% if result.result_status == "applied" %}
 <section class="panel" id="preparation">
   <h2 class="panel-title">Preparation for {{ post.post_name }}</h2>
+  {% if result.notice_available and post.notification.status != 'cancelled' and post.notification.status != 'error' %}
+  <fieldset class="study-plan" hidden>
+    <legend>My study plan</legend>
+    <p>These are personal planning suggestions. Check the official notice for requirements. To save progress in your notes, keep the status Applied and choose Save tracking information.</p>
+    <label><input type="checkbox"> Keep a copy of the submitted application</label>
+    <label><input type="checkbox"> Check selection stages and dates in the official notice</label>
+    <label><input type="checkbox"> Review the syllabus or role requirements</label>
+    <label><input type="checkbox"> Plan a practice session or interview rehearsal</label>
+    <label><input type="checkbox"> Gather the documents required for verification</label>
+    <output aria-live="polite"></output>
+    <a href="#id_application_notes">Review notes and save</a>
+  </fieldset>
+  {% endif %}
   {% if selection.steps %}
     <h3>GovMatch preparation checklist</h3>
     {% if selection.form %}<p><a href="{{ selection.form }}" rel="noreferrer">Check your district application form</a></p>{% endif %}

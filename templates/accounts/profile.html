@@ -15,7 +15,7 @@
 
 {% if saved %}
 <div class="alert alert-success">
-    <strong>Profile saved successfully.</strong>
+    <strong>Profile saved successfully.</strong> <a href="{% url 'eligibility:discover' %}?profile={{ profile.pk }}">Find jobs with these details</a>
 </div>
 {% endif %}
 
@@ -41,12 +41,28 @@
         <h2 class="profile-summary-title">Profile Summary</h2>
         <div class="completion-wrap">
             <span class="completion-label">Profile Completion &mdash; <strong>{{ completion_pct }}%</strong></span>
-            <div class="completion-bar">
-                <div class="completion-bar-fill" style="width: {{ completion_pct }}%;"></div>
-            </div>
+            <progress aria-label="Saved profile completion" max="100" value="{{ completion_pct }}"></progress>
         </div>
     </div>
 
+    {% if completion_pct < 100 %}
+    <div class="profile-gaps">
+        <strong>Details to review</strong>
+        <p>Select a field to complete it. Leave anything that doesn’t apply blank. A complete profile doesn’t guarantee eligibility.</p>
+        <div class="match-meta">
+            {% if not profile.full_name %}<a href="#full_name">Full name</a>{% endif %}
+            {% if not profile.dob %}<a href="#dob">Date of birth</a>{% endif %}
+            {% if not profile.gender %}<a href="#gender">Gender</a>{% endif %}
+            {% if not profile.category %}<a href="#category">Category</a>{% endif %}
+            {% if not profile.state %}<a href="#state">State</a>{% endif %}
+            {% if not profile.education_level %}<a href="#education_level">Education level</a>{% endif %}
+            {% if not profile.degree %}<a href="#degree">Degree</a>{% endif %}
+            {% if not profile.branch %}<a href="#branch">Branch</a>{% endif %}
+            {% if profile.percentage == None and profile.cgpa == None %}<a href="#percentage">Percentage or CGPA</a>{% endif %}
+            {% if not profile.preferred_sectors %}<a href="#sector-tags-container">Preferred sectors</a>{% endif %}
+        </div>
+    </div>
+    {% endif %}
     <div class="profile-summary-grid">
         <div class="summary-item">
             <span class="summary-label">Full Name</span>

@@ -12,6 +12,29 @@ from scripts.daily_sources import comparison_snapshot, daily_sources
 
 
 class SourceContinuityTests(SimpleTestCase):
+    @patch("scripts.daily_sources.time.sleep")
+    @patch("scripts.daily_sources.socket.getaddrinfo")
+    def test_resume_waits_for_dns_without_requiring_every_source(self, resolve, sleep):
+        from scripts.daily_sources import wait_for_network
+
+        resolve.side_effect = [OSError(), OSError(), OSError(), [object()]]
+        self.assertEqual(wait_for_network(["SSC_BOARD", "APPSC"]), "reconnected")
+        sleep.assert_called_once_with(30)
+        self.assertEqual(wait_for_network([]), "no_core_sources")
+        with patch("scripts.daily_sources.time.monotonic", side_effect=[0, 301]):
+            resolve.side_effect = OSError()
+            self.assertEqual(wait_for_network(["SSC_BOARD"]), "timeout")
+
+    def test_ssc_shortlisting_correction_requires_exact_edition_and_clause(self):
+        from recruitment.ingestion.supplements import SSC_PHASE_XIV_SHORTLIST, summary
+
+        page = ("Phase-XIV/2026/Selection Posts para 19.8 28.12.2026 "
+                "For each vacancy reserved for any Horizontal category, in the ratio of 1:30")
+        self.assertIn("1:30", summary("SSC_BOARD", SSC_PHASE_XIV_SHORTLIST, [page]))
+        self.assertFalse(summary("SSC_BOARD", "0" * 64, [page]))
+        with self.assertRaises(IngestionError):
+            summary("SSC_BOARD", SSC_PHASE_XIV_SHORTLIST, [page.replace("1:30", "1:10")])
+
     def test_idle_request_released_on_error(self):
         from scripts.daily_ingestion import prevent_idle_sleep
 

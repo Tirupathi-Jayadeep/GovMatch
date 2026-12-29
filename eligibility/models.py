@@ -56,6 +56,20 @@ class EligibilityResult(models.Model):
     application_ref = models.CharField(max_length=100, null=True, blank=True)
     application_notes = models.TextField(null=True, blank=True)
 
+    @property
+    def notice_available(self):
+        notice = self.post.notification
+        return (notice.review_state == "approved" and notice.is_current
+                and not notice.awaiting_publication())
+
+    @property
+    def can_manage_tracking(self):
+        # Keep existing application notes accessible even after withdrawal.
+        return self.notice_available or bool(
+            self.applied_on or self.application_ref or self.application_notes
+            or self.result_status == self.ResultStatus.APPLIED
+        )
+
     class Meta:
         db_table = "eligibility_result"
         constraints = [

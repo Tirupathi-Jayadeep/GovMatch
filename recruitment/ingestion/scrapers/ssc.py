@@ -12,6 +12,14 @@ logger = logging.getLogger(__name__)
 BOARD_SIZE = 15
 
 
+def board_page_size(meta, page, requested):
+    # SSC sometimes overrides the first request. Never change offsets mid-scan.
+    reported = str(meta.get("totalPerpage", BOARD_SIZE))
+    if page == 1 and reported in {"10", "100"}:
+        return int(reported)
+    return requested
+
+
 def board_url(page, size=BOARD_SIZE):
     params = {
         "page": page, "limit": size, "contentType": "notice-boards", "key": "createdAt",
@@ -61,8 +69,7 @@ class SSCScraper(BaseScraper):
                     payload = response.json()
                     meta = payload["paginate"]
                     rows = payload["data"]
-                    if page == 1 and str(meta.get("totalPerpage")) == "10":
-                        size = 10
+                    size = board_page_size(meta, page, size)
                     if (
                         str(payload["statusCode"]) != "200" or meta["currentPage"] != page
                         or total not in (None, meta["totalRecords"])
@@ -73,7 +80,7 @@ class SSCScraper(BaseScraper):
                         raise ValueError("Unverified listing window")
                     total = meta["totalRecords"]
                     self.window["total"] = total
-                    for row in rows:
+                    for row in rows[:30 - len(seen)]:
                         if row["id"] in seen:
                             raise ValueError("Overlapping pages")
                         seen.add(row["id"])

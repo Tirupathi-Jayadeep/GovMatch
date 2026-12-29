@@ -6,6 +6,7 @@ from recruitment.ingestion.http import IngestionError
 APPSC_FOREST_ERRATA = "2ed22954ddeb9ec286e1062b172b1a62065cd7993d9f2228f73223faf0a5db2b"
 APPSC_AGE = "b2a9c8f8fa80b1f222e5c4fd17ce2cf9de3654458fa7c489ff5621871af83d56"
 SSC_CSSS = "2e64fe0e9a81473eb50bb6a869baf439a34ef875e6095b89ecd1a0a889e7b651"
+SSC_PHASE_XIV_SHORTLIST = "0a3bffaea86f2d08971f237844a688ed1441b4f27f99c7eb4da2884f0f197c12"
 SSC_SERVICE = "d876287011a92a6bc92cc439443db4baf2c509da2510ed1f500e8f87868d9bed"
 CSA_WITHDRAWAL = "136af169b953836090ad3984e1a77a6994df6a79d5d4d32811255e980fefc6c9"
 APPSC_EXTENSIONS = {
@@ -104,6 +105,16 @@ def summary(source, digest, pages):
                 raise IngestionError("extension_incomplete")
             return f"APPSC p. 1 extension to {end} at 23:59 IST for {', '.join(numbers)}."
     if source == "SSC_BOARD":
+        if digest == SSC_PHASE_XIV_SHORTLIST:
+            if not all(anchor in first for anchor in (
+                "Phase-XIV/2026/Selection Posts", "para 19.8", "28.12.2026",
+                "For each vacancy reserved for any Horizontal category, in the ratio of 1:30",
+            )):
+                raise IngestionError("unverified_clause")
+            return ("SSC Phase XIV Selection Posts, 28 December 2026, p. 1, para 19.8. "
+                    "Shortlist 1:30 for up to five vacancies and 1:15 with a minimum of 150 "
+                    "above five. Each horizontal reservation vacancy uses 1:30. "
+                    "Other terms remain unchanged.")
         if digest == SSC_CSSS:
             return ("SSC Grade C LDCE addendum of 24 December, pp. 1–2. CSSS direct-recruit Grade D "
                     "only. Select list 2018 gives five months of relief on the result-to-cutoff interval "

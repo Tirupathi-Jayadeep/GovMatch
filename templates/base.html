@@ -34,6 +34,7 @@
                     <span class="nav-label">Settings</span>
                 </a>
                 {% if request.user.is_authenticated and request.user.is_verified %}
+                <a href="{% url 'eligibility:discover' %}" class="sidebar-nav-item {% if active_page == 'discover' %}active{% endif %}"{% if active_page == 'discover' %} aria-current="page"{% endif %}><span class="nav-label">Find jobs</span></a>
                 <a href="{% url 'eligibility:dashboard' %}" class="sidebar-nav-item {% if active_page == 'dashboard' %}active{% endif %}"{% if active_page == 'dashboard' %} aria-current="page"{% endif %}><span class="nav-label">My Jobs</span></a>
                 <a href="{% url 'eligibility:saved' %}" class="sidebar-nav-item {% if active_page == 'saved' %}active{% endif %}"{% if active_page == 'saved' %} aria-current="page"{% endif %}><span class="nav-label">Saved jobs</span></a>
                 <a href="{% url 'eligibility:applied' %}" class="sidebar-nav-item {% if active_page == 'applied' %}active{% endif %}"{% if active_page == 'applied' %} aria-current="page"{% endif %}><span class="nav-label">Applied jobs</span></a>
@@ -92,5 +93,6 @@
         </div>
     </div>
     <script src="{% static 'js/govmatch.js' %}"></script>
+    <script src="{% static 'js/deadlines.js' %}"></script>
 </body>
 </html>

@@ -2,10 +2,20 @@
 {% block title %}Alerts — GovMatch{% endblock %}
 {% block content %}
 <div class="page-header"><h1 class="page-title">{% if history %}Alert history{% else %}Your alerts{% endif %}</h1><p class="page-description">{{ unread_count }} unread active alerts. Review official evidence before acting.</p></div>
+<nav class="match-tabs" aria-label="Alert shortcuts">
+  <a href="{% url 'notifications:list' %}?read=unread"{% if not history and read_filter == 'unread' and not type_filter %} aria-current="page"{% endif %}>Unread <span>{{ unread_count }}</span></a>
+  <a href="{% url 'notifications:list' %}?type=deadline_reminder"{% if not history and type_filter == 'deadline_reminder' %} aria-current="page"{% endif %}>Deadlines</a>
+  <a href="{% url 'notifications:list' %}?type=preparation"{% if not history and type_filter == 'preparation' %} aria-current="page"{% endif %}>Preparation</a>
+  <a href="{% url 'eligibility:saved' %}">Saved jobs</a>
+</nav>
 <div class="panel"><div class="recruitment-actions"><a href="{% url 'notifications:list' %}">Active alerts</a><a href="?show_all=1">All history</a><a href="{% url 'accounts:settings' %}">Notification preferences</a><form method="post" action="{% url 'notifications:all' 'read' %}">{% csrf_token %}<button class="btn btn-secondary" type="submit">Mark all read</button></form><form method="post" action="{% url 'notifications:all' 'dismiss' %}">{% csrf_token %}<button class="btn btn-secondary" type="submit">Dismiss all</button></form></div>
 <form method="get" class="candidate-filters">{% if history %}<input type="hidden" name="show_all" value="1">{% endif %}<label>Read status<select name="read"><option value="all"{% if read_filter == 'all' %} selected{% endif %}>All</option><option value="unread"{% if read_filter == 'unread' %} selected{% endif %}>Unread</option><option value="read"{% if read_filter == 'read' %} selected{% endif %}>Read</option></select></label><label>Type<select name="type"><option value="">All</option>{% for value,label in types %}<option value="{{ value }}"{% if type_filter == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label><button class="btn btn-primary" type="submit">Filter alerts</button></form></div>
 {% for alert in page_obj %}<article class="panel" id="alert-{{ alert.pk }}"><h2 class="panel-title">{{ alert.get_type_display }} — {% if alert.dismissed %}Dismissed{% elif alert.read_at %}Read{% else %}Unread{% endif %}</h2><p>{{ alert.message }}</p><p class="text-muted">{{ alert.created_at|date:"d M Y H:i" }} (Asia/Kolkata){% if alert.deadline_on %} · Recorded deadline: {{ alert.deadline_on|date:"d M Y" }}{% endif %}</p>
 {% if alert.notification.review_state == 'approved' and alert.notification.is_current %}<a href="{% url 'recruitment:detail' alert.notification_id %}">Current notification</a>{% else %}<p class="text-muted">This historical alert may refer to recruitment that has changed or is no longer published.</p>{% endif %}
+{% if not history and not alert.dismissed and alert.type == 'deadline_reminder' and alert.notification.review_state == 'approved' and alert.notification.is_current %}
+  {% if alert.notification.last_date and alert.deadline_on != alert.notification.last_date %}<p>Current deadline · {{ alert.notification.deadline_label }}</p>{% endif %}
+  {% include "recruitment/deadline_calendar.html" with notice=alert.notification only %}
+{% endif %}
 {% if alert.type == 'preparation' and alert.application_id %}
 <a class="btn btn-secondary" href="{% url 'eligibility:tracking' alert.application_id %}#preparation">View preparation materials</a>
 {% endif %}

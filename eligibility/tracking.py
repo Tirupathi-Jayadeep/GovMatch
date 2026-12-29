@@ -2,6 +2,7 @@
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
@@ -29,9 +30,13 @@ def update_tracking(user, result_id, status, *, application_ref=None, applicatio
         )
     )
     result = get_object_or_404(
-        EligibilityResult.objects.select_for_update(of=("self",)).filter(profile=profile),
+        EligibilityResult.objects.select_related("post__notification").select_for_update(
+            of=("self", "post__notification")
+        ).filter(profile=profile),
         pk=result_id,
     )
+    if not result.can_manage_tracking:
+        raise Http404
     result.result_status = status
     if status == EligibilityResult.ResultStatus.APPLIED:
         if result.applied_on is None:

@@ -7,6 +7,7 @@
         <span>Application deadline: <strong>{{ notification.deadline_label }}</strong></span>
         <span>Age cut-off date: <strong>{{ notification.age_cutoff_date|date:"d M Y"|default:"Not specified" }}</strong></span>
     </div>
+    {% include "recruitment/deadline_calendar.html" with notice=notification only %}
     {% if notification.availability == 'Expired' or notification.availability == 'Closed' or notification.availability == 'Unavailable' %}
     <div class="alert alert-info">Applications are {{ notification.availability|lower }}. This record is available for reference.</div>
     {% elif not notification.last_date %}<div class="alert alert-info">The application deadline is unknown. Confirm dates in the official announcement.</div>{% endif %}

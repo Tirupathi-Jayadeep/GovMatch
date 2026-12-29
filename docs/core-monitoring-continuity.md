@@ -2,7 +2,16 @@
 
 ## Current schedule from 26 December 2026
 
-The Windows task runs daily at **21:00 IST**. The first receipt follow-up is scheduled for **21:15 IST on 26 December**. Wait for completion if the task is still running. Use the actual task start and the expected 21:00 IST lower bound as described in the [verification guide](core-scheduled-verification.md#how-to-check-a-run). The earlier 08:00 timestamps below describe past runs.
+The Windows task runs daily at **21:00 IST**. Wait for completion if the task is still running. Use the actual task start and the expected 21:00 IST lower bound as described in the [verification guide](core-scheduled-verification.md#how-to-check-a-run). The earlier 08:00 timestamps below describe past runs.
+
+## SSC notice board and shortlisting
+
+The [28 December SSC correction](https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Corrigendum_selectionposts2026_28122026.pdf)
+amends Phase XIV shortlisting under paragraph 19.8. Its exact document digest and
+clause identify it as supplementary evidence. It creates no role or candidate verdict.
+The SSC board returned 100 rows on the first page even for a limit of 15. Discovery
+retains the most recent 30 rows. Reconciliation follows the actual page size and
+rechecks the first page at the negotiated size to detect changes.
 
 ## 26 December 2026 evening recovery
 

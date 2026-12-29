@@ -3,11 +3,13 @@
 from dataclasses import fields
 from datetime import timedelta
 from itertools import groupby
+from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Count, F, Q
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
@@ -22,7 +24,7 @@ from eligibility.classification import (
 )
 from eligibility.models import EligibilityResult
 from eligibility.evaluator import Evaluator, NotificationInput, PostInput, ProfileInput
-from eligibility.forms import DiscoveryForm
+from eligibility.forms import DiscoveryForm, EvaluationForm
 from eligibility.services import inputs_for
 from eligibility.services import evaluate_for_user, evaluation_date, result_is_stale
 from eligibility.tracking import require_candidate, track_post, update_tracking
@@ -44,7 +46,12 @@ from recruitment.deadlines import expired_filter, ist_now
 def discover(request):
     """Preview current matches without modifying decisions or application history."""
     require_candidate(request.user)
-    form = DiscoveryForm(request.GET if "profile" in request.GET else None, user=request.user)
+    params = request.GET.copy()
+    if "profile" not in params and any(k in params for k in DiscoveryForm.base_fields.keys() | {"category"}):
+        default = DiscoveryForm(user=request.user).fields["profile"].queryset.first()
+        if default:
+            params["profile"] = default.pk
+    form = DiscoveryForm(params if "profile" in params else None, user=request.user)
     profiles = form.fields["profile"].queryset
     if form.is_bound:
         if not form.is_valid():
@@ -53,11 +60,15 @@ def discover(request):
     else:
         profile = profiles.first()
         form.initial["profile"] = profile
-    service_only = form.is_bound and form.cleaned_data["service_only"]
-    category = form.cleaned_data.get("category", "") if form.is_bound else ""
+    filters = form.cleaned_data if form.is_bound else {}
+    service_only = filters.get("service_only", False)
+    category = filters.get("category", "")
+    verdict_filter = filters.get("verdict", "")
+    sort = filters.get("sort", "")
     now = ist_now()
     today = now.date()
     groups = {"eligible": [], "check": [], "not_eligible": []}
+    ordered = []
     if profile:
         evaluator = Evaluator()
         candidate = ProfileInput(**{f.name: getattr(profile, f.name) for f in fields(ProfileInput)})
@@ -68,13 +79,34 @@ def discover(request):
             .exclude(expired_filter(today, prefix="notification__", clock=now.time()))
             .exclude(notification__published_on__gt=today)
         )
+        for word in filters.get("q", "").split():
+            visible = visible.filter(
+                Q(post_name__icontains=word) | Q(notification__title__icontains=word)
+                | Q(notification__source__name__icontains=word) | Q(required_degree__icontains=word)
+                | Q(required_branch__icontains=word)
+            )
+        deadline = filters.get("deadline")
+        if deadline == "unknown":
+            visible = visible.filter(notification__last_date__isnull=True)
+        elif deadline:
+            visible = visible.filter(notification__last_date__lte=today + timedelta(days=int(deadline)))
+        records = EligibilityResult.objects.filter(profile=profile)
+        tracking = filters.get("tracking")
+        if tracking == "new":
+            visible = visible.exclude(pk__in=records.exclude(result_status="pending").values("post_id"))
+        elif tracking:
+            visible = visible.filter(pk__in=records.filter(result_status=tracking).values("post_id"))
         # The first pass needs criteria only. Do not retain thousands of explanations
         # or load PDF text before we know which 15 posts will actually be displayed.
         notice_keys = [f.name for f in fields(NotificationInput) if f.name != "raw_text"]
         post_keys = [f.name for f in fields(PostInput) if f.name != "notification"]
-        query = visible.order_by(
-            F("notification__last_date").asc(nulls_last=True), "notification_id", "pk"
-        ).values("pk", "notification_id", *post_keys, *("notification__" + k for k in notice_keys))
+        ordering = [F("notification__last_date").asc(nulls_last=True)]
+        if sort == "newest":
+            ordering.insert(0, F("notification__published_on").desc(nulls_last=True))
+        elif sort == "deadline":
+            ordering.append(F("notification__closing_time").asc(nulls_last=True))
+        query = visible.order_by(*ordering, "notification_id", "pk").values(
+            "pk", "notification_id", *post_keys, *("notification__" + k for k in notice_keys))
         previous_id = None
         for item in query.iterator(chunk_size=100):
             if previous_id != item["notification_id"]:
@@ -85,7 +117,11 @@ def discover(request):
             if service_only and not any(c.service_met is True for c in checks):
                 continue
             groups[verdict].append(item["pk"])
-    page = Paginator([pk for group in groups.values() for pk in group], 15).get_page(
+            if sort:
+                ordered.append(item["pk"])
+    matches = groups[verdict_filter] if verdict_filter else (
+        ordered if sort else [pk for group in groups.values() for pk in group])
+    page = Paginator(matches, 15).get_page(
         request.GET.get("page")
     )
     rows = []
@@ -94,6 +130,7 @@ def discover(request):
         # prefetch shares each long document between all of its displayed posts.
         selected = {p.pk: p for p in visible.filter(pk__in=page.object_list)
                     .prefetch_related("notification")}
+        tracked = {r.post_id: r for r in records.filter(post_id__in=selected).only("post_id", "result_status")}
         for pk in page.object_list:
             if pk not in selected:
                 continue
@@ -101,7 +138,7 @@ def discover(request):
             source = post.notification
             decision = evaluator.evaluate(*inputs_for(profile, post), today=today, clock=now.time())
             covered = [c.criterion for c in decision.checks if c.service_met is True]
-            if service_only and not covered:
+            if (service_only and not covered) or (verdict_filter and decision.verdict != verdict_filter):
                 continue
             rows.append({
                 "pk": pk, "name": post.post_name, "title": source.title,
@@ -109,17 +146,26 @@ def discover(request):
                 "apply": source.application_link,
                 "has_routes": bool(post.pathways),
                 "decision": decision, "covered": covered,
+                "record": tracked.get(pk), "notice": source, "vacancies": post.vacancies,
+                "attention": [c for c in decision.checks if c.passed is not True],
                 "role_details": role_details(post),
             })
     page.object_list = rows
+    query = {k: v for k, v in filters.items() if v and k not in ("profile", "service_only")}
+    if profile:
+        query["profile"] = profile.pk
+    if service_only:
+        query["service_only"] = "on"
+    tabs = [(label, len(groups[key]) if key else sum(map(len, groups.values())),
+             urlencode({**query, "verdict": key}), key == verdict_filter)
+            for key, label in form.fields["verdict"].choices]
     return render(request, "eligibility/discover.html", {
-        "form": form, "profile": profile, "today": today, "active_page": "dashboard",
+        "form": form, "profile": profile, "today": today, "active_page": "discover",
+        "tabs": tabs, "filtered": bool(query.keys() - {"profile"}),
         "counts": {key: len(value) for key, value in groups.items()},
         "page_obj": page,
         "service_only": service_only,
-        "querystring": (f"profile={profile.pk}" + ("&service_only=on" if service_only else "")
-                        + (f"&category={category}" if category else ""))
-                       if profile else "",
+        "querystring": urlencode(query),
     })
 
 SORTS = {
@@ -347,6 +393,8 @@ def tracking_detail(request, pk):
         ),
         pk=pk,
     )
+    if not result.can_manage_tracking:
+        raise Http404
     form = TrackingForm(
         request.POST if request.method == "POST" else None,
         initial={
@@ -365,7 +413,7 @@ def tracking_detail(request, pk):
                 request, "Tracking information saved. Original application date is preserved."
             )
             return redirect("eligibility:tracking", pk=pk)
-    resources = current_resources(result.post) if result.result_status == "applied" else []
+    resources = current_resources(result.post) if result.result_status == "applied" and result.notice_available else []
     return render(
         request,
         "eligibility/tracking.html",
@@ -389,6 +437,14 @@ def start_tracking(request, pk):
         pk=pk,
     )
     profile = Profile.objects.filter(user=request.user).order_by("-is_active", "pk").first()
+    if "profile" in request.GET and request.method == "GET":
+        selection = EvaluationForm(request.GET, user=request.user)
+        if not selection.is_valid():
+            raise Http404
+        profile = selection.cleaned_data["profile"]
+        record = EligibilityResult.objects.filter(profile=profile, post=post).first()
+        if record:
+            return redirect("eligibility:tracking", pk=record.pk)
     status = request.GET.get("status", "saved")
     form = StartTrackingForm(
         request.POST if request.method == "POST" else None,

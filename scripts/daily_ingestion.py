@@ -198,7 +198,8 @@ def check_je(railway):
     return review or railway.get("je_document", {}).get("status") != "faq_only"
 
 
-def main(*, recovery_for=None):
+def main(*, recovery_for=None, launched=None):
+    launched = launched or datetime.now(timezone.utc)
     root = Path(__file__).resolve().parent.parent
     os.chdir(root)
     sys.path.insert(0, str(root))
@@ -214,11 +215,11 @@ def main(*, recovery_for=None):
         raise RuntimeError("Scheduled development ingestion requires local development settings.")
     enabled = os.name == "nt" and os.environ.get("GOVMATCH_DAILY_PREVENT_IDLE_SLEEP") == "1"
     with prevent_idle_sleep(enabled) as active:
-        return run_daily(settings, root, recovery_for, active)
+        return run_daily(settings, root, recovery_for, active, launched)
 
 
-def run_daily(settings, root, recovery_for, active):
-    from scripts.daily_sources import comparison_snapshot, daily_sources
+def run_daily(settings, root, recovery_for, active, launched):
+    from scripts.daily_sources import comparison_snapshot, daily_sources, wait_for_network
 
     started = datetime.now(timezone.utc)
     startup = "not_configured"
@@ -226,10 +227,13 @@ def run_daily(settings, root, recovery_for, active):
         from scripts.daily_database import ensure_local_server
 
         startup = ensure_local_server(settings.DATABASES["default"], root / "postgres-phase5.log")
+    network = wait_for_network(settings.INGESTION_ENABLED_SOURCES) if os.name == "nt" else "not_configured"
     data = daily_sources()
+    data["network_preflight"] = network
     data["database_preflight"] = startup
     data["idle_sleep_request_active"] = active
-    data["started_at"] = started.isoformat()
+    data["started_at"] = launched.isoformat()
+    data["preflight_started_at"] = started.isoformat()
     if recovery_for:
         data["manual_recovery_for"] = recovery_for.isoformat()
     failed = bool(data.get("error")) or any(
@@ -343,7 +347,7 @@ if __name__ == "__main__":
         parser.error("Recovery requires a past task start with time zone")
     launched = datetime.now(timezone.utc)
     try:
-        result = main(recovery_for=args.recovery_for)
+        result = main(recovery_for=args.recovery_for, launched=launched)
     except Exception as exc:
         # pythonw has no console. Keep failures separate from completed verification receipts.
         folder = Path(__file__).resolve().parent.parent / "logs" / "daily-failures"

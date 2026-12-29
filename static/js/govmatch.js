@@ -56,6 +56,40 @@ function syncSectorChips() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    const plan = document.querySelector('.study-plan');
+    const notes = document.querySelector('#id_application_notes');
+    const tracking = document.querySelector('#id_status');
+    if (plan && notes && tracking) {
+        const tasks = Array.from(plan.querySelectorAll('input[type=checkbox]'));
+        const output = plan.querySelector('output');
+        const entry = task => '[Done] ' + task.parentElement.textContent.trim();
+        function syncPlan() {
+            const lines = new Set(notes.value.split('\n'));
+            for (const task of tasks) task.checked = lines.has(entry(task));
+            plan.disabled = tracking.value !== 'applied';
+            output.textContent = plan.disabled ? 'Select Applied to edit the checklist.' :
+                tasks.filter(task => task.checked).length + ' of ' + tasks.length + ' completed';
+        }
+        for (const task of tasks) {
+            task.addEventListener('change', () => {
+                const line = entry(task);
+                const next = task.checked ?
+                    notes.value + (notes.value && !notes.value.endsWith('\n') ? '\n' : '') + line :
+                    notes.value.split('\n').filter(text => text !== line).join('\n');
+                if (notes.maxLength >= 0 && next.length > notes.maxLength) {
+                    syncPlan();
+                    output.textContent = 'Shorten your notes before adding this task.';
+                    return;
+                }
+                notes.value = next;
+                syncPlan();
+            });
+        }
+        notes.addEventListener('input', syncPlan);
+        tracking.addEventListener('change', syncPlan);
+        plan.hidden = false;
+        syncPlan();
+    }
     // Generic section toggle buttons
     document.querySelectorAll('[data-toggle-target]').forEach((btn) => {
         btn.addEventListener('click', () => {

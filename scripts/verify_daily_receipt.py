@@ -82,6 +82,10 @@ def inspect_receipt(path, *, now=None, since=None, task_start=None):
         raise ValueError("Missing start time")
     if started and (started.tzinfo is None or started > finished or (since and started < since)):
         raise ValueError("Invalid or stale start time")
+    if "preflight_started_at" in data:
+        preflight = datetime.fromisoformat(data["preflight_started_at"])
+        if not started or preflight.tzinfo is None or not started <= preflight <= finished:
+            raise ValueError("Invalid preflight time")
     if task_start and (task_start.tzinfo is None or (since and task_start < since)
                        or not task_start <= started <= task_start + timedelta(minutes=2)):
         raise ValueError("Receipt does not match scheduler start")
@@ -110,6 +114,10 @@ def inspect_receipt(path, *, now=None, since=None, task_start=None):
                         "approved_open_posts": item["approved_open_posts"], "previews": previews,
                         "allocation_checks": counts, "unresolved_cells": unresolved}
     return {"started_at": started.isoformat() if started else None,
+            "preflight_started_at": data.get("preflight_started_at"),
+            "network_preflight": data.get("network_preflight"),
+            "database_preflight": data.get("database_preflight"),
+            "idle_sleep_request_active": data.get("idle_sleep_request_active"),
             "manual_recovery_for": data.get("manual_recovery_for"),
             "dispute_comparison": compare_disputes(archive.parent, data, current),
             "issuer_status": issuer_status(data["categories"]),

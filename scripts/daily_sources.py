@@ -2,10 +2,37 @@
 from copy import deepcopy
 from io import StringIO
 import json
+import socket
 import time
+from urllib.parse import urlsplit
 
 from django.core.management import call_command
 from django.core.management.base import CommandError
+
+
+def wait_for_network(codes):
+    """Give Windows time to reconnect on resume. Never reuse probe addresses for HTTP."""
+    from recruitment.core import REGISTRY
+
+    hosts = [urlsplit(REGISTRY[c].listing).hostname for c in codes if c in REGISTRY]
+    if not hosts:
+        return "no_core_sources"
+    deadline = time.monotonic() + 300
+    waited = False
+    while True:
+        for host in hosts:
+            try:
+                if socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM):
+                    return "reconnected" if waited else "ready"
+            except OSError:
+                pass
+            if time.monotonic() >= deadline:
+                return "timeout"
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return "timeout"
+        time.sleep(min(30, remaining))
+        waited = True
 
 
 def collect(source=None):

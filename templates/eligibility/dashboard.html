@@ -19,7 +19,15 @@
 {% if grouped %}{% for title, records in grouped %}<div class="panel"><h2 class="panel-title">{{ title }}</h2>{% include "eligibility/tracking_table.html" with records=records %}</div>{% endfor %}{% else %}<div class="panel">{% include "eligibility/tracking_table.html" with records=page_obj %}</div>{% endif %}
 {% include "recruitment/pagination.html" %}
 <div class="candidate-grid">
-<section class="panel"><h2 class="panel-title">Upcoming deadlines</h2>{% for result in upcoming %}<p><a href="{% url 'eligibility:tracking' result.pk %}">{{ result.post.post_name }}</a> — {{ result.post.notification.deadline_label }}</p>{% empty %}<p>No upcoming deadlines in your recorded opportunities.</p>{% endfor %}</section>
+<section class="panel"><h2 class="panel-title">Upcoming deadlines</h2>
+{% for result in upcoming %}
+    <div class="deadline-item">
+        <a href="{% url 'eligibility:tracking' result.pk %}">{{ result.post.post_name }}</a>
+        <div>{{ result.post.notification.deadline_label }}</div>
+        {% include "recruitment/deadline_calendar.html" with notice=result.post.notification only %}
+    </div>
+{% empty %}<p>No upcoming deadlines in your recorded opportunities.</p>{% endfor %}
+</section>
 <section class="panel"><h2 class="panel-title">Recent evaluations</h2>{% for result in recent_results %}<p><a href="{% url 'eligibility:result' result.pk %}">{{ result.post.post_name }}</a> — {{ result.get_verdict_display }} <span class="text-muted">{{ result.checked_on|date:"d M Y H:i" }}</span></p>{% empty %}<p>No evaluations yet.</p>{% endfor %}</section>
 <section class="panel"><h2 class="panel-title">Recent alerts ({{ unread_count }} unread)</h2>{% for alert in recent_alerts %}<p>{{ alert.message }}{% if not alert.read_at %} <strong>Unread</strong>{% endif %}</p>{% empty %}<p>No active alerts.</p>{% endfor %}<a href="{% url 'notifications:list' %}">Manage alerts and history</a></section>
 </div>

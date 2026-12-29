@@ -33,6 +33,65 @@ class DiscoveryTests(TestCase):
     def setUp(self):
         self.client.force_login(self.user)
 
+    def test_search_filters_before_pagination_and_preserves_selection(self):
+        for i in range(17):
+            Post.objects.create(notification=self.notice, post_name=f"Field officer {i}",
+                                required_degree="Bachelor", age_min=18, age_max=30,
+                                confidence="high", source_clause="Age 18 to 30.")
+        publish_notification(self.notice.pk)
+        query = dict(profile=self.profile.pk, q="Field Bachelor", deadline="0",
+                     sort="deadline", verdict="eligible", tracking="new")
+        response = self.client.get(self.url, query)
+        self.assertContains(response, "q=Field+Bachelor")
+        self.assertEqual(response.context["page_obj"].paginator.count, 17)
+        self.assertEqual(len(self.client.get(self.url, query | {"page": 2}).context["page_obj"]), 2)
+        for change in ({"deadline": "unknown"}, {"tracking": "saved"}, {"verdict": "not_eligible"}):
+            self.assertContains(self.client.get(self.url, query | change), "No jobs match")
+        self.assertEqual(self.client.get(self.url, {"sort": "invalid"}).status_code, 400)
+        self.assertFalse(EligibilityResult.objects.exists())
+
+    def test_discovery_uses_selected_profile_for_tracking_and_preparation(self):
+        publish_notification(self.notice.pk)
+        profile = Profile.objects.create(user=self.user, dob=self.profile.dob, degree="B.Tech",
+                                         profile_name="Second", is_active=False)
+        url = reverse("eligibility:track_post", args=[self.post.pk])
+        response = self.client.get(url, {"profile": profile.pk})
+        self.assertEqual(response.context["form"]["profile"].value(), profile.pk)
+        self.assertFalse(EligibilityResult.objects.exists())
+        saved = track_post(self.user, profile.pk, self.post.pk, "saved")
+        filters = {"tracking": "saved", "profile": profile.pk}
+        self.assertContains(self.client.get(self.url, filters), "Manage tracking")
+        self.assertContains(self.client.get(self.url, filters | {"profile": self.profile.pk}), "No jobs match")
+        path = reverse("eligibility:tracking", args=[saved.pk])
+        self.assertRedirects(self.client.get(url, {"profile": profile.pk}), path)
+        notes = "My notes\n[Done] Keep a copy of the submitted application"
+        self.assertRedirects(self.client.post(path, {"status": "applied", "application_notes": notes}), path)
+        self.assertContains(self.client.get(path), "My study plan")
+        self.assertContains(self.client.get(self.url, filters | {"tracking": "applied"}), "Prepare for exam")
+        saved.refresh_from_db()
+        self.assertEqual(saved.application_notes, notes)
+        other = User.objects.create_user(email="visitor@example.com", password="TestPass123!")
+        foreign = Profile.objects.create(user=other, dob=profile.dob)
+        self.assertEqual(self.client.get(url, {"profile": foreign.pk}).status_code, 404)
+
+    def test_profile_guidance_and_live_deadline_alert(self):
+        from notifications.models import Alert
+
+        publish_notification(self.notice.pk)
+        profile_page = self.client.get(reverse("accounts:profile"))
+        self.assertContains(profile_page, 'href="#branch"')
+        self.assertNotContains(profile_page, 'href="#degree"')
+        self.assertContains(self.client.get(self.url), "Add to calendar")
+        Alert.objects.create(user=self.user, type="deadline_reminder", notification=self.notice,
+                             message="Check this deadline", deadline_on=evaluation_date() + timedelta(days=2))
+        alerts = reverse("notifications:list")
+        response = self.client.get(alerts, {"type": "deadline_reminder"})
+        self.assertContains(response, "Current deadline")
+        self.assertContains(response, "Add to calendar")
+        self.assertNotContains(self.client.get(alerts, {"type": "preparation"}), "Check this deadline")
+        Notification.objects.filter(pk=self.notice.pk).update(status="cancelled")
+        self.assertNotContains(self.client.get(alerts), "Add to calendar")
+
     def test_service_filter_uses_one_route_and_preserves_profile_on_later_pages(self):
         self.profile.experience = "12 years"
         self.profile.save()

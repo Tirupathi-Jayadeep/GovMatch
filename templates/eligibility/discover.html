@@ -6,35 +6,62 @@
   <p class="page-description">Reviewed posts as of {{ today|date:"d M Y" }} (India). This preview leaves your saved decisions unchanged.</p>
 </div><a class="btn btn-secondary" href="{% url 'eligibility:dashboard' %}">My dashboard</a></header>
 {% if profile %}
-<form class="panel" method="get">{{ form.as_p }}<button class="btn btn-primary">Find jobs</button></form>
+<form class="panel job-search" method="get" role="search" aria-label="Find jobs for a profile">
+  {{ form.verdict.as_hidden }}
+  <div class="search-grid">
+    <div>{{ form.profile.label_tag }}{{ form.profile }}</div>
+    <div class="keyword">{{ form.q.label_tag }}{{ form.q }}</div>
+    {% if form.category %}<div>{{ form.category.label_tag }}{{ form.category }}</div>{% endif %}
+    <div>{{ form.deadline.label_tag }}{{ form.deadline }}</div>
+    <div>{{ form.tracking.label_tag }}{{ form.tracking }}</div>
+    <div class="order-by">{{ form.sort.label_tag }}{{ form.sort }}</div>
+  </div>
+  <div class="match-actions">
+    <label class="service-filter">{{ form.service_only }} {{ form.service_only.label }}</label>
+    <a href="?profile={{ profile.pk }}">Reset filters</a>
+    <button class="btn btn-primary">Find jobs</button>
+  </div>
+</form>
 {% if service_only %}
 <p class="alert alert-info">Counts include only roles where your dated work covers a listed duration. Check the other requirements for each role.
   <a href="?profile={{ profile.pk }}">Show all reviewed jobs</a></p>
 {% endif %}
-<div class="stats-strip">
-  <div class="stat-box"><div class="stat-label">Eligible</div><div class="stat-value">{{ counts.eligible }}</div></div>
-  <div class="stat-box"><div class="stat-label">Needs verification</div><div class="stat-value">{{ counts.check }}</div></div>
-  <div class="stat-box"><div class="stat-label">Not eligible</div><div class="stat-value">{{ counts.not_eligible }}</div></div>
-</div>
+<nav class="match-tabs" aria-label="Filter jobs by eligibility">
+  {% for label,count,target,current in tabs %}
+    <a href="?{{ target }}"{% if current %} aria-current="page"{% endif %}>{{ label }} <span>{{ count }}</span></a>
+  {% endfor %}
+</nav>
+{% if page_obj %}<p class="text-muted match-count">Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }} · <a href="{% url 'accounts:profile' %}">Review profile details</a></p>{% endif %}
 {% for row in page_obj %}
-<article class="panel">
+<article class="panel match-row">
+  <header class="match-heading">
   <h2 class="panel-title"><a href="{% url 'recruitment:post' row.pk %}">{{ row.name }}</a></h2>
-  <p>{{ row.title }} · Deadline {{ row.deadline }}</p>
-  {% if row.apply %}<p><a href="{{ row.apply }}" rel="noreferrer">Official application portal</a></p>{% endif %}
+  <strong class="match-verdict verdict-{{ row.decision.verdict }}">{% if row.decision.verdict == "eligible" %}Eligible{% elif row.decision.verdict == "check" %}Needs verification{% else %}Not eligible{% endif %}</strong>
+  </header>
+  <p>{{ row.title }}</p>
+  <div class="match-meta">
+    <span>Deadline <strong>{{ row.deadline }}</strong></span>
+    {% if row.vacancies != None %}<span>{{ row.vacancies }} vacanc{{ row.vacancies|pluralize:"y,ies" }}</span>{% endif %}
+    {% if row.record %}<span>Tracking · {{ row.record.get_result_status_display }}</span>{% endif %}
+  </div>
+  {% if row.record.result_status != 'applied' %}{% include "recruitment/deadline_calendar.html" with notice=row.notice only %}{% endif %}
   {% if row.covered %}
     <p>Dated work covers the listed duration for {{ row.covered|join:", " }}. Verify duties, documents and cutoff dates.</p>
   {% endif %}
-  <strong>{% if row.decision.verdict == "eligible" %}Eligible{% elif row.decision.verdict == "check" %}Needs verification{% else %}Not eligible{% endif %}</strong>
-  {% if row.has_routes and row.decision.verdict == "check" %}
-    {% for check in row.decision.checks %}
-      {% if check.criterion == "common requirements" or check.criterion == "age" %}<p>{{ check.reason }}</p>{% endif %}
-    {% endfor %}
-    <p>{{ row.decision.quoted_clause }}</p>
-  {% else %}
-    {% for reason in row.decision.reasons %}<p>{{ reason }}</p>{% endfor %}
+  {% if row.attention and row.decision.verdict != 'eligible' %}
+    <div class="match-guidance">
+      <strong>{% if row.decision.verdict == 'not_eligible' %}Requirements to review{% else %}What to verify{% endif %}</strong>
+      <ul>{% for check in row.attention|slice:":3" %}<li>{{ check.criterion|capfirst }} · {{ check.reason }}</li>{% endfor %}</ul>
+    </div>
   {% endif %}
   {% if row.has_routes and row.decision.verdict == "check" %}
-    {% for check in row.decision.checks %}{% if check.criterion == "legal service" or check.criterion == "nationality" %}<p>{{ check.reason }}</p>{% endif %}{% endfor %}
+    <p>{{ row.decision.quoted_clause }}</p>
+  {% elif row.decision.verdict == 'eligible' %}
+    <p>Your profile meets the checked criteria. {% if row.record.result_status == 'applied' %}Check the notice for selection stages and documents.{% else %}Review the official notice before applying.{% endif %}</p>
+  {% elif not row.attention %}
+    {% for reason in row.decision.reasons %}<p>{{ reason }}</p>{% endfor %}
+  {% endif %}
+  {% if row.decision.verdict == "check" %}
     <a href="{% url 'accounts:profile' %}">Review qualifications and work history</a>
   {% endif %}
   <details><summary>Requirements and evidence</summary>
@@ -43,15 +70,26 @@
     {% if not row.has_routes %}<p>{{ row.decision.quoted_clause }}</p>{% endif %}
     {% if row.source %}<a href="{{ row.source }}" rel="noreferrer">Official notice</a>{% endif %}
   </details>
+  <footer class="match-actions">
+  {% if row.record %}
+    <a class="btn btn-primary" href="{% url 'eligibility:tracking' row.record.pk %}">Manage tracking</a>
+    {% if row.record.result_status == 'applied' %}<a href="{% url 'eligibility:tracking' row.record.pk %}#preparation">Prepare for exam</a>{% endif %}
+  {% else %}
+    <a class="btn btn-primary" href="{% url 'eligibility:track_post' row.pk %}?profile={{ profile.pk }}&amp;status=saved">Save job</a>
+  {% endif %}
   <form method="post" action="{% url 'eligibility:evaluate' row.pk %}">{% csrf_token %}
     <input type="hidden" name="profile" value="{{ profile.pk }}">
     <button class="btn btn-secondary">Recheck and record decision</button>
   </form>
+  {% if row.apply %}<a href="{{ row.apply }}" rel="noreferrer">Official application portal</a>{% endif %}
+  </footer>
 </article>
 {% empty %}
 {% if service_only %}
 <p class="panel">No listed service route matched your dated work history. Some posts lack comparable requirements.
   <a href="{% url 'accounts:profile' %}">Review your work history</a> or <a href="?profile={{ profile.pk }}">clear the duration filter</a>.</p>
+{% elif filtered %}
+<p class="panel">No jobs match these filters. <a href="?profile={{ profile.pk }}">Show all reviewed jobs for this profile</a>.</p>
 {% else %}
 <p class="panel">No reviewed posts are available to check. This says nothing about your qualifications. Other recruitment may still be under review.</p>
 {% endif %}

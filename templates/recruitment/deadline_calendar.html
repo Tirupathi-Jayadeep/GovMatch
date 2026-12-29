@@ -1,0 +1,27 @@
+{% if notice.review_state == 'approved' and notice.availability == 'Open' and notice.last_date %}
+<details class="deadline-calendar" hidden
+         data-date="{{ notice.last_date|date:'Y-m-d' }}"
+         data-time="{{ notice.closing_time|time:'H:i:s' }}"
+         data-title="{{ notice.title }}" data-id="{{ notice.pk }}">
+    <summary>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/>
+        </svg>
+        Add to calendar
+    </summary>
+    <div class="deadline-options">
+        <p><strong>{{ notice.deadline_label }}</strong>{% if not notice.closing_time %} · All-day event. Check the notice for the closing time.{% endif %}</p>
+        <label>Reminder
+            <select>
+                <option value="1">1 day before</option>
+                <option value="3">3 days before</option>
+                <option value="7">1 week before</option>
+                <option value="0">No reminder</option>
+            </select>
+        </label>
+        <button type="button" class="btn btn-secondary">Download .ics</button>
+        <p class="text-muted">Open the file in your calendar to add it. Check reminder settings after import. Date changes won’t sync automatically.</p>
+        <span role="status"></span>
+    </div>
+</details>
+{% endif %}

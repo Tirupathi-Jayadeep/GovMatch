@@ -12,7 +12,7 @@ from django.utils import timezone
 
 from recruitment.ingestion.http import IngestionError, SafeHTTPClient
 from recruitment.ingestion.pdf import download_pdf
-from recruitment.ingestion.scrapers.ssc import BOARD_SIZE, board_items, board_url
+from recruitment.ingestion.scrapers.ssc import BOARD_SIZE, board_items, board_page_size, board_url
 
 
 # Official 9 September entry observed on page eight on 22 December 2026.
@@ -27,8 +27,7 @@ def read_page(client, page, size=BOARD_SIZE):
     body = response.json()
     meta, rows = body["paginate"], body["data"]
     total = meta["totalRecords"]
-    if page == 1 and str(meta.get("totalPerpage")) == "10":
-        size = 10
+    size = board_page_size(meta, page, size)
     if (
         str(body["statusCode"]) != "200" or meta["currentPage"] != page
         or type(total) is not int or not isinstance(rows, list)
@@ -55,8 +54,8 @@ def scan(client, previous, *, full=False):
         total, batch = read_page(client, page, size)
         if page == 1:
             first = (total, list(batch.items()))
-            if len(batch) == 10 and total > 10:
-                size = 10
+            if len(batch) in (10, 100) and total > len(batch):
+                size = len(batch)
         if first[0] != total or rows.keys() & batch.keys():
             raise ValueError("Inconsistent pagination")
         rows.update(batch)
