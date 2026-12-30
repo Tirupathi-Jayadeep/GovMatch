@@ -9,13 +9,15 @@ from datetime import timedelta
 
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.db.models import Q
+from django.utils.crypto import salted_hmac
 from django.utils import timezone
 
 from accounts.models import Profile
-from eligibility.evaluator import NotificationInput, PostInput
+from eligibility.evaluator import NotificationInput, PostInput, ProfileInput
 from eligibility.models import EligibilityResult
 from eligibility.services import evaluate_for_user, evaluation_date, result_is_stale
-from notifications.models import Alert
+from notifications.models import Alert, MatchCheckpoint
 from recruitment.models import Notification, Post
 from recruitment.scope import recommendation_filter
 from recruitment.preparation import current_resources
@@ -323,7 +325,6 @@ def _process_candidate_post(profile_id, post_id, today, ancestor_cache, user_id=
     elif (
         (old is None or not old.notification_seen_hash or old.verdict != result.verdict)
         and not related_revision
-        and not notice.supersedes_id
         and _open_notice(notice, today)
         and result.verdict in ("eligible", "check")
     ):
@@ -345,21 +346,30 @@ def _process_candidate_post(profile_id, post_id, today, ancestor_cache, user_id=
     return stats
 
 
-def process_recruitment_alerts(*, user_id=None, pair_limit=None, after=None):
+def _profile_version(profile):
+    values = [getattr(profile, f.name) for f in fields(ProfileInput)]
+    user = profile.user
+    values.extend([user.pk, user.notification_pref_new_jobs, user.notification_pref_profile_updates,
+                   user.notification_pref_email])
+    return salted_hmac("govmatch.match", json.dumps(values, sort_keys=True, default=str),
+                       algorithm="sha256").hexdigest()
+
+
+def process_recruitment_alerts(*, user_id=None, pair_limit=None, after=None, incremental=False):
     """Explicit match/update processing; never invoked by a dashboard GET or ingestion."""
     stats = {"evaluated": 0, "created": 0}
     today, ancestor_cache = evaluation_date(), {}
-    post_ids = list(
+    if incremental and (user_id is not None or pair_limit is not None or after is not None):
+        raise ValueError("Only complete scheduled sweeps may advance the checkpoint")
+    posts = (
         Post.objects.filter(notification__review_state="approved", notification__is_current=True)
         .filter(recommendation_filter())
         .exclude(notification__published_on__gt=today)
         .order_by("pk")
-        .values_list("pk", flat=True)
     )
     profiles = (
         Profile.objects.filter(user__is_active=True, user__is_verified=True)
         .order_by("pk")
-        .values_list("pk", flat=True)
     )
     if user_id is not None:
         profiles = profiles.filter(user_id=user_id)
@@ -368,18 +378,60 @@ def process_recruitment_alerts(*, user_id=None, pair_limit=None, after=None):
     if pair_limit is not None:
         stats["pairs_processed"] = 0
         stats["resume_after"] = None
-    for profile_id in profiles.iterator(chunk_size=100):
-        for post_id in post_ids:
+    if incremental:
+        from eligibility.services import RULE_VERSION
+
+        previous = MatchCheckpoint.objects.filter(pk=1, day=today).first()
+        current = MatchCheckpoint(pk=1, day=today)
+        post_ids, changed = [], []
+        for post in posts.select_related("notification").defer("notification__raw_text").iterator():
+            notice = post.notification
+            try:
+                version = [record_version(post), notice.supersedes_id, notice.expired(today), RULE_VERSION]
+            except Exception as exc:
+                logger.error("Post version failed post=%s error=%s", post.pk, type(exc).__name__)
+                stats["errors"] = stats.get("errors", 0) + 1
+                continue
+            current.posts[str(post.pk)] = version
+            post_ids.append(post.pk)
+            if not previous or previous.posts.get(str(post.pk)) != version:
+                changed.append(post.pk)
+        profiles = profiles.select_related("user")
+    else:
+        post_ids = list(posts.values_list("pk", flat=True))
+        profiles = profiles.values_list("pk", flat=True)
+    for profile in profiles.iterator(chunk_size=100):
+        profile_id = profile.pk if incremental else profile
+        selected = post_ids
+        if incremental:
+            try:
+                version = _profile_version(profile)
+            except Exception as exc:
+                logger.error("Profile version failed profile=%s error=%s", profile_id, type(exc).__name__)
+                stats["errors"] = stats.get("errors", 0) + 1
+                continue
+            current.profiles[str(profile_id)] = version
+            if previous and previous.profiles.get(str(profile_id)) == version:
+                selected = changed
+        for post_id in selected:
             if after is not None and (profile_id, post_id) <= tuple(after):
                 continue
-            outcome = _process_candidate_post(profile_id, post_id, today, ancestor_cache, user_id)
-            for key in ("evaluated", "created"):
-                stats[key] += outcome[key]
+            try:
+                outcome = _process_candidate_post(profile_id, post_id, today, ancestor_cache, user_id)
+            except Exception as exc:
+                logger.error("Match failed profile=%s post=%s error=%s", profile_id, post_id, type(exc).__name__)
+                stats["errors"] = stats.get("errors", 0) + 1
+                ancestor_cache.clear()
+            else:
+                for key in ("evaluated", "created"):
+                    stats[key] += outcome[key]
             if pair_limit is not None:
                 stats["pairs_processed"] += 1
                 if stats["pairs_processed"] >= pair_limit:
                     stats["resume_after"] = [profile_id, post_id]
                     return stats
+    if incremental and not stats.get("errors"):
+        current.save()
     return stats
 
 
@@ -452,11 +504,12 @@ def _email_allowed(alert):
 
 
 def deliver_pending_alerts(*, limit=500, user_id=None, versioned_only=False):
-    """At-most-once attempts. Ambiguous/failed deliveries need operator review."""
-    from accounts.email import send_alert_email
+    """Only explicit temporary SMTP rejections may re-enter the pending queue."""
+    from accounts.email import TemporaryRejection, send_alert_email
 
     stats = {"sent": 0, "failed": 0, "suppressed": 0}
-    pending = Alert.objects.filter(email_state=Alert.EmailState.PENDING)
+    pending = Alert.objects.filter(Q(retry_after=None) | Q(retry_after__lte=timezone.now()),
+                                   email_state=Alert.EmailState.PENDING)
     if versioned_only:
         pending = pending.exclude(event_key__isnull=True).exclude(event_key="")
     if user_id is not None:
@@ -484,6 +537,19 @@ def deliver_pending_alerts(*, limit=500, user_id=None, versioned_only=False):
             sent = send_alert_email(
                 alert.user.email, alert.message, alert.notification.official_link
             )
+        except TemporaryRejection:
+            if alert.retry_count < 2:
+                updated = Alert.objects.filter(
+                    pk=alert.pk, email_state=Alert.EmailState.SENDING, email_claim=alert.email_claim
+                ).update(email_state=Alert.EmailState.PENDING, retry_count=alert.retry_count + 1,
+                         retry_after=timezone.now() + timedelta(hours=1 if not alert.retry_count else 4),
+                         email_claim=None)
+                if updated:
+                    stats["deferred"] = stats.get("deferred", 0) + 1
+                else:
+                    stats["failed"] += 1
+                continue
+            sent = False
         except Exception:
             logger.error("Recruitment alert delivery failed")
             sent = False

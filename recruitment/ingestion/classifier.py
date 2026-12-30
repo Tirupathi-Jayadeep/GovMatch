@@ -17,6 +17,9 @@ def classify_document_type(title: str, url: str = "") -> str:
         r"\b(results?|marks?|cut[\s-]?off(?!\s+(?:date|for age))|score[\s-]?card|merit[\s-]?list|selected\s+candidates|answer\s+key)\b",
         text,
     ):
+        if re.search(r"\b(?:recruitment|notification|vacanc(?:y|ies)|applications?|advertisement|posts?)\b",
+                     title.replace("_", " "), re.I) or re.search(r"\bmarks\s+(?:and|&)\s+spencer\b", title, re.I):
+            return "unsure"
         return "result"
 
     # Admit cards & call letters

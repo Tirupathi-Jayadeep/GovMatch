@@ -65,6 +65,82 @@ def mailbox(refuse=False):
 
 @override_settings(ENVIRONMENT="development", DB_IS_LOCAL=True)
 class CandidateCycleTests(Phase8Fixtures):
+    def test_incremental_sweep_and_pair_failure_recovery(self):
+        from notifications.services import _process_candidate_post, process_recruitment_alerts
+        from notifications.models import MatchCheckpoint
+
+        def fail_one(profile_id, *args):
+            if profile_id == self.profile.pk:
+                raise ValueError("bad candidate")
+            return _process_candidate_post(profile_id, *args)
+
+        with patch("notifications.services._process_candidate_post", side_effect=fail_one):
+            stats = process_recruitment_alerts(incremental=True)
+        self.assertEqual(stats["errors"], 1)
+        self.assertEqual(stats["evaluated"], 1)
+        self.assertFalse(MatchCheckpoint.objects.exists())
+        self.cycle()
+        with patch("notifications.services._process_candidate_post", wraps=_process_candidate_post) as run:
+            self.cycle()
+            run.assert_not_called()
+            self.profile.degree = "Diploma"
+            self.profile.save(update_fields=["degree"])
+            self.cycle()
+            self.assertEqual(run.call_count, 1)
+            self.post.age_max = 35
+            self.post.save(update_fields=["age_max"])
+            self.cycle()
+            self.assertEqual(run.call_count, 3)
+
+    def test_temporary_rejection_retries_are_bounded(self):
+        from smtplib import SMTPDataError
+
+        self.tracked()
+        process_reminders()
+        with patch("accounts.email.EmailMultiAlternatives.send", side_effect=SMTPDataError(451, b"later")):
+            for attempt in (1, 2):
+                self.assertEqual(deliver_pending_alerts()["deferred"], 1)
+                self.assertEqual(Alert.objects.get().retry_count, attempt)
+                self.assertNotIn("deferred", deliver_pending_alerts())
+                Alert.objects.update(retry_after=None)
+            self.assertEqual(deliver_pending_alerts()["failed"], 1)
+        self.assertEqual(Alert.objects.get().email_state, "failed")
+
+    def test_ambiguous_timeout_stays_failed_without_poisoning_future_cycles(self):
+        self.tracked()
+        process_reminders()
+        with patch("accounts.email.send_alert_email", side_effect=TimeoutError()) as send:
+            self.assertEqual(deliver_pending_alerts()["failed"], 1)
+            self.assertEqual(deliver_pending_alerts()["failed"], 0)
+            send.assert_called_once()
+        with override_settings(ENVIRONMENT="production"), patch(
+            "notifications.management.commands.candidate_cycle.validate_delivery"
+        ), patch("accounts.email.send_alert_email", return_value=True):
+            result = self.cycle(target="production", send_email=True)
+            self.assertEqual(result["failed"], 1)
+            self.assertEqual(result["status"], "ok")
+
+    @override_settings(INGESTION_ENABLED_SOURCES=["SSC_BOARD"])
+    def test_digest_preview_and_verified_staff_only(self):
+        from recruitment.models import IngestionRun
+
+        IngestionRun.objects.create(source_code="SSC_BOARD", status="failed")
+        out = StringIO()
+        call_command("staff_digest", stdout=out)
+        self.assertEqual(json.loads(out.getvalue())["failed_sources_last_24h"], ["SSC_BOARD"])
+        with self.assertRaises(CommandError):
+            call_command("staff_digest", send_email=True, stdout=out)
+        with override_settings(REVIEW_DIGEST_RECIPIENTS=[self.user.email]), patch(
+            "notifications.management.commands.staff_digest.validate_delivery"
+        ), patch("notifications.management.commands.staff_digest.EmailMessage.send", return_value=1) as send:
+            with self.assertRaises(CommandError):
+                call_command("staff_digest", send_email=True, stdout=out)
+            send.assert_not_called()
+            self.user.is_staff = True
+            self.user.save(update_fields=["is_staff"])
+            call_command("staff_digest", send_email=True, stdout=out)
+            send.assert_called_once()
+
     def setUp(self):
         super().setUp()
         folder = TemporaryDirectory()

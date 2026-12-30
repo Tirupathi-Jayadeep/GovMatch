@@ -87,6 +87,10 @@ For offline extraction experiments, install `requirements-extraction.txt` in a s
 
 ## Deployment
 
+For scheduled monitoring on an always-on Linux host, see the [operator guide](docs/linux-monitoring.md)
+and [example user crontab](scripts/govmatch.crontab.example). The example explicitly enables real email.
+Preview the staff backlog without sending mail with `python manage.py staff_digest`.
+
 Install `requirements.txt` for the Django runtime. Configure production secrets, allowed hosts, HTTPS, and static file serving. Apply migrations and run `python manage.py collectstatic --noinput`. Serve `config.wsgi:application` or `config.asgi:application` with a production server.
 
 Review the [deployment checklist](docs/django-phase11-deployment-checklist.md), [production settings](docs/django-phase9-operations.md), and [CI workflow](.github/workflows/ci.yml) before release.

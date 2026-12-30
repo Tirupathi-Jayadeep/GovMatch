@@ -129,7 +129,11 @@ class MonitoringTests(SimpleTestCase):
             url = f"https://{REGISTRY[code].documents[0]}/notice.pdf"
             result = inspect(code, url, "Notice", document())
             self.assertTrue(result["review_only"])
-            self.assertFalse(result["drafts"])
+            self.assertIn("origin not independently verified", result["provenance"])
+            draft, = result["drafts"]
+            self.assertEqual(draft["name"], "Junior Engineer")
+            self.assertTrue(draft["needs_review"])
+            self.assertEqual(draft["confidence"], "low")
             self.assertEqual(result["passages"]["age"][0]["page"], 1)
             with self.assertRaisesMessage(IngestionError, "unverified_document"):
                 inspect(code, "https://ssc.gov.in/wrong.pdf", "Notice", document())

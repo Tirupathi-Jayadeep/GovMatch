@@ -1,4 +1,9 @@
-# GovMatch — PDF & Extraction Accuracy Benchmark Report
+# Historical extraction experiment
+
+**The nine-field result below cannot establish GovMatch's current field accuracy.**
+The original labels lack independent approval. The [development benchmark](docs/benchmark100.md)
+measures routing and selected evidence on documents used for tuning. Use the
+[review protocol](docs/extraction-validation.md) for a separate evaluation on unseen notices.
 
 **Component:** Ingestion Pipeline (`app/ingestion/`)  
 **Evaluation Script:** `scripts/evaluate_golden_set.py`  

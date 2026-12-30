@@ -110,11 +110,71 @@ def review_delta(notice):
     return delta
 
 
-def stage(notice, item, pages, total):
-    """Only use reviewed, byte-bound transcriptions for structured facts."""
-    if item.source_code == "SSC_BOARD" and notice.url == ssc_departmental.URL:
+def generic_drafts(notice, pages, total, content):
+    from recruitment.ingestion.classifier import supporting_kind
+    from recruitment.ingestion.extractor import extract_scoped_posts, scoped_cutoff, scoped_evidence, table_drafts
+    from recruitment.ingestion.ocr import recognize
+
+    if not pages or supporting_kind(pages):
+        return []
+    texts = list(pages)
+    grids, scanned = {}, set()
+    if content and (settings.INGESTION_OCR or any("vacanc" in p.lower() for p in pages)):
+        with pymupdf.open(stream=content, filetype="pdf") as pdf:
+            attempts = tables = 0
+            for i, text in enumerate(pages):
+                try:
+                    if not text.strip() and settings.INGESTION_OCR and attempts < 5:
+                        attempts += 1
+                        page = pdf[i]
+                        scale = min(2.5, 2200 / max(page.rect.width, page.rect.height))
+                        png = page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), alpha=False).tobytes()
+                        texts[i] = "\n".join(s for s, _ in recognize(png))[:30000]
+                        scanned.add(i)
+                    elif tables < 8 and "vacanc" in text.lower() and "qualification" in text.lower():
+                        tables += 1
+                        page = pdf[i]
+                        grids[i] = [draft for table in page.find_tables().tables
+                                    for draft in table_drafts(table.extract())]
+                except (RuntimeError, ValueError, OSError, IndexError, TypeError):
+                    continue
+    if supporting_kind(texts):
+        return []
+    drafts = []
+    for i, text in enumerate(texts):
+        for draft in grids.get(i) or extract_scoped_posts(text, explicit_only=True):
+            values = draft.model_dump()
+            clause = values.pop("quoted_clause")
+            if not clause or not any(values.get(k) is not None for k in (
+                    "age_min", "age_max", "vacancies", "qualification_text", "experience", "min_percentage")):
+                continue
+            method = "OCR" if i in scanned else "Table" if grids.get(i) else "Text"
+            if grids.get(i):
+                # Use native evidence when the row is contiguous in reading order.
+                cells = [cell for cell in clause.split(" | ") if cell]
+                pattern = r"\s+".join(re.escape(word) for cell in cells for word in cell.split())
+                if match := re.search(pattern, text):
+                    clause = match[0]
+            values.update(needs_review=True, confidence="low")
+            drafts.append(Post(notification=notice, source_page=i+1, source_clause=clause,
+                               description=f"{method} draft. Verify the role, other pages and common conditions.",
+                               **values))
+    if drafts and total == len(texts) and all(p.strip() for p in texts) and not scanned:
+        deadlines = {f["value"] for f in scoped_evidence(texts) if f["field"] == "application_close"}
+        if notice.last_date is None and len(deadlines) == 1:
+            notice.last_date = date.fromisoformat(deadlines.pop())
+        if notice.age_cutoff_date is None:
+            notice.age_cutoff_date = scoped_cutoff("\n".join(texts))
+    return drafts
+
+
+def stage(notice, item, pages, total, *, content=None):
+    """Prefer edition-specific parsers. All generic drafts require staff review."""
+    if (item.source_code == "SSC_BOARD" and notice.url == ssc_departmental.URL
+            and notice.content_hash == ssc_departmental.DIGEST):
         return ssc_departmental.stage(notice, pages)
-    if item.source_code == "UPSC_FEED" and notice.url.startswith("https://egazette.gov.in/"):
+    if (item.source_code == "UPSC_FEED" and notice.url.startswith("https://egazette.gov.in/")
+            and notice.content_hash in upsc_gazette.RULES):
         return upsc_gazette.stage(notice, pages)
     if item.source_code == "APPSC" and notice.content_hash in appsc_editions.EDITIONS:
         return appsc_editions.stage(notice, pages)
@@ -167,6 +227,10 @@ def stage(notice, item, pages, total):
         notice.status = "corrigendum"
         notice.published_on = date(2026, 12, 23)
         header += " CRP CSA XVI indicative vacancy revision. Reconcile Annexure I by bank and area."
+    if not label and notice.status != "corrigendum":
+        drafts = generic_drafts(notice, pages, total, content)
+        if drafts:
+            return drafts
     quotes = "\n\n".join(f"{field} · p. {hit['page']} · offset {hit['offset']}\n{hit['quote']}"
                          for field, hits in evidence.items() for hit in hits)
     return [Post(notification=notice, post_name=PLACEHOLDER, description=header,

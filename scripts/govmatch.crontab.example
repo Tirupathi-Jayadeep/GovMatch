@@ -1,0 +1,9 @@
+# User crontab for a dedicated Linux service account. Use an always-on host.
+# Django loads /srv/govmatch/.env. Pre-create logs/ with mode 0700.
+# Times follow the cron daemon's time zone. These times assume Asia/Kolkata.
+SHELL=/bin/sh
+PATH=/usr/local/bin:/usr/bin:/bin
+MAILTO=""
+0 */6 * * * cd /srv/govmatch && umask 077 && flock -n logs/ingestion.lock .venv/bin/python manage.py run_ingestion >>logs/ingestion-cron.log 2>&1
+30 * * * * cd /srv/govmatch && umask 077 && flock -n logs/candidates.lock .venv/bin/python manage.py candidate_cycle --target production --send-email >>logs/candidates-cron.log 2>&1
+15 9 * * * cd /srv/govmatch && umask 077 && flock -n logs/digest.lock .venv/bin/python manage.py staff_digest --send-email >>logs/digest-cron.log 2>&1

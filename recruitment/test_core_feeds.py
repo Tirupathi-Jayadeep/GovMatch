@@ -106,9 +106,12 @@ class CoreTests(IngestionFixtures):
         self.ingest("SSC_BOARD")
         initial = Notification.objects.get()
         old = initial.content_hash
-        self.assertIn("education", initial.posts.get().source_clause)
-        self.assertIsNone(initial.age_cutoff_date)
-        initial.posts.update(needs_review=False, confidence="high")
+        draft = initial.posts.get()
+        self.assertIn("Educational Qualification", draft.source_clause)
+        self.assertTrue(draft.needs_review)
+        self.assertEqual(initial.age_cutoff_date, date(2026, 8, 1))
+        self.assertEqual(draft.source_page, 1)
+        initial.posts.update(needs_review=False, confidence="high", source_page=None)
         with self.assertRaisesMessage(ValidationError, "individually evidenced"):
             publish_notification(initial.pk)
         initial.posts.update(post_name="Engineer", source_page=1, source_clause="Unsupported term")

@@ -8,6 +8,7 @@ from urllib.parse import quote, urljoin, urlsplit
 from selectolax.lexbor import LexborHTMLParser
 
 from recruitment.core import REGISTRY
+from recruitment.ingestion.classifier import classify_document_type
 from recruitment.ingestion.http import IngestionError, canonical_url
 from recruitment.ingestion.scrapers.base import BaseScraper, ScrapedItem
 from recruitment.ingestion.scrapers.ssc import SSCScraper
@@ -210,7 +211,8 @@ class APPSC(Feed, code="APPSC"):
                 title, re.I
             ):
                 continue
-            if re.search(r"hall\s*ticket|selection list|result|answer key", title, re.I):
+            if (re.search(r"hall\s*ticket|selection list|result|answer key", title, re.I)
+                    and classify_document_type(title) not in ("unsure", "corrigendum")):
                 continue
             date = re.search(r"(?:dated\s*:\s*|published on\s+)(\d{2}/\d{2}/\d{4})", title, re.I)
             if count > 25 and not href.endswith("/NotificationDocuments/Errata_FSO_FBO.pdf"):
@@ -308,7 +310,8 @@ class NorthEastern(Feed, code="RRC_NER"):
                 if not re.search(r"notification|corrigend|extension|addendum|withdraw|"
                                  r"cancellation|amendment|advertisement", title, re.I):
                     continue
-                if re.search(r"shortlisted|rejected|provisional|result|call letter|panel", title, re.I):
+                if (re.search(r"shortlisted|rejected|provisional|result|call letter|panel", title, re.I)
+                        and classify_document_type(title) not in ("unsure", "corrigendum")):
                     continue
                 documents = [a for a in cells[3].css("a[href]")
                              if a.attributes["href"].strip().lower().endswith(".pdf")]

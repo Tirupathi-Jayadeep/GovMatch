@@ -719,8 +719,7 @@ class RecruitmentAlertTests(Phase8Fixtures):
         with patch(
             "notifications.services.emit_alert", side_effect=RuntimeError("simulated failure")
         ):
-            with self.assertRaises(RuntimeError):
-                process_recruitment_alerts(user_id=self.user.pk)
+            self.assertEqual(process_recruitment_alerts(user_id=self.user.pk)["errors"], 1)
         self.assertFalse(EligibilityResult.objects.filter(profile=self.profile).exists())
         self.assertEqual(Alert.objects.count(), 0)
 
@@ -837,8 +836,9 @@ class RecruitmentAlertTests(Phase8Fixtures):
             needs_review=False,
         )
         publish_notification(revision.pk)
-        self.assertEqual(process_recruitment_alerts()["created"], 1)
-        alert = Alert.objects.get()
+        self.assertEqual(process_recruitment_alerts()["created"], 2)
+        self.assertEqual(Alert.objects.get(user=self.other).type, "new_check")
+        alert = Alert.objects.get(user=self.user)
         self.assertEqual(alert.user_id, self.user.pk)
         self.assertEqual(alert.type, "corrigendum")
         self.assertEqual(alert.notification_id, revision.pk)

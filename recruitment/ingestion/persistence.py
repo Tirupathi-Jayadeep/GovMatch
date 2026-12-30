@@ -69,7 +69,7 @@ def prepare_item(item, content):
     )
     notification.full_clean(exclude=["source", "ingestion_key"])
     if core:
-        posts = core_evidence.stage(notification, item, pages, total)
+        posts = core_evidence.stage(notification, item, pages, total, content=content)
         notification.full_clean(exclude=["source", "ingestion_key"])
         for post in posts:
             post.full_clean(exclude=["notification"])

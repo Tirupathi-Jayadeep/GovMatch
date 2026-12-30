@@ -56,6 +56,8 @@ class Alert(models.Model):
     email_attempted_at = models.DateTimeField(null=True, blank=True)
     email_sent_at = models.DateTimeField(null=True, blank=True)
     email_claim = models.UUIDField(null=True, blank=True, editable=False)
+    retry_count = models.PositiveSmallIntegerField(default=0)
+    retry_after = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = "notifications_alert"
@@ -68,6 +70,14 @@ class Alert(models.Model):
 
     def __str__(self) -> str:
         return f"[{self.type}] {self.message[:60]}"
+
+
+class MatchCheckpoint(models.Model):
+    """Last complete sweep. Only keyed digests, never candidate attributes."""
+
+    profiles = models.JSONField(default=dict)
+    posts = models.JSONField(default=dict)
+    day = models.DateField()
 
 
 class DeliveryRecovery(models.Model):

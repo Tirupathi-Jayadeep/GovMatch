@@ -1,4 +1,4 @@
-"""Bounded CPU-only OCR for shadow drafts. Run each image outside the Django worker."""
+"""Bounded local OCR for review drafts. Run each image outside the Django worker."""
 import json
 import subprocess
 import sys

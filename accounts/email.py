@@ -1,12 +1,17 @@
 """Email dispatch abstraction backed by Django's django.core.mail framework."""
 
 import logging
+import smtplib
 
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives, get_connection
 from django.utils.html import escape
 
 logger = logging.getLogger("govmatch.email")
+
+
+class TemporaryRejection(Exception):
+    """SMTP explicitly rejected this message before accepting responsibility."""
 
 
 def send_alert_email(recipient: str, message: str, official_url: str) -> bool:
@@ -102,5 +107,12 @@ def _send_message(
         logger.info("Email dispatched (type=%s, sent=%s)", label, sent_count)
         return sent_count > 0
     except Exception as exc:
+        if label == "recruitment_alert":
+            if isinstance(exc, (smtplib.SMTPDataError, smtplib.SMTPSenderRefused, smtplib.SMTPConnectError)):
+                if 400 <= exc.smtp_code < 500:
+                    raise TemporaryRejection from None
+            if isinstance(exc, smtplib.SMTPRecipientsRefused) and len(exc.recipients) == 1:
+                if 400 <= next(iter(exc.recipients.values()))[0] < 500:
+                    raise TemporaryRejection from None
         logger.error("Email delivery failed (type=%s): %s", label, exc.__class__.__name__)
         return False

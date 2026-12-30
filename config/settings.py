@@ -208,6 +208,8 @@ INGESTION_RETRIES = max(0, min(5, int(os.getenv("INGESTION_RETRIES", "2"))))
 INGESTION_CRAWL_DELAY = max(0, min(30, float(os.getenv("INGESTION_CRAWL_DELAY", "1"))))
 INGESTION_MAX_ITEMS = max(1, min(500, int(os.getenv("INGESTION_MAX_ITEMS", "100"))))
 INGESTION_MAX_TEXT = 2_000_000
+INGESTION_OCR = boolean("INGESTION_OCR", False)
+REVIEW_DIGEST_RECIPIENTS = [s.strip() for s in os.getenv("REVIEW_DIGEST_RECIPIENTS", "").split(",") if s.strip()]
 INGESTION_LOG_PATH = BASE_DIR / "logs" / "ingestion.log"
 
 # Session & Cookie Defaults

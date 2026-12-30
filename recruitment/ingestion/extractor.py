@@ -143,6 +143,10 @@ _POST_TITLE_KEYWORDS = (
 
 # Comprehensive age patterns (Finding D2)
 _AGE_RANGE_PATTERNS = [
+    re.compile(r"\bminimum\s+(\d{2})\s*years?\s*(?:and|,|&)\s*maximum\s+(\d{2})\s*years?\b", re.I),
+    re.compile(r"(?:आयु|उम्र)(?:\s*सीमा)?\s*[:–-]?\s*(\d{2})\s*(?:वर्ष)?\s*(?:से|–|-)\s*(\d{2})\s*वर्ष"),
+    re.compile(r"न्यूनतम\s*(?:आयु)?\s*[:–-]?\s*(\d{2})\s*वर्ष\s*(?:और|एवं|,)?\s*"
+               r"अधिकतम\s*(?:आयु)?\s*[:–-]?\s*(\d{2})\s*वर्ष"),
     re.compile(
         r"\b(?:between|from)\s*(\d{2})\s*(?:years?)?\s*(?:to|and|-|–)\s*(\d{2})\s*(?:years?)?\b",
         re.I,
@@ -151,6 +155,7 @@ _AGE_RANGE_PATTERNS = [
 ]
 
 _AGE_MAX_PATTERNS = [
+    re.compile(r"\bnot\s+above\s+(\d{2})\s*years?\b", re.I),
     re.compile(r"(?:maximum|max|upper)\s*age\s*(?:limit)?\s*[:\-–]?\s*(\d{2})\s*(?:years?)?", re.I),
     re.compile(
         r"age\s*(?:limit|criteria)?\s*[:\-–]?\s*(?:not\s+(?:exceeding|more\s+than))\s*(\d{2})", re.I
@@ -175,13 +180,11 @@ _AGE_MIN_PATTERNS = [
 # Vacancy patterns
 _VACANCY_PATTERNS = [
     re.compile(
-        r"(?:total\s+)?(?:no\.?\s*of\s+)?(?:vacanc(?:ies|y)|posts?|positions?)\s*[:\-–]?\s*(\d[\d,]*)",
+        r"\b(?:vacanc(?:ies|y)|(?:no\.?|number|total)\s+(?:of\s+)?(?:posts?|positions?)|posts|positions)"
+        r"\s*[:\-–]?\s*(\d(?:[\d,]*\d)?)\b(?!\s*[/.-]\d)",
         re.I,
     ),
-    re.compile(r"(\d[\d,]*)\s*(?:vacanc(?:ies|y)|posts?|positions?)", re.I),
-    re.compile(
-        r"(?:approximately|approx\.?|about)\s*(\d[\d,]*)\s*(?:vacanc|posts?|positions?)?", re.I
-    ),
+    re.compile(r"(?<![\w/])(\d[\d,]*)\s*(?:vacanc(?:ies|y)|posts?|positions?)\b", re.I),
 ]
 
 # Degree / qualification patterns (Finding D3: context required for short acronyms like B.E., M.E., B.A.)
@@ -340,7 +343,8 @@ def _extract_vacancy(text: str) -> Optional[int]:
     m = _first_match(_VACANCY_PATTERNS, text)
     if m:
         try:
-            return int(m.group(1).replace(",", ""))
+            value = int(m.group(1).replace(",", ""))
+            return value if value <= 2147483647 else None
         except (ValueError, IndexError):
             pass
     return None
@@ -414,8 +418,14 @@ def _extract_age_min(text: str) -> Optional[int]:
     return None
 
 
+def _essential(text):
+    return "\n".join(part for part in re.split(r"[;\n]", text)
+                     if not re.search(r"\b(?:desirable|preferred|preferable)\b", part, re.I))
+
+
 def _extract_degree(text: str) -> Optional[str]:
     """Extract the highest matching degree from text."""
+    text = _essential(text)
     for pat, degree_name in _DEGREE_PATTERNS:
         if pat.search(text):
             return degree_name
@@ -433,8 +443,16 @@ def _extract_branch(text: str) -> Optional[str]:
     return None
 
 
+_RELAXED_MARKS = re.compile(
+    r"(?<![\d.])(\d{2,3}(?:\.\d+)?)\s*%\s*marks?\s*\(\s*(\d{2,3}(?:\.\d+)?)\s*%"
+    r"\s*(?:marks?\s*)?for\s+(SC\s*/\s*ST|SC|ST|OBC|EWS)\s*\)", re.I)
+
+
 def _extract_percentage(text: str) -> Optional[float]:
     """Extract minimum percentage requirement, strictly excluding reservation/disability percentages (Finding D5)."""
+    relaxed = _RELAXED_MARKS.search(text)
+    if relaxed and 0 < float(relaxed[2]) < float(relaxed[1]) <= 100:
+        return float(relaxed[1])
     lines = text.splitlines()
     for line in lines:
         line_clean = line.strip()
@@ -525,6 +543,8 @@ def _detect_post_titles(text: str, lines: list[str]) -> list[str]:
     2. Look for tabular patterns like "Sr. No." or "Post Name" followed by titles.
     3. Deduplicate and return up to 5 titles.
     """
+    lines = [line for line in lines if not re.search(
+        r"\b(?:how to apply|advertisement for post|apply for the post)\b", line, re.I)]
     titles: list[str] = []
     seen: set[str] = set()
 
@@ -569,9 +589,6 @@ def _detect_post_titles(text: str, lines: list[str]) -> list[str]:
             if len(line.strip()) > 10 and len(line.strip()) < 80:
                 titles.append(line.strip())
                 break
-
-    if not titles:
-        titles = ["Recruitment Post"]
 
     # Finding D4: Remove arbitrary cap of 5 posts to handle full notification lists
     return titles
@@ -697,10 +714,15 @@ def extract_posts(raw_text: str, api_key: Optional[str] = None) -> list[Extracte
     cache_key = _hash_text(raw_text)
     if cache_key in _EXTRACTION_CACHE:
         cached_data = _EXTRACTION_CACHE[cache_key]
-        return [ExtractedPost(**item) for item in cached_data]
+        return [(ReviewDraft if "pathways" in item else ExtractedPost)(**item) for item in cached_data]
 
     logger.info("Extracting posts using enhanced rule-based engine (zero-cost, offline).")
-    results = extract_posts_fallback(raw_text)
+    if _ROLE.search(raw_text) and (_RELAXED_MARKS.search(raw_text) or re.search(r"\bor\b", raw_text, re.I)):
+        results = extract_scoped_posts(raw_text)
+    else:
+        results = extract_posts_fallback(raw_text)
+        if len(results) == 1:
+            results = [_with_routes(results[0], raw_text)]
     if len(_EXTRACTION_CACHE) >= 128:
         _EXTRACTION_CACHE.pop(next(iter(_EXTRACTION_CACHE)))
     _EXTRACTION_CACHE[cache_key] = [p.model_dump() for p in results]
@@ -708,7 +730,7 @@ def extract_posts(raw_text: str, api_key: Optional[str] = None) -> list[Extracte
 
 
 _ROLE = re.compile(
-    r"^\s*(?:\d+[.)]\s*)?(?:name of (?:the )?post|post name|designation)"
+    r"^[ \t]*(?:\d+[.)]\s*)?(?:name of (?:the )?post|post(?: name)?|designation)"
     r"\s*[:–-]\s*(?P<title>[^\r\n\f]{2,150})$", re.I | re.M,
 )
 _CUTOFF = re.compile(
@@ -736,13 +758,90 @@ def scoped_cutoff(text):
     return dates.pop() if len(dates) == 1 else None
 
 
-def extract_scoped_posts(text):
+class ReviewDraft(ExtractedPost):
+    pathways: dict = Field(default_factory=dict)
+
+
+def _with_routes(post, body):
+    essential = _essential(body)
+    degrees = []
+    if re.search(r"\bor\b", essential, re.I):
+        degrees = list(dict.fromkeys(d for part in re.split(r"\bor\b", essential, flags=re.I)
+                                     if (d := _extract_degree(part))))
+    marks = _RELAXED_MARKS.search(essential)
+    if marks and not 0 < float(marks[2]) < float(marks[1]) <= 100:
+        marks = None
+    if not marks and len(degrees) < 2:
+        return post
+    values = post.model_dump()
+    common = "Verify the complete qualification and applicable concessions."
+    if marks:
+        common = f"General marks {marks[1]}%. {marks[3]} marks {marks[2]}%. Verify category evidence."
+    if len(degrees) > 1:
+        values.update(required_degree=None, required_branch=None,
+                      qualification_text=" OR ".join(degrees)[:500])
+    routes = [{"label": d, "degrees": [d]} for d in (degrees or [post.required_degree]) if d]
+    values.update(needs_review=True, confidence="low", pathways={
+        "reference": "Extracted alternatives. Review the original clause before applying.",
+        "common": common, "limits": {}, "routes": routes or [{"label": "Verify qualification"}],
+    })
+    if marks:
+        categories = re.split(r"\s*/\s*", marks[3].lower())
+        values["pathways"]["marks"] = {"general": float(marks[1]),
+                                       **{c: float(marks[2]) for c in categories}}
+    return ReviewDraft(**values)
+
+
+def table_drafts(rows):
+    """Only bind cells when a complete row has explicit, unambiguous headers."""
+    labels = {"post": "name", "post name": "name", "name of post": "name", "name of the post": "name",
+              "designation": "name", "age": "age", "age limit": "age", "vacancies": "seats",
+              "no. of posts": "seats", "qualification": "degree", "educational qualification": "degree"}
+    header = None
+    for row in rows:
+        if not all(isinstance(cell, str) for cell in row):
+            continue
+        cells = [" ".join(cell.split()) for cell in row]
+        keys = [labels.get(cell.lower()) for cell in cells]
+        if "name" in keys:
+            known = [key for key in keys if key]
+            header = keys if len(set(known)) == len(known) >= 3 else None
+            continue
+        if not header or len(header) != len(cells):
+            continue
+        data = dict(zip(header, cells))
+        title = data["name"]
+        if not 2 <= len(title) <= 150 or title.lower() in ("total", "grand total"):
+            continue
+        body = f"Age: {data.get('age', '')}\nQualification: {data.get('degree', '')}"
+        seats = data.get("seats", "")
+        vacancy = int(seats) if re.fullmatch(r"\d{1,7}", seats) else None
+        low, high = _extract_age_range(body)
+        if low is not None and low >= high:
+            low = high = None
+        degree = _extract_degree(data.get("degree", ""))
+        yield _with_routes(ExtractedPost(
+            post_name=title, vacancies=vacancy, age_min=low, age_max=high, required_degree=degree,
+            qualification_text=data.get("degree", "")[:500] or None, min_percentage=_extract_percentage(body),
+            quoted_clause=" | ".join(cells), needs_review=True, confidence="low"), body)
+
+
+def extract_scoped_posts(text, *, explicit_only=False):
     """Never copy document-wide criteria between distinct role leads."""
     if not text.strip():
         return []
+    rows = [re.split(r"\s*\|\s*|\t+", line.strip().strip("|")) for line in text.splitlines()
+            if "|" in line or "\t" in line]
+    table = list(table_drafts(rows))
+    if table:
+        return table
     headings = list(_ROLE.finditer(text))
     if not headings:
         titles = _detect_post_titles(text, [s.strip() for s in text.splitlines() if s.strip()])
+        if explicit_only and (len(titles) != 1 or not re.fullmatch(
+                r"[\w .()/-]{2,85}\b(?:officer|engineer|assistant|inspector|technician|clerk|manager)",
+                titles[0], re.I)):
+            return []
         if len(titles) != 1:
             return [ExtractedPost(post_name=t, quoted_clause="", confidence="low", needs_review=True) for t in titles]
         return [p.model_copy(update={"needs_review": True}) for p in extract_posts(text)]
@@ -756,15 +855,15 @@ def extract_scoped_posts(text):
         if low is not None and high is not None and low >= high:
             low = high = None
         degree = _extract_degree(body)
-        roles.append(ExtractedPost(
+        roles.append(_with_routes(ExtractedPost(
             post_name=heading["title"].strip(), vacancies=_extract_vacancy(body),
             age_min=low, age_max=high, required_degree=degree, qualification_text=degree,
             required_branch=_extract_branch(body), min_percentage=_extract_percentage(body),
             gender_restriction=_extract_gender(body), state_restriction=_extract_state(body),
             experience=_extract_experience(body), salary=_extract_salary(body),
-            quoted_clause=_find_eligibility_clause(body.splitlines(), body),
+            quoted_clause=text[heading.start():heading.end()+len(body)].strip(),
             needs_review=True, confidence="low",
-        ))
+        ), body))
     return roles
 
 
@@ -821,7 +920,8 @@ def scoped_evidence(pages):
 
     patterns = {
         "application_close": re.compile(
-            r"(?:\blast date and time for receipt of online applications?\s*:?\s*|"
+            r"(?:\blast date(?: and time)?(?: for (?:receipt of |submission of )?(?:online )?applications?"
+            r"| to apply(?: online)?)?\s*[:–-]?\s*|"
             r"\bclosing date (?:for submission of online applications?|"
             r"& time (?:of|for) online (?:applications? submission|submission of applications?))\s*:?\s*|"
             r"(?:\bon-?line registration(?: including edit/modification)?(?: of application)? by (?:the )?candidates"

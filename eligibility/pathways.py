@@ -38,10 +38,17 @@ def valid_pathways(data):
 
     required = {"reference", "common", "limits", "routes"}
     optional = {"dob_windows", "domicile", "qualification_cutoff", "experience_cutoff",
-                "age_references"}
+                "age_references", "marks"}
     if not isinstance(data, dict) or not required <= set(data) <= required | optional:
         return False
     routes, limits = data["routes"], data["limits"]
+    if "marks" in data:
+        marks = data["marks"]
+        if (not isinstance(marks, dict) or "general" not in marks or len(marks) < 2
+                or set(marks) - {"general", "sc", "st", "obc", "ews"}
+                or any(type(v) not in (int, float) or not 0 < v <= 100 for v in marks.values())
+                or any(v > marks["general"] for v in marks.values())):
+            return False
     return (
         label(data["reference"]) and label(data["common"])
         and ("dob_windows" not in data or (not limits and _windows(data["dob_windows"])))

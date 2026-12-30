@@ -18,6 +18,17 @@ from notifications.services import (
 )
 
 
+def validate_delivery():
+    if not (
+        settings.ENVIRONMENT == "production" and not settings.DEBUG
+        and settings.EMAIL_BACKEND == "django.core.mail.backends.smtp.EmailBackend"
+        and settings.EMAIL_HOST and settings.EMAIL_USE_TLS != settings.EMAIL_USE_SSL
+        and os.getenv("SMTP_FROM_EMAIL") == settings.DEFAULT_FROM_EMAIL
+    ):
+        raise CommandError("Check production SMTP and explicit sender.")
+    validate_email(settings.DEFAULT_FROM_EMAIL)
+
+
 class Command(BaseCommand):
     help = "Refresh candidate matches, deadline reminders and optionally the production outbox."
 
@@ -34,15 +45,9 @@ class Command(BaseCommand):
             raise CommandError("Candidate cycle environment mismatch.")
         send = options["send_email"]
         if send:
-            if not (
-                production and not settings.DEBUG
-                and settings.EMAIL_BACKEND == "django.core.mail.backends.smtp.EmailBackend"
-                and settings.EMAIL_HOST and settings.EMAIL_USE_TLS != settings.EMAIL_USE_SSL
-                and os.getenv("SMTP_FROM_EMAIL") == settings.DEFAULT_FROM_EMAIL
-                and 1 <= options["email_limit"] <= 5000
-            ):
-                raise CommandError("Check production SMTP, explicit sender and batch size.")
-            validate_email(settings.DEFAULT_FROM_EMAIL)
+            validate_delivery()
+            if not 1 <= options["email_limit"] <= 5000:
+                raise CommandError("Check delivery batch size.")
 
         # Invalidate the previous success marker before processing. Never log recipients.
         path = settings.INGESTION_LOG_PATH.with_name("candidate-cycle.json")
@@ -57,7 +62,7 @@ class Command(BaseCommand):
 
         write()
         report["reminders"] = process_reminders()
-        report["matches"] = process_recruitment_alerts()
+        report["matches"] = process_recruitment_alerts(incremental=True)
         report["preparation"] = process_preparation_alerts()
         if send:
             report["delivery"] = deliver_pending_alerts(
@@ -69,9 +74,12 @@ class Command(BaseCommand):
         report["stalled"] = Alert.objects.filter(
             email_state="sending", email_attempted_at__lte=timezone.now() - timedelta(hours=1),
         ).count()
-        error = send and (report["failed"] or report["stalled"] or report["pending"])
+        report["deferred"] = pending.filter(retry_after__gt=timezone.now()).count()
+        error = report["matches"].get("errors") or send and (
+            report["delivery"]["failed"] or report["stalled"] or report["pending"] > report["deferred"]
+        )
         report.update(status="review" if error else "ok", finished_at=timezone.now().isoformat())
         write()
         self.stdout.write(json.dumps(report, sort_keys=True))
         if error:
-            raise CommandError("Review pending, failed or stalled alerts before recovery.")
+            raise CommandError("Review matching errors, current delivery failures and outstanding alerts.")

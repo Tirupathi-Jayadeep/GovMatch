@@ -10,6 +10,38 @@ Rule version 8 adds reviewed requirement states in recruitment migration 0009. I
 
 Layout, OCR and amendment proposals are shadow output only. Nothing here authorizes publication or sends alerts. The additive migration is required before deploying the new evaluator. To disable the shadow readers, stop invoking the commands. Preserve review state data if rolling back application code.
 
+## Unknown core editions
+
+For an unrecognized core document the ingestion worker first checks for a supplement, FAQ, corrigendum or other supporting evidence. It proposes low-confidence roles from explicit headings or clearly labelled table rows on the same page. A weak lead stays in the review queue. Only one unambiguous application deadline can fill a missing date. A fee deadline cannot replace the application deadline. OCR output is separated from native text and cannot supply a verified deadline.
+
+Review all pages even when a draft exists. Check that no role continued onto another page, verify merged cells, and resolve any difference between listing and PDF dates. Rows reconstructed from disjoint text may require a replacement citation. Degree alternatives and category marks are retained as pathways requiring verification. Printed percentages alone do not establish eligibility. Optional OCR setup and limits are in the [Linux guide](linux-monitoring.md).
+
+## First pass on 38 additional PDFs
+
+The initial comparison found **24 exact matches across 70 selected checks**. Forty-five checks returned no value on the expected page. One SSC deferral was missed by the supporting-document check. This sample contains 37 recruitment documents and one deferral. All documents remained subject to review.
+
+| Category | PDFs | Exact checks | Missing | Incorrect |
+| --- | ---: | ---: | ---: | ---: |
+| UPSC | 7 | 6 | 1 | 0 |
+| SSC | 10 | 6 | 3 | 1 |
+| Railway | 3 | 1 | 5 | 0 |
+| Banking | 6 | 2 | 10 | 0 |
+| APPSC | 12 | 9 | 26 | 0 |
+
+The reference values were recorded from PDFium text and a rendered scan before running the extractor. Each check required an exact value on the selected physical page. A minimum and maximum age together counted as one range. The native evidence reader matched 9 of 30 original closing dates, 6 of 7 Gazette issue dates, 3 of 17 selected age ranges and 6 of 15 vacancy totals. The final check tested whether the SSC deferral was recognized from its PDF text.
+
+In a separate check of core staging, nine documents produced at least one structured role draft. Four of the 30 expected closing dates reached the notice draft. This run passed the PDFs directly to the staging code without listing dates or live downloads. It did not verify role completeness, approved eligibility decisions, later extensions or end-to-end discovery. Native text was absent from all 59 pages of one Railway PDF. An isolated OCR retry on its summary page read both the date and vacancy total as text, but neither became a structured field.
+
+These figures describe one first-pass comparison. Two independent reviewers have yet to approve the labels. The mix of checks differs across categories, so the overall match fraction cannot estimate general extraction accuracy. Keep reviewer records, source PDFs and per-document predictions outside Git. Treat this set as exposed when choosing future blind evaluation data.
+
+## Blinded field review
+
+Keep PDF bytes and the two reviewer files in ignored private storage. Each reviewer works from the original documents without access to predictions or the other reviewer's answers. Check the title and issuer first. Exclude support-only documents from the recruitment field study and record them separately for routing tests. Identify related cycles, mirrors and amendments before allocating families to the holdout. A distinct file hash alone cannot prove a new family.
+
+For every post, record its exact title, applicable age bounds, degree, branch, marks, vacancies, experience, gender and state criteria. Retain page, quote, any exception and the amendment that controls each decision in the evidence list. Keep an unknown field out of the scored fields for that document. Use null only for confirmed absence. An untouched expected_posts value is unlabelled. An empty list is a reviewed negative. Do not convert one into the other just to obtain a score.
+
+Adjudicate disagreements against the source before setting approved and listing both reviewer IDs. Freeze the final manifest before any predictions. Run the commands below on identical inputs. Report counts and per-field precision, recall and F1 for each category. The scorer does not test deadline changes, concession applicability or alternative-route semantics. Audit those separately. With a small or uneven sample, report denominators and avoid broad accuracy claims.
+
 ## Run locally
 
 Use the project interpreter. For optional comparisons install requirements-extraction.txt alongside the project requirements in an isolated environment. Windows defaults to the local Arial font. Set GOVMATCH_OCR_FONT to an existing font file elsewhere. The worker renders images up to 2,200 pixels on the longer edge and limits each recognition process to 75 seconds. By default it attempts five sparse, image-heavy or damaged pages per document. A skipped, failed or recognized page still requires review. OCR on a mixed page supplies evidence separately. It does not replace substantial native text. No regional-script quality claim has been established.

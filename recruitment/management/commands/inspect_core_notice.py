@@ -37,6 +37,8 @@ def inspect(source, url, title, content):
         "unlocated": sorted(FIELDS.keys() - evidence.keys()), "passages": evidence,
         "drafts": [{
             "name": p.post_name, "age_min": p.age_min, "age_max": p.age_max,
+            "needs_review": p.needs_review, "confidence": p.confidence,
+            "required_degree": p.required_degree, "min_percentage": p.min_percentage,
             "vacancies": p.vacancies, "description": p.description,
             "page": p.source_page, "clause": p.source_clause, "pathways": p.pathways,
         } for p in posts if p.post_name != PLACEHOLDER],

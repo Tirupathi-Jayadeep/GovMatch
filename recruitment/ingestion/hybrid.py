@@ -138,7 +138,9 @@ def analyze(content, *, title="", ocr=None, table_pages=None, engine="native", m
         kind = "supplement"
     elif not edition:
         kind = supporting_kind(native) or kind
-    if kind != "notification":
+    if kind == "unsure":
+        issues.append([1, "ambiguous_title"])
+    if kind not in ("notification", "unsure"):
         issues.append([1, "resolve_parent_or_exclude"])
         edition = None
     elif edition is None:

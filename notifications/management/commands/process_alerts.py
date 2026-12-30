@@ -36,6 +36,8 @@ class Command(BaseCommand):
         if options["send_email"]:
             stats["email"] = deliver_pending_alerts(user_id=user_id)
         self.stdout.write(json.dumps(stats, sort_keys=True))
+        if stats.get("errors"):
+            raise CommandError("Some candidate matches failed. Review the recorded pair IDs.")
         if stats.get("email", {}).get("failed"):
             raise CommandError(
                 "Some email deliveries failed; inspect outbox state before retrying."
