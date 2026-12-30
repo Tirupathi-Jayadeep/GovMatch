@@ -1,0 +1,10 @@
+category,sha256,official_url,page,field,expected
+SSC,77c3750ae2c122c52751972ca05b7f26b3c229194b6458fef46e2dc07a87ac26,https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_steno_2024_07_26.pdf,1,application_close,2024-08-17
+SSC,77c3750ae2c122c52751972ca05b7f26b3c229194b6458fef46e2dc07a87ac26,https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_steno_2024_07_26.pdf,4,age_range,18-30|18-27
+Banking,cbcc090fb5b1b16fafc2488264058a09e9b63b4506844e474c63479527c83afc,https://www.ibps.in/wp-content/uploads/2024/01/Detailed_Notification_CRP_PO_XIII.pdf,4,application_close,2023-08-21
+Banking,cbcc090fb5b1b16fafc2488264058a09e9b63b4506844e474c63479527c83afc,https://www.ibps.in/wp-content/uploads/2024/01/Detailed_Notification_CRP_PO_XIII.pdf,5,age_range,20-30
+State,5763c78b85e0cecdd7058be40fa71b37327459bd1dc738fd3d6772cd539f1f15,https://psc.ap.gov.in/Documents/NotificationDocuments/AEE%20approved%20Notifn.%202022.pdf,1,application_close,2022-11-15
+State,5763c78b85e0cecdd7058be40fa71b37327459bd1dc738fd3d6772cd539f1f15,https://psc.ap.gov.in/Documents/NotificationDocuments/AEE%20approved%20Notifn.%202022.pdf,1,age_range,18-42
+UPSC,bb07a4509beb19f4159c81b20e84a020905ca506a10c6d0759712b2acfc7a050,https://egazette.gov.in/WriteReadData/2022/238806.pdf,64,notification_date,2022-09-14
+Railway,2b31e13988fd8e2a37f4a3e208c2023f805ce7ebe70a6d9491a7c4e1a5a4f673,https://egazette.gov.in/WriteReadData/2024/257775.pdf,4,notification_date,2024-10-09
+Railway,0c92783f65fff0a93d610c79f3229d1f026161f3b80dc1182d87aa78c216386a,https://egazette.gov.in/WriteReadData/2026/273123.pdf,4,notification_date,2026-06-01

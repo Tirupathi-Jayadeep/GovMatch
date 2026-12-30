@@ -200,7 +200,15 @@ def group(code, pages):
         result = zonal(pages[27].replace(raw, "SC Gr-II - - - - 01 - - - - 01 - - - 02 02"), 28, ZONES)
         require(result["vertical"] == dict(zip(AP_COLUMNS, (21, 2, 5, 3, 0, 1, 0, 2, 2, 2, 2))))
         # Printed OC and SC-II open/local totals differ from their cells by one.
-        result.update(warning="OC and SC-II open/local subtotals conflict",
+        require("OC 01 06 01 02 - 04 - - 01 03 01 02 05 16 21" in pages[27])
+        subtotals = {}
+        for name, printed in (("OC", [5, 16]), ("SC-II", [0, 2])):
+            observed = [sum(pair[kind][name] for pair in result["zone_rows"].values())
+                        for kind in ("open", "local")]
+            subtotals[name] = {"printed_open_local": printed, "summed_open_local": observed}
+        result.update(reconciliation={"page": 28, "source": "APPSC 37/2026 post 06",
+                                      "subtotals": subtotals},
+                      warning="OC and SC-II open/local subtotals conflict",
                       disputed_by_zone=gst_disputes(result["zone_rows"]))
         return result
     if code == 16:
@@ -225,6 +233,7 @@ def group(code, pages):
 
 
 def forest_districts(text):
+    require("SC- Group(I) SC- Group(II) SC- Group(I)" in text)
     # Both outer SC columns are labelled I. Keep them combined even when one is empty.
     # Prakasam local has one omitted dash before BC-D in the text layer.
     short = "Local - - - - - - 01 - - - 01 Nellore"
@@ -238,13 +247,17 @@ def forest_districts(text):
         pair = units[district.upper()] = {}
         for kind, raw in (("open", match[1]), ("local", match[3])):
             values = ap_cells(raw)
-            require(sum(values[:-1]) == values[-1])
+            require(len(values) == 12 and sum(values[:-1]) == values[-1])
+            require(values[2:4] == [0, 0])
             pair[kind] = dict(zip("OC SC BC-A BC-B BC-C BC-D BC-E ST EWS".split(),
                                   [values[0], sum(values[1:4]), *values[4:-1]]))
         require(sum(sum(r.values()) for r in pair.values()) == int(match[2]))
     result = ap_units(units, 15)
     require(list(result["vertical"].values()) == [7, 4, 3, 0, 1, 2, 1, 5, 0])
-    result.update(warning="Repeated SC heading. Subgroup unresolved.", unit_type="district",
+    result.update(reconciliation={"page": 15, "source": "APPSC 18/2026 Forest Beat Officer",
+                                  "printed_sc_headers": ["I", "II", "I"],
+                                  "column_totals": [4, 0, 0]},
+                  warning="Repeated SC heading. Subgroup unresolved.", unit_type="district",
                   women_included={"ASR(AGENCY)": {"ST": 1}, "Y.S.R. KADAPA": {"BC-E": 1}})
     return result
 
@@ -309,9 +322,17 @@ def screen(roster, facts, category):
             if row is None:
                 return {"select a listed post and railway unit": None}
             vertical = {k: row[k] for k in ("UR", "SC", "ST", "OBC", "EWS")}
-            unit = {"vertical": vertical, "vertical_conflict": sum(vertical.values()) != row["total"]}
+            separate = unit.get("separate_backlog", {})
+            extra = 0
+            if separate and (str(facts.railway_post), facts.railway_unit) == (
+                separate["post"], separate["railway"]
+            ):
+                extra = row["backlog_LD"]
+                if extra != separate["LD"]:
+                    return {"resolve printed SER nursing allocation": None}
+            unit = {"vertical": vertical, "vertical_conflict": sum(vertical.values()) + extra != row["total"]}
             if "LD" in row:
-                unit["horizontal"] = {"PwBD": sum(row.get(k, 0) for k in ("VI", "HI", "LD", "OD", "MD"))}
+                unit["horizontal"] = {"PwBD": extra + sum(row.get(k, 0) for k in ("VI", "HI", "LD", "OD", "MD"))}
         if unit.get("vertical_conflict"):
             return {"resolve printed SER nursing allocation": None}
         roster = unit

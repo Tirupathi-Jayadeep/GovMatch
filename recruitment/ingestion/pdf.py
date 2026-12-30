@@ -21,17 +21,22 @@ def download_pdf(client, url, *, allowed_hosts=None):
     return content
 
 
-def extract_text(content):
+def extract_text(content, *, legacy=False, preserve_pages=False):
+    """Only the frozen research comparison uses the previous page cap."""
+    from recruitment.ingestion.http import IngestionError
+
     validate_pdf_content(content)
     with pymupdf.open(stream=content, filetype="pdf") as document:
         parts = []
-        for index in range(min(25, document.page_count)):
-            parts.append(document[index].get_text("text"))
+        if not legacy and document.page_count > 200:
+            raise IngestionError("page_limit_exceeded")
+        for index in range(min(25, document.page_count) if legacy else document.page_count):
+            part = document[index].get_text("text")
+            # Font encodings can put literal form feeds inside one physical page.
+            parts.append(part.replace("\f", " ") if preserve_pages else part)
             if sum(map(len, parts)) > settings.INGESTION_MAX_TEXT:
-                from recruitment.ingestion.http import IngestionError
-
                 raise IngestionError("text_too_large")
-    return "\n\n".join(parts).strip()
+    return "\n\n".join(parts).strip() if not preserve_pages else "\f".join(parts).strip(" \t\r\n")
 
 
 def store_pdf(content):

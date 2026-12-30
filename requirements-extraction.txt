@@ -1,0 +1,5 @@
+# Optional offline development comparisons only. Install in an isolated environment.
+rapidocr==3.4.2
+onnxruntime==1.32.0
+pdfplumber==0.11.8
+pypdfium2==5.16.1

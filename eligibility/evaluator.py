@@ -40,6 +40,7 @@ class NotificationInput:
     closing_time: time | None = None
     url: str = ""
     title: str = ""
+    ingested_by: str = "manual"
 
 
 @dataclass(frozen=True)
@@ -61,6 +62,24 @@ class PostInput:
     source_page: int | None = None
     pathways: dict = field(default_factory=dict)
     post_name: str = ""
+    requirement_states: dict = field(default_factory=dict)
+
+
+OPTIONAL_REQUIREMENTS = (
+    "gender_restriction", "required_branch", "min_percentage", "state_restriction", "experience",
+)
+
+
+def unresolved(post, name):
+    value = getattr(post, name)
+    present = bool(value.strip() if isinstance(value, str) else value)
+    states = post.requirement_states
+    if not isinstance(states, dict):
+        return True
+    if name not in states and not (post.notification and post.notification.ingested_by == "scraper"):
+        return False
+    state = states.get(name, "REQUIRED" if present else "UNKNOWN")
+    return state != "REQUIRED" if present else state not in ("NO_RESTRICTION", "NOT_APPLICABLE")
 
 
 # Annotation aliases retain the copied rule method signatures.
@@ -278,17 +297,22 @@ class Evaluator:
             from eligibility.pathways import pathway_checks
 
             return pathway_checks(profile, post, self, today)
-        checks: list[Verdict] = []
+        def checked(name, rule):
+            verdict = rule(profile, post)
+            if unresolved(post, name):
+                return Verdict(verdict.criterion, None,
+                               f"Verify the official {name.replace('_', ' ')} requirement.")
+            return verdict
 
-        checks.append(self._check_age(profile, post))
-        checks.append(self._check_gender(profile, post))
-        checks.append(self._check_education(profile, post))
-        checks.append(self._check_branch(profile, post))
-        checks.append(self._check_percentage(profile, post))
-        checks.append(self._check_state(profile, post))
-        checks.append(self._check_experience(profile, post))
-
-        return checks
+        return [
+            self._check_age(profile, post),
+            checked("gender_restriction", self._check_gender),
+            self._check_education(profile, post),
+            checked("required_branch", self._check_branch),
+            checked("min_percentage", self._check_percentage),
+            checked("state_restriction", self._check_state),
+            checked("experience", self._check_experience),
+        ]
 
     def _check_age(self, profile: Profile, post: Post) -> Verdict:
         """Compute age against cut-off date without assuming post-specific concessions."""
@@ -811,6 +835,8 @@ class Evaluator:
             str(notification.age_cutoff_date if notification else ""),
             str(notification.status if notification else ""),
         ]
+        if post.requirement_states or (notification and notification.ingested_by == "scraper"):
+            elements.append(json.dumps(post.requirement_states, sort_keys=True))
         if notification and notification.closing_time:
             elements.append(notification.closing_time.isoformat())
         if post.pathways:

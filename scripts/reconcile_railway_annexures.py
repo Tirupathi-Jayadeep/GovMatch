@@ -30,7 +30,9 @@ def official_rows(root):
             numbers = {k: int(v) for k, v in row.items() if k not in
                        ("cen", "board", "post", "railway", "status") and v != ""}
             gap = numbers["total"] - sum(numbers[c] for c in COLUMNS[:-1])
-            if min(numbers.values()) < 0 or gap != int(key == ("05/2026", "RANCHI") and unit == ("1", "SER")):
+            backlog = numbers.get("backlog_LD", 0) if key[0] == "05/2026" else 0
+            if (min(numbers.values()) < 0 or gap != backlog
+                    or backlog != int(key == ("05/2026", "RANCHI") and unit == ("1", "SER"))):
                 raise ValueError("Unexpected vertical conflict")
             groups[key][unit] = numbers
     return groups
@@ -51,7 +53,8 @@ def reconcile(root=REVIEW):
                 values = tuple(int(row[c]) for c in COLUMNS)
                 if min(values) < 0:
                     raise ValueError("Negative allocation")
-                if sum(values[:-1]) != values[-1]:
+                backlog = int(row["backlog_LD"]) if key == "05/2026" else 0
+                if sum(values[:-1]) + backlog != values[-1]:
                     issues.append([key, board, "vertical_conflict", sum(values[:-1]), values[-1]])
                 if not revision and key != "04/2026":
                     name = "BANGALORE" if (key, board) == ("06/2026", "BENGALURU") else board
@@ -74,7 +77,41 @@ def reconcile(root=REVIEW):
         totals[key] = actual[-1]
     if groups["04/2026"].keys() != groups["04-revision"].keys():
         raise ValueError("Different JE board sets")
+    # Research only. The public copy of correction 2 starts from 4,029.
+    # Do not distribute the intermediate change across boards without the issuer schedules.
+    # Differences against the secondary board transcription linked in docs/benchmark100.md.
+    # Order follows COLUMNS excluding total. These are never imported into live rosters.
+    first = {
+        "BENGALURU": (0, 0, 0, 0, 1), "BHOPAL": (4, 1, 0, 2, 0),
+        "CHENNAI": (7, 3, 1, 2, 2), "GUWAHATI": (0, 2, 2, 0, 0),
+        "PATNA": (3, 2, 0, 2, 0), "PRAYAGRAJ": (0, 0, 0, 0, 1),
+        "SECUNDERABAD": (1, 0, 0, 0, 0),
+    }
+    if not first.keys() <= groups["04/2026"].keys():
+        raise ValueError("Unknown board in intermediate JE comparison")
+    intermediate = totals["04/2026"] + sum(map(sum, first.values()))
+    second = {}
+    for board, original in groups["04/2026"].items():
+        delta = first.get(board, (0,) * 5)
+        revised = groups["04-revision"][board]
+        change = tuple(revised[i] - original[i] - delta[i] for i in range(5))
+        if any(change):
+            second[board] = change
+    mentioned = set(("AJMER BHOPAL BHUBANESWAR BILASPUR KOLKATA MUZAFFARPUR PATNA RANCHI "
+                     "AHMEDABAD CHENNAI GUWAHATI MUMBAI PRAYAGRAJ SILIGURI").split())
     return {"authority_verified": False, "official_post_rows": count, "official_board_rows": 120,
+            "je_unverified_steps": {
+                "reported_intermediate_total": intermediate,
+                "original_to_intermediate": intermediate - totals["04/2026"],
+                "intermediate_to_revision": totals["04-revision"] - intermediate,
+                "board_allocation_verified": False,
+                "second_step_board_changes": {k: sum(v) for k, v in second.items()},
+                "second_step_category_changes": {
+                    k: dict(zip(COLUMNS[:-1], v)) for k, v in second.items()
+                },
+                "unexpected_board_changes": sorted(set(second) - mentioned),
+                "mentioned_without_change": sorted(mentioned - set(second)),
+            },
             "candidate_use": False, "totals": totals,
             "issues": issues, "je_revision_delta": totals["04-revision"] - totals["04/2026"]}
 

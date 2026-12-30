@@ -12,7 +12,11 @@
     "portable": "33afd73afd3afc1defa5acd95dac6cb876caa9e933a01b71d5aa439823df31e5"
   },
   "eligibility/evaluator.py": {
-    "sha256": "22e4f44b9951549a41caa5655e7e5904fd8225d573f2d84b032d3a772c9f9144",
-    "portable": "1e2af370e69d5cfdf8a66194c4784afbda5a6f4e32eaeb1559fa959184983940"
+    "sha256": "18e1587022eaa6fbea7a4ba4d13cb5185807bc4ba3b082d68ad33fa2b344d710",
+    "portable": "18e1587022eaa6fbea7a4ba4d13cb5185807bc4ba3b082d68ad33fa2b344d710"
+  },
+  "scripts/evaluate_golden_set.py": {
+    "sha256": "3dca18904f382837d76545eb50cef65d21c8858376c8a1ad5aa4ac03a9a28502",
+    "portable": "3dca18904f382837d76545eb50cef65d21c8858376c8a1ad5aa4ac03a9a28502"
   }
 }

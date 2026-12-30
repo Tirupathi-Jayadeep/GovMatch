@@ -390,7 +390,7 @@ class IngestionPDFExtractionTests(IngestionFixtures):
                 pdf.new_page().insert_text((40, 40), f"Page marker {index}")
             text = extract_text(pdf.tobytes())
         self.assertIn("Page marker 24", text)
-        self.assertNotIn("Page marker 25", text)
+        self.assertIn("Page marker 25", text)
 
     def test_invalid_pdf_html_encryption_active_content_and_limits(self):
         for content in (b"<html>Login</html>", b"%PDF-fake"):
@@ -482,6 +482,10 @@ class IngestionPersistenceTests(IngestionFixtures):
         post.required_degree = "B.E."
         post.qualification_text = "B.E."
         post.required_branch = "Computer Science"
+        from eligibility.evaluator import OPTIONAL_REQUIREMENTS
+        post.requirement_states = {
+            name: "NO_RESTRICTION" for name in OPTIONAL_REQUIREMENTS if not getattr(post, name)
+        }
         post.confidence = "high"
         post.needs_review = False
         post.save()

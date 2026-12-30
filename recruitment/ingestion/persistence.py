@@ -10,7 +10,7 @@ from recruitment.core import REGISTRY
 from recruitment.ingestion import core_evidence
 
 from recruitment.ingestion.classifier import classify_document_type
-from recruitment.ingestion.extractor import _extract_age_cutoff_date, extract_posts
+from recruitment.ingestion.extractor import scoped_cutoff, extract_scoped_posts
 from recruitment.ingestion.http import IngestionError, canonical_url
 from recruitment.ingestion.pdf import extract_text, store_pdf
 from recruitment.models import Notification, Post, Source
@@ -59,7 +59,7 @@ def prepare_item(item, content):
         published_on=item.published_on,
         last_date=item.last_date,
         closing_time=item.closing_time,
-        age_cutoff_date=_extract_age_cutoff_date(text) if text and not core else None,
+        age_cutoff_date=scoped_cutoff(text) if text and not core else None,
         raw_text=text or None,
         status="corrigendum" if classify_document_type(item.title, url) == "corrigendum" else "new",
         ingested_by="scraper",
@@ -89,7 +89,7 @@ def prepare_item(item, content):
         return notification, extract_contracts(notification)
     posts = []
     signatures = set()
-    for extracted in extract_posts(text) if text else []:
+    for extracted in extract_scoped_posts(text) if text else []:
         values = extracted.model_dump()
         # The original title detector can emit both a labelled heading and its
         # role text. Collapse only identical criteria after removing that label.

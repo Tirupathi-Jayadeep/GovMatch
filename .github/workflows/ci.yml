@@ -66,7 +66,7 @@ jobs:
       - name: Eligibility differential parity and retained verification
         run: |
           python scripts/evaluate_eligibility_parity.py
-          python scripts/evaluate_golden_set.py
+          # Includes the rejection check for the unapproved historical golden labels.
           python -m pytest tests/ -v
           python scripts/verify_legacy_integrity.py
       - name: Lint maintained code

@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 VERSIONED = frozenset({
     "docs/django-ingestion-operations.md", "eligibility/evaluator.py",
+    "scripts/evaluate_golden_set.py",
     "eligibility/parity.py", "scripts/evaluate_eligibility_parity.py",
 })
 

@@ -40,7 +40,7 @@ class OfficialAnnexureTests(SimpleTestCase):
         self.assertEqual(result["failures"], [{"cen": cen, "reason": "annexure_unverified"}])
 
     def test_every_original_post_unit_and_vertical_category(self):
-        checked = unresolved = 0
+        checked = 0
         for cen in rail.EDITIONS:
             roster = rail.verified_roster(cen, receipt(cen))
             for board, unit in roster["units"].items():
@@ -51,14 +51,10 @@ class OfficialAnnexureTests(SimpleTestCase):
                                       railway_unit=railway)
                             result = screen(roster, f, "Railway")
                             checked += 1
-                            if (cen, board, post, railway) == ("05/2026", "RANCHI", "1", "SER"):
-                                self.assertEqual(result, {"resolve printed SER nursing allocation": None})
-                                unresolved += 1
-                                continue
                             field = ("open competition seats reported" if category == "UR" else
                                      "claimed vertical category seats reported")
                             self.assertIs(result[field], row[category] > 0)
-        self.assertEqual((checked, unresolved), (2080, 5))
+        self.assertEqual(checked, 2080)
 
     def test_all_originals_and_changed_receipts(self):
         for cen in rail.EDITIONS:
@@ -87,13 +83,18 @@ class OfficialAnnexureTests(SimpleTestCase):
         with self.assertRaises(IngestionError):
             rail.post_rows(text.replace("SER 1", "SER 2"), r"(\d+ \d+)", fields, totals)
 
-    def test_ranchi_conflict_limited_to_nursing_ser(self):
+    def test_ranchi_backlog_separate_from_community_seats(self):
         roster = rail.verified_roster("05/2026", receipt("05/2026"))
-        for post, unit, expected in [(1, "SER", None), (1, "ECR", True), (5, "SER", False), (5, "ECR", True)]:
+        for post, unit, expected in [(1, "SER", True), (1, "ECR", True), (5, "SER", False), (5, "ECR", True)]:
             f = Facts(category="SC", roster_unit="RANCHI", railway_post=post, railway_unit=unit)
             checks = screen(roster, f, "Railway")
             self.assertIs(checks.get("claimed vertical category seats reported"), expected)
-            self.assertEqual("resolve printed SER nursing allocation" in checks, expected is None)
+        f = Facts(category="OBC", roster_unit="RANCHI", railway_post=1, railway_unit="SER", claim_pwbd=True)
+        checks = screen(roster, f, "Railway")
+        self.assertFalse(checks["claimed vertical category seats reported"])
+        self.assertTrue(checks["original PwBD allocation"])
+        roster["units"]["RANCHI"]["posts"]["1"]["SER"]["backlog_LD"] = 0
+        self.assertIn("resolve printed SER nursing allocation", screen(roster, f, "Railway"))
 
     def test_undergraduate_proof_and_boundaries(self):
         for dob, proof, expected in [(date(1992, 1, 2), True, True), (date(1992, 1, 1), True, False),

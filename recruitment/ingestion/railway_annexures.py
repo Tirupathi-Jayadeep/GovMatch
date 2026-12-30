@@ -120,7 +120,9 @@ def extract(cen, content):
         raise IngestionError("annexure_totals")
     for name, row in rows.items():
         difference = row["total"] - sum(row[k] for k in BASE[:5])
-        if difference != int((cen, name) == ("05/2026", "RANCHI")):
+        # CEN 05/2026 section 9.2, PDF p.13. Separately labelled backlog
+        # seats have no community assignment. Regular PwBD seats overlap.
+        if difference != (row["backlog_LD"] if cen == "05/2026" else 0):
             raise IngestionError("annexure_split")
     if not matches(cen, rows):
         raise IngestionError("annexure_layout")
@@ -145,7 +147,8 @@ def verified_roster(cen, entry):
                                "posts": row["posts"],
                                "horizontal": {k: v for k, v in row.items() if k not in BASE[:6] and k != "posts"}}
         if (cen, board) == ("05/2026", "RANCHI"):
-            unit["vertical_conflict"] = True
+            unit["separate_backlog"] = {"post": "1", "railway": "SER", "LD": 1,
+                                         "reference": "CEN 05/2026 section 9.2, pp.13,34"}
         if cen == "03/2026":
             unit["horizontal"]["PwBD"] = 0
     result = {"total": total, "units": units, "pdf_pages": [first, last], "basis": "board totals across posts"}

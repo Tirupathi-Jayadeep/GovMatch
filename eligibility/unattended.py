@@ -144,6 +144,16 @@ def verify(result):
         counts = seats(row["original_roster"], category, unresolved=unresolved)
         if unresolved:
             summary[category].setdefault("unresolved_cells", {})[key] = unresolved
+            roster = row["original_roster"]
+            if roster.get("reconciliation"):
+                evidence = []
+                for cell in unresolved:
+                    kind = "local" if cell["local_claim"] else "open"
+                    value = roster["zone_rows"][cell["roster_unit"]][kind][cell["category"]]
+                    evidence.append({**cell, "printed_count": value})
+                summary[category].setdefault("review_evidence", {})[key] = {
+                    **roster["reconciliation"], "cells": evidence, "reason": roster["warning"],
+                }
         summary[category]["allocation_checks"].update(counts)
         if counts["disagreement"]:
             failures.append({"role": key, "reason": "seat_check_disagreement"})

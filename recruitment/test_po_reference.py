@@ -66,5 +66,13 @@ class OriginalEvidenceTests(SimpleTestCase):
         data = reconcile()
         self.assertFalse(data["candidate_use"])
         self.assertEqual(data["je_revision_delta"], 494)
-        self.assertEqual(data["issues"], [["05/2026", "RANCHI", "vertical_conflict", 20, 21]])
+        steps = data["je_unverified_steps"]
+        self.assertEqual((steps["original_to_intermediate"], steps["intermediate_to_revision"]), (36, 458))
+        self.assertFalse(steps["board_allocation_verified"])
+        self.assertEqual(sum(steps["second_step_board_changes"].values()), 458)
+        self.assertEqual(steps["mentioned_without_change"], [])
+        self.assertEqual(steps["unexpected_board_changes"], ["BENGALURU"])
+        self.assertEqual(steps["second_step_category_changes"]["BENGALURU"],
+                         {"UR": 0, "SC": 0, "ST": 0, "OBC": 1, "EWS": -1})
+        self.assertEqual(data["issues"], [])
         self.assertIsNone(indexed("CEN-05/2026"))

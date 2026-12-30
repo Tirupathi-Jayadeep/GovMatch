@@ -380,7 +380,7 @@ class EligibilityIntegrationTests(TestCase):
         self.assertEqual(original.checked_on, legacy.checked_on)
         self.assertEqual(original.evidence["last_verified"], verified.isoformat())
         self.assertEqual(updated.evidence["verdict"], current.verdict)
-        self.assertEqual(updated.rule_version, 7)
+        self.assertEqual(updated.rule_version, 8)
         self.assertContains(
             self.client.get(self.route("result", current.pk)), "Original fixture evidence"
         )

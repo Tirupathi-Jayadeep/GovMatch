@@ -18,7 +18,7 @@ from recruitment.models import Notification, Post
 from recruitment.deadlines import ist_now
 
 
-RULE_VERSION = 7
+RULE_VERSION = 8
 EVIDENCE_FIELDS = (
     "verdict", "reasons", "quoted_clause", "criteria_hash", "checks", "input_hash", "last_verified",
 )

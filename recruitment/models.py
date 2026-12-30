@@ -151,7 +151,8 @@ class Notification(models.Model):
         import json
 
         def values(instance):
-            return [getattr(instance, field.attname) for field in instance._meta.concrete_fields]
+            return [getattr(instance, field.attname) for field in instance._meta.concrete_fields
+                    if field.name != "requirement_states" or instance.requirement_states]
 
         current_posts = self.posts.all() if posts is None else posts
         payload = [values(self), [values(post) for post in sorted(current_posts, key=lambda p: p.pk)]]
@@ -231,6 +232,11 @@ class Post(models.Model):
     age_min = models.IntegerField(null=True, blank=True)
     age_max = models.IntegerField(null=True, blank=True)
     qualification_text = models.CharField(max_length=500, null=True, blank=True)
+    requirement_states = models.JSONField(
+        blank=True, default=dict,
+        help_text="For scraped roles, record verified blank criteria as NO_RESTRICTION or NOT_APPLICABLE. "
+                  "Keys: required_branch, min_percentage, gender_restriction, state_restriction, experience.",
+    )
     pathways = models.JSONField(blank=True, default=dict, help_text="Reviewed alternative routes")
     required_degree = models.CharField(max_length=100, null=True, blank=True)
     required_branch = models.CharField(max_length=100, null=True, blank=True)
@@ -266,6 +272,14 @@ class Post(models.Model):
     def clean(self):
         super().clean()
         validate_post_numbers(self)
+        from eligibility.evaluator import OPTIONAL_REQUIREMENTS
+
+        if not isinstance(self.requirement_states, dict) or any(
+            key not in OPTIONAL_REQUIREMENTS or value not in (
+                "REQUIRED", "UNKNOWN", "NO_RESTRICTION", "NOT_APPLICABLE"
+            ) for key, value in self.requirement_states.items()
+        ):
+            raise ValidationError({"requirement_states": "Invalid requirement key or state."})
         from eligibility.pathways import valid_pathways
 
         if self.pathways != {} and not valid_pathways(self.pathways):

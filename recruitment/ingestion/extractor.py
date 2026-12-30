@@ -705,3 +705,171 @@ def extract_posts(raw_text: str, api_key: Optional[str] = None) -> list[Extracte
         _EXTRACTION_CACHE.pop(next(iter(_EXTRACTION_CACHE)))
     _EXTRACTION_CACHE[cache_key] = [p.model_dump() for p in results]
     return results
+
+
+_ROLE = re.compile(
+    r"^\s*(?:\d+[.)]\s*)?(?:name of (?:the )?post|post name|designation)"
+    r"\s*[:–-]\s*(?P<title>[^\r\n\f]{2,150})$", re.I | re.M,
+)
+_CUTOFF = re.compile(
+    r"\bage\s*(?:limit\s*)?\(?\s*as\s+(?:on|at)\s+"
+    r"(\d{4}-\d{2}-\d{2}|\d{1,2}[./-]\d{1,2}[./-]\d{4}|\d{1,2}\s+[A-Za-z]+\s+\d{4})\b",
+    re.I,
+)
+
+
+def scoped_cutoff(text):
+    """Only assign a notice-level date when all explicit age dates agree."""
+    from datetime import datetime
+
+    dates = set()
+    for match in _CUTOFF.finditer(text):
+        value = " ".join(match[1].split())
+        for pattern in ("%Y-%m-%d", "%d.%m.%Y", "%d/%m/%Y", "%d-%m-%Y", "%d %B %Y", "%d %b %Y"):
+            try:
+                dates.add(datetime.strptime(value, pattern).date())
+                break
+            except ValueError:
+                continue
+        else:
+            return None
+    return dates.pop() if len(dates) == 1 else None
+
+
+def extract_scoped_posts(text):
+    """Never copy document-wide criteria between distinct role leads."""
+    if not text.strip():
+        return []
+    headings = list(_ROLE.finditer(text))
+    if not headings:
+        titles = _detect_post_titles(text, [s.strip() for s in text.splitlines() if s.strip()])
+        if len(titles) != 1:
+            return [ExtractedPost(post_name=t, quoted_clause="", confidence="low", needs_review=True) for t in titles]
+        return [p.model_copy(update={"needs_review": True}) for p in extract_posts(text)]
+
+    roles = []
+    for i, heading in enumerate(headings):
+        end = headings[i+1].start() if i+1 < len(headings) else len(text)
+        body = text[heading.end():end]
+        body = re.split(r"(?im)^\s*(?:general instructions|common conditions|notes for all posts)\b", body)[0]
+        low, high = _extract_age_min(body), _extract_age_max(body)
+        if low is not None and high is not None and low >= high:
+            low = high = None
+        degree = _extract_degree(body)
+        roles.append(ExtractedPost(
+            post_name=heading["title"].strip(), vacancies=_extract_vacancy(body),
+            age_min=low, age_max=high, required_degree=degree, qualification_text=degree,
+            required_branch=_extract_branch(body), min_percentage=_extract_percentage(body),
+            gender_restriction=_extract_gender(body), state_restriction=_extract_state(body),
+            experience=_extract_experience(body), salary=_extract_salary(body),
+            quoted_clause=_find_eligibility_clause(body.splitlines(), body),
+            needs_review=True, confidence="low",
+        ))
+    return roles
+
+
+def _summary_facts(text, page):
+    """Keep summary totals and qualified limits out of individual post rules."""
+    def fact(field, value, match, scope):
+        return dict(field=field, value=value, page=page, quote=match[0],
+                    normalized_offset=match.start(), scope=scope)
+
+    for match in re.finditer(
+        r"\bfor a total of (\d{1,6})(?: CF| ?\((\d+)(?: Fresh)? \+ (\d+) (?:CF|Carry forwarded)\))?"
+        r" vacancies in the scale of pay\b",
+        text, re.I,
+    ):
+        total = int(match[1])
+        if not match[2] or total == int(match[2]) + int(match[3]):
+            yield fact("vacancy_total", total, match, "advertised total including carry forward")
+
+    for match in re.finditer(
+        r"\bAge \(as on (\d{2}\.\d{2}\.\d{4})\) Total Vacancies "
+        r"(Various Posts in Level \d+ of \d+th CPC Pay Matrix) \d+ As per Annexure A "
+        r"(\d{2})[-–](\d{2}) Years (\d{1,6}) Railway Zone-wise\b", text, re.I,
+    ):
+        low, high = int(match[3]), int(match[4])
+        if 14 <= low < high <= 80:
+            scope = f"{match[2]} as on {match[1]}"
+            yield fact("age_range", dict(minimum=low, maximum=high, scope=scope), match, scope)
+            yield fact("vacancy_total", int(match[5]), match, scope)
+
+    for match in re.finditer(
+        r"\bmust have attained the age of (\d{2}) years and must not have attained the age of "
+        r"(\d{2}) years on the first day of the month of January of the year in which the "
+        r"Examination is to be held \[i\.e\. as on 1st January,\s*(\d{4})\]", text, re.I,
+    ):
+        low, high = int(match[1]), int(match[2])
+        if 14 <= low < high <= 80:
+            scope = f"clause at {match.start()} on 1 January {match[3]}"
+            yield fact("age_minimum", low, match, scope)
+            yield fact("age_below", high, match, scope)
+    for match in re.finditer(
+        r"\bmust not have attained the age of (\d{2}) years as on "
+        r"\d{1,2}(?:st|nd|rd|th)? [A-Za-z]+,? \d{4}\b", text, re.I,
+    ):
+        yield fact("age_below", int(match[1]), match, "general limit before exceptions")
+    for match in re.finditer(
+        r"\bHowever, for ([^.;:]{1,100}?) the upper age limit must not exceed (\d{2})\b", text, re.I,
+    ):
+        yield fact("age_exception_max", int(match[2]), match, re.sub(r" and$", "", match[1], flags=re.I))
+
+
+def scoped_evidence(pages):
+    """Locate explicit application deadlines and age clauses without flattening exceptions."""
+    from datetime import datetime
+
+    patterns = {
+        "application_close": re.compile(
+            r"(?:\blast date and time for receipt of online applications?\s*:?\s*|"
+            r"\bclosing date (?:for submission of online applications?|"
+            r"& time (?:of|for) online (?:applications? submission|submission of applications?))\s*:?\s*|"
+            r"(?:\bon-?line registration(?: including edit/modification)?(?: of application)? by (?:the )?candidates"
+            r"|\bapply online through [^:]{0,50}https://psc\.ap\.gov\.in/?\.? "
+            r"(?:the application can be submitted )?from)"
+            r"\s+\d{1,2}[./-]\d{1,2}[./-]\d{4}(?:\s+to\s+|\s*[-–]\s*))"
+            r"(?P<day>\d{1,2}[./-]\d{1,2}[./-]\d{4})\b", re.I),
+        "application_open": re.compile(
+            r"\bopening date & time of online registration of applications? "
+            r"(?P<day>\d{1,2}[./-]\d{1,2}[./-]\d{4})\b", re.I),
+        "notification_date": re.compile(
+            r"\bdate of publication (?P<day>\d{1,2}[./-]\d{1,2}[./-]\d{4})"
+            r"(?= opening date & time of online registration of applications?)|"
+            r"\b(?:notification|ministry of railways \(railway board\)) "
+            r"New Delhi,\s+the\s+(?P<date>\d{1,2}(?:st|nd|rd|th)? "
+            r"[A-Za-z]+,\s*\d{4})\b", re.I),
+        "age_range": re.compile(
+            r"\b(?:age limit for (?P<scope>[^.;:]{1,100}?) is |"
+            r"(?P<grade>Stenographer Grade ['‘]?[CD]['’]?): |"
+            r"(?P<group>candidates within the age group) of |"
+            r"(?P<dated>age \(as on \d{2}[./-]\d{2}[./-]\d{4}\)): Minimum: )"
+            r"(?P<low>\d{2})\s*(?(dated)years Maximum:|(?:-|–|to))\s*"
+            r"(?P<high>\d{2}) years\b", re.I),
+    }
+    result = []
+    for page, raw in enumerate(pages, 1):
+        text = " ".join(raw.split())
+        result.extend(_summary_facts(text, page))
+        for name, pattern in patterns.items():
+            for match in pattern.finditer(text):
+                if name == "notification_date" and match["date"]:
+                    stamp = re.sub(r"(?<=\d)(?:st|nd|rd|th)\b", "", match["date"], flags=re.I)
+                    try:
+                        value = datetime.strptime(stamp.replace(",", " "), "%d %B %Y").date().isoformat()
+                    except ValueError:
+                        continue
+                elif name in ("application_close", "application_open", "notification_date"):
+                    try:
+                        day = re.sub(r"[./]", "-", match["day"])
+                        value = datetime.strptime(day, "%d-%m-%Y").date().isoformat()
+                    except ValueError:
+                        continue
+                else:
+                    low, high = int(match["low"]), int(match["high"])
+                    if not 14 <= low < high <= 80:
+                        continue
+                    scope = match["scope"] or match["grade"] or match["group"] or match["dated"]
+                    value = dict(minimum=low, maximum=high, scope=scope)
+                result.append(dict(field=name, value=value, page=page,
+                                   quote=match[0], normalized_offset=match.start()))
+    return result
